@@ -70,6 +70,13 @@ class ClientVpnService : VpnService() {
             shutdown("Sem sessão — leia o QR Code"); return START_NOT_STICKY
         }
         AppState.clientSession.value = session
+        ControlClient.initDeviceId(this)
+        if (AppState.clientCode.value.isBlank()) {
+            AppState.clientCode.value = getSharedPreferences("tb", MODE_PRIVATE).getString("code", "") ?: ""
+        }
+        if (AppState.clientCode.value.isBlank()) {
+            shutdown("Digite o código de acesso"); return START_NOT_STICKY
+        }
         if (!running) {
             running = true
             acquireLocks()
@@ -130,10 +137,14 @@ class ClientVpnService : VpnService() {
                 }
                 failures = 0
                 sleep(5000)
+            } catch (e: AccessDenied) {
+                AppState.log("Acesso recusado: ${e.message}")
+                status(e.message ?: "Acesso recusado", false)
+                running = false
+                break
             } catch (e: IllegalStateException) {
                 AppState.log("Erro: ${e.message}")
                 status(e.message ?: "Erro", false)
-                if (e.message?.contains("token") == true) { running = false; break }
                 sleep(5000)
             } catch (e: Exception) {
                 failures++
@@ -196,8 +207,8 @@ class ClientVpnService : VpnService() {
               port: ${s.socksPort}
               address: '$hostIp'
               udp: 'udp'
-              username: '${s.socksUser}'
-              password: '${s.token}'
+              username: '${AppState.clientCode.value}'
+              password: '${AppState.deviceId}'
             misc:
               task-stack-size: 81920
               connect-timeout: 10000

@@ -42,6 +42,11 @@ class HostService : Service() {
 
     override fun onBind(intent: Intent?): IBinder? = null
 
+    override fun onCreate() {
+        super.onCreate()
+        AccessStore.init(this)
+    }
+
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_STOP) {
             shutdown()
@@ -58,10 +63,9 @@ class HostService : Service() {
     )
 
     private fun startServers() {
-        val token = NetUtils.randomToken()
         try {
-            val s = bindWithRetry { p -> Socks5Server(p, "tb", token).also { it.start() } }
-            val c = bindWithRetry(CTL_PORT) { p -> ControlServer(p, token, s.port).also { it.start() } }
+            val s = bindWithRetry { p -> Socks5Server(p) { u, pw -> AccessStore.allowed(u, pw) }.also { it.start() } }
+            val c = bindWithRetry(CTL_PORT) { p -> ControlServer(p, s.port).also { it.start() } }
             socks = s; control = c
         } catch (e: Exception) {
             AppState.log("Gateway: não foi possível abrir as portas: ${e.message}")
@@ -73,26 +77,33 @@ class HostService : Service() {
                 setReferenceCounted(false); acquire()
             }
 
-        refreshSession(token, force = true)
+        refreshSession(force = true)
         AppState.hostRunning.value = true
         AppState.log("Gateway ativo: SOCKS5 :${socks!!.port}, controle :${control!!.port}")
 
         ticker = Executors.newSingleThreadScheduledExecutor().also {
             it.scheduleWithFixedDelay({
                 try {
-                    socks?.let { s -> AppState.hostStats.value = s.stats() }
-                    refreshSession(token, force = false)
+                    socks?.let { s ->
+                        AppState.hostStats.value = s.stats()
+                        val cut = s.enforce { code ->
+                            val a = AccessStore.find(code)
+                            a?.deviceId != null && AccessStore.problem(a, a.deviceId) == null
+                        }
+                        cut.forEach { AppState.log("Conexões encerradas: código ${AccessStore.pretty(it)} expirou ou foi cancelado") }
+                    }
+                    refreshSession(force = false)
                 } catch (_: Exception) { }
             }, 2, 2, TimeUnit.SECONDS)
         }
     }
 
     /** Recalcula IPs do hotspot (ex.: hotspot ligado depois) e atualiza o QR. */
-    private fun refreshSession(token: String, force: Boolean) {
+    private fun refreshSession(force: Boolean) {
         val ips = NetUtils.hostCandidateIps()
         if (!force && ips == lastIps) return
         lastIps = ips
-        val s = Session(ips, socks!!.port, control!!.port, token, Build.MODEL)
+        val s = Session(ips, socks!!.port, control!!.port, Build.MODEL)
         AppState.hostInfo.value = HostInfo(s, s.toJson())
         if (ips.isEmpty()) {
             AppState.log("Gateway: nenhum IP local encontrado — ative o Hotspot")

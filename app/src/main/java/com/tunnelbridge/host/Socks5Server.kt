@@ -31,9 +31,11 @@ import java.util.concurrent.atomic.AtomicLong
  */
 class Socks5Server(
     val port: Int,
-    private val user: String,
-    private val pass: String,
+    /** Valida usuário (código de acesso) e senha (id do aparelho). */
+    private val auth: (String, String) -> Boolean,
 ) {
+    /** Sockets abertos por código de acesso, para derrubar quando expirar/for cancelado. */
+    private val byUser = ConcurrentHashMap<String, MutableSet<Closeable>>()
     @Volatile private var running = false
     private var server: ServerSocket? = null
     private val pool = Executors.newCachedThreadPool()
@@ -71,6 +73,25 @@ class Socks5Server(
         pool.shutdownNow()
     }
 
+    private fun userSet(u: String): MutableSet<Closeable> = byUser.getOrPut(u) { ConcurrentHashMap.newKeySet() }
+
+    /** Fecha as conexões de códigos que deixaram de ser válidos. Retorna quantos foram derrubados. */
+    fun enforce(stillValid: (String) -> Boolean): List<String> {
+        val cut = mutableListOf<String>()
+        for ((u, set) in byUser) {
+            set.removeAll { it is Socket && it.isClosed || it is DatagramSocket && it.isClosed }
+            if (set.isEmpty()) { byUser.remove(u); continue }
+            if (!stillValid(u)) {
+                for (c in set.toList()) close(c)
+                byUser.remove(u)
+                cut += u
+            }
+        }
+        return cut
+    }
+
+    fun activeUsers(): Set<String> = byUser.keys.toSet()
+
     fun stats() = HostStats(activeTcp.get(), activeUdp.get(), total.get(), up.get(), down.get())
 
     private fun track(c: Closeable) = open.add(c)
@@ -103,12 +124,13 @@ class Socks5Server(
             inp.readUnsignedByte()
             val u = String(ByteArray(inp.readUnsignedByte()).also { inp.readFully(it) })
             val p = String(ByteArray(inp.readUnsignedByte()).also { inp.readFully(it) })
-            if (u != user || p != pass) {
+            if (!auth(u, p)) {
                 out.write(byteArrayOf(1, 1)); out.flush()
                 AppState.log("SOCKS: credencial inválida de ${client.inetAddress.hostAddress}")
                 close(client); return
             }
             out.write(byteArrayOf(1, 0)); out.flush()
+            userSet(u).add(client)
 
             // --- requisição
             if (inp.readUnsignedByte() != 5) { close(client); return }
@@ -118,8 +140,8 @@ class Socks5Server(
             val dstPort = inp.readUnsignedShort()
 
             when (cmd) {
-                1 -> doConnect(client, inp, out, dst, dstPort)
-                3 -> doUdp(client, inp, out)
+                1 -> doConnect(client, inp, out, dst, dstPort, u)
+                3 -> doUdp(client, inp, out, u)
                 else -> { reply(out, 7); close(client) }
             }
         } catch (_: EOFException) {
@@ -146,9 +168,10 @@ class Socks5Server(
     }
 
     // ---------------- TCP ----------------
-    private fun doConnect(client: Socket, inp: InputStream, out: OutputStream, host: String, port: Int) {
+    private fun doConnect(client: Socket, inp: InputStream, out: OutputStream, host: String, port: Int, user: String) {
         val remote = Socket()
         track(remote)
+        userSet(user).add(remote)
         try {
             remote.tcpNoDelay = true
             remote.keepAlive = true
@@ -200,11 +223,12 @@ class Socks5Server(
     }
 
     // ---------------- UDP ASSOCIATE ----------------
-    private fun doUdp(client: Socket, inp: InputStream, out: OutputStream) {
+    private fun doUdp(client: Socket, inp: InputStream, out: OutputStream, user: String) {
         // Socket voltado ao Aparelho B (na interface do hotspot) e socket voltado à internet.
         val local = DatagramSocket(InetSocketAddress(client.localAddress, 0))
         val remote = DatagramSocket()
         track(local); track(remote)
+        userSet(user).add(local); userSet(user).add(remote)
         reply(out, 0, client.localAddress, local.localPort)
         client.soTimeout = 0
         activeUdp.incrementAndGet()

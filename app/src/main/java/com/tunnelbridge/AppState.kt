@@ -35,6 +35,10 @@ object AppState {
     val clientStatus = MutableStateFlow("Desconectado")
     val clientHostIp = MutableStateFlow<String?>(null)
     val clientSession = MutableStateFlow<Session?>(null)
+    /** Código de acesso digitado no B e identificação fixa deste aparelho. */
+    val clientCode = MutableStateFlow("")
+    @Volatile var deviceId: String = ""
+    val clientAccess = MutableStateFlow<String?>(null)
     val clientStats = MutableStateFlow(ClientStats())
     val clientApps = MutableStateFlow<List<String>>(emptyList())
     val clientInbox = MutableStateFlow<List<String>>(emptyList())

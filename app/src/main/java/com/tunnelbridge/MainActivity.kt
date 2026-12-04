@@ -78,7 +78,11 @@ import com.journeyapps.barcodescanner.ScanContract
 import com.journeyapps.barcodescanner.ScanOptions
 import com.tunnelbridge.client.ClientVpnService
 import com.tunnelbridge.client.ControlClient
+import com.tunnelbridge.host.Access
+import com.tunnelbridge.host.AccessStore
 import com.tunnelbridge.host.HostService
+import androidx.compose.material3.AlertDialog
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -94,6 +98,9 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val prefs = getSharedPreferences("tb", MODE_PRIVATE)
+        AccessStore.init(this)
+        ControlClient.initDeviceId(this)
+        if (AppState.clientCode.value.isBlank()) AppState.clientCode.value = prefs.getString("code", "") ?: ""
         if (AppState.clientSession.value == null) {
             AppState.clientSession.value = Session.parse(prefs.getString("session", null))
         }
@@ -228,14 +235,14 @@ fun HomeScreen(onHost: () -> Unit, onClient: () -> Unit) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         Header("TunnelBridge", "Escolha a função deste aparelho")
         Section("Aparelho A — Gateway") {
-            Text("Este celular tem internet e o Hotspot ligado. Ele gera o QR Code e encaminha o tráfego do Aparelho B.", fontSize = 14.sp)
+            Text("Somente o criador. Este celular tem internet e o Hotspot ligado, cria os códigos de acesso e encaminha o tráfego dos aparelhos clientes.", fontSize = 14.sp)
             Spacer(Modifier.height(10.dp))
-            Button(onClick = onHost, modifier = Modifier.fillMaxWidth()) { Text("Usar como Aparelho A") }
+            Button(onClick = onHost, modifier = Modifier.fillMaxWidth()) { Text("Usar como Aparelho A (criador)") }
         }
-        Section("Aparelho B — Cliente") {
-            Text("Este celular está conectado ao Hotspot do A. Ele lê o QR Code e envia WhatsApp, Instagram, Chrome, Internet e o mini navegador pelo A.", fontSize = 14.sp)
+        Section("Aparelho cliente (B, C, D, E, F…)") {
+            Text("Conecte no Hotspot do Aparelho A, digite o seu código de acesso e leia o QR Code.", fontSize = 14.sp)
             Spacer(Modifier.height(10.dp))
-            Button(onClick = onClient, modifier = Modifier.fillMaxWidth()) { Text("Usar como Aparelho B") }
+            Button(onClick = onClient, modifier = Modifier.fillMaxWidth()) { Text("Usar como aparelho cliente") }
         }
     }
 }
@@ -244,6 +251,41 @@ fun HomeScreen(onHost: () -> Unit, onClient: () -> Unit) {
 
 @Composable
 fun HostScreen(onBack: () -> Unit) {
+    val ctx = LocalContext.current
+    val prefs = ctx.getSharedPreferences("tb", Context.MODE_PRIVATE)
+    var unlocked by remember { mutableStateOf(prefs.getBoolean("creator_ok", false)) }
+    if (!unlocked) {
+        CreatorLock(onBack) { prefs.edit().putBoolean("creator_ok", true).apply(); unlocked = true }
+        return
+    }
+    HostPanel(onBack)
+}
+
+@Composable
+fun CreatorLock(onBack: () -> Unit, onOk: () -> Unit) {
+    var pw by remember { mutableStateOf("") }
+    var err by remember { mutableStateOf(false) }
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+        Header("Aparelho A — Criador", "Acesso restrito", onBack)
+        Section("Senha do criador") {
+            Text("O modo Aparelho A é exclusivo do criador. Digite a senha mestra (pedida só uma vez neste aparelho).", fontSize = 14.sp)
+            Spacer(Modifier.height(8.dp))
+            OutlinedTextField(
+                pw, { pw = it; err = false }, Modifier.fillMaxWidth(), singleLine = true,
+                label = { Text("Senha mestra") }, visualTransformation = PasswordVisualTransformation(),
+                isError = err,
+            )
+            if (err) Text("Senha incorreta", color = Red, fontSize = 13.sp)
+            Spacer(Modifier.height(8.dp))
+            Button(onClick = { if (Creator.check(pw)) onOk() else err = true }, modifier = Modifier.fillMaxWidth()) {
+                Text("Entrar")
+            }
+        }
+    }
+}
+
+@Composable
+fun HostPanel(onBack: () -> Unit) {
     val ctx = LocalContext.current
     val running by AppState.hostRunning.collectAsState()
     val info by AppState.hostInfo.collectAsState()
@@ -258,7 +300,7 @@ fun HostScreen(onBack: () -> Unit) {
     }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        Header("Aparelho A — Gateway", "Compartilha a conexão com o Aparelho B", onBack)
+        Header("Aparelho A — Criador", "Controla os acessos e compartilha a conexão", onBack)
 
         Section("Status") {
             StatusPill(if (running) "Gateway ativo" else "Gateway parado", if (running) Green else Red)
@@ -288,8 +330,7 @@ fun HostScreen(onBack: () -> Unit) {
                     val s = info!!.session
                     Text("IP(s): ${s.ips.joinToString()}", fontSize = 13.sp)
                     Text("Portas: SOCKS5 ${s.socksPort} · controle ${s.ctlPort}", fontSize = 13.sp)
-                    Text("Token da sessão: ${s.token.take(6)}…", fontSize = 13.sp, color = Color.Gray)
-                    Text("No Aparelho B: \"Ler QR Code\".", fontSize = 13.sp, color = Color.Gray)
+                    Text("Cada aparelho cliente precisa do próprio código de acesso (abaixo).", fontSize = 13.sp, color = Color.Gray)
                 } else {
                     StatusPill("Ative o Hotspot — o QR aparece sozinho", Amber)
                     Spacer(Modifier.height(6.dp))
@@ -300,7 +341,7 @@ fun HostScreen(onBack: () -> Unit) {
                 }
             }
 
-            Section("Aparelho B conectado") {
+            Section("Aparelhos conectados") {
                 val now = System.currentTimeMillis()
                 if (clients.isEmpty()) Text("Nenhum ainda.", color = Color.Gray)
                 clients.values.sortedByDescending { it.lastSeen }.forEach {
@@ -316,23 +357,24 @@ fun HostScreen(onBack: () -> Unit) {
                 Text("Enviado à internet: ${NetUtils.human(stats.bytesUp)} · Recebido: ${NetUtils.human(stats.bytesDown)}", fontSize = 13.sp)
             }
 
-            Section("Mensagem para o Aparelho B") {
+            Section("Mensagem para os aparelhos clientes") {
                 OutlinedTextField(msg, { msg = it }, Modifier.fillMaxWidth(), label = { Text("Texto") })
                 Spacer(Modifier.height(6.dp))
                 Button(onClick = {
                     if (msg.isNotBlank()) {
                         AppState.outbox.add(msg.trim()); AppState.log("Mensagem enfileirada para o B")
                         msg = ""
-                        Toast.makeText(ctx, "Será entregue no próximo contato do B (até 5 s)", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(ctx, "Será entregue ao próximo aparelho que conectar (até 5 s)", Toast.LENGTH_SHORT).show()
                     }
                 }) { Text("Enviar") }
             }
 
-            Section("Recebido do Aparelho B") {
+            Section("Recebido dos aparelhos clientes") {
                 if (inbox.isEmpty()) Text("Nada recebido ainda.", color = Color.Gray)
                 inbox.forEach { Text(it, fontSize = 13.sp); Spacer(Modifier.height(4.dp)) }
             }
         }
+        AccessSection()
         BatterySection()
         LogsSection()
         Spacer(Modifier.height(24.dp))
@@ -352,8 +394,10 @@ fun ClientScreen(onBack: () -> Unit, onBrowser: () -> Unit) {
     val stats by AppState.clientStats.collectAsState()
     val apps by AppState.clientApps.collectAsState()
     val inbox by AppState.clientInbox.collectAsState()
+    val access by AppState.clientAccess.collectAsState()
     val askNotif = rememberNotifPermission()
     val prefs = ctx.getSharedPreferences("tb", Context.MODE_PRIVATE)
+    var codeText by remember { mutableStateOf(AccessStore.pretty(AppState.clientCode.value)) }
 
     val vpnLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
         val s = AppState.clientSession.value
@@ -366,6 +410,10 @@ fun ClientScreen(onBack: () -> Unit, onBrowser: () -> Unit) {
     }
 
     fun connect(s: Session) {
+        if (AppState.clientCode.value.length != 8) {
+            Toast.makeText(ctx, "Digite o seu código de acesso (8 caracteres)", Toast.LENGTH_LONG).show()
+            return
+        }
         askNotif()
         val i = VpnService.prepare(ctx)
         if (i != null) vpnLauncher.launch(i) else ClientVpnService.start(ctx, s)
@@ -395,13 +443,27 @@ fun ClientScreen(onBack: () -> Unit, onBrowser: () -> Unit) {
     }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        Header("Aparelho B — Cliente", "WhatsApp, Instagram, Chrome, Internet e mini navegador pelo A", onBack)
+        Header("Aparelho cliente", "WhatsApp, Instagram, Chrome, Internet e mini navegador pelo A", onBack)
 
         Section("Status") {
             StatusPill(status, when { connected -> Green; running -> Amber; else -> Red })
             if (hostIp != null) Text("Aparelho A: $hostIp", fontSize = 13.sp)
+            if (access != null) Text(access!!, fontSize = 13.sp)
             Spacer(Modifier.height(10.dp))
             if (!running) {
+                OutlinedTextField(
+                    value = codeText,
+                    onValueChange = {
+                        val n = AccessStore.normalize(it).take(8)
+                        codeText = AccessStore.pretty(n)
+                        AppState.clientCode.value = n
+                        prefs.edit().putString("code", n).apply()
+                    },
+                    label = { Text("Código de acesso (fornecido pelo criador)") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Spacer(Modifier.height(8.dp))
                 Button(onClick = { scan() }, modifier = Modifier.fillMaxWidth()) { Text("Ler QR Code do Aparelho A") }
                 val s = session
                 if (s != null) {
@@ -411,7 +473,7 @@ fun ClientScreen(onBack: () -> Unit, onBrowser: () -> Unit) {
                     }
                 }
                 Spacer(Modifier.height(6.dp))
-                Text("Antes: conecte este aparelho ao Wi‑Fi (Hotspot) do Aparelho A. Recomendado: dados móveis desligados.", fontSize = 13.sp, color = Color.Gray)
+                Text("Antes: conecte este aparelho ao Wi‑Fi (Hotspot) do Aparelho A. Recomendado: dados móveis desligados. O código funciona em um único aparelho e só no período liberado.", fontSize = 13.sp, color = Color.Gray)
             } else {
                 Button(
                     onClick = { ClientVpnService.stop(ctx) },
@@ -568,4 +630,144 @@ fun BrowserScreen(onBack: () -> Unit) {
         }
         AndroidView(factory = { webView }, modifier = Modifier.fillMaxWidth().weight(1f))
     }
+}
+
+// ------------------------------------------------------------------ Acessos (Aparelho A)
+
+private fun shareAccess(ctx: Context, a: Access) {
+    val text = "TunnelBridge — seu código de acesso: ${a.pretty}\n" +
+        "Válido de ${AccessStore.day(a.start)} até ${AccessStore.day(a.end)}.\n" +
+        "Funciona em um único aparelho (o primeiro que usar)."
+    val i = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
+    ctx.startActivity(Intent.createChooser(i, "Enviar código"))
+}
+
+private fun pickDate(ctx: Context, initial: Long, onPick: (Long) -> Unit) {
+    val c = java.util.Calendar.getInstance().apply { timeInMillis = initial }
+    android.app.DatePickerDialog(ctx, { _, y, m, d ->
+        val r = java.util.Calendar.getInstance().apply { set(y, m, d, 12, 0, 0) }
+        onPick(r.timeInMillis)
+    }, c.get(java.util.Calendar.YEAR), c.get(java.util.Calendar.MONTH), c.get(java.util.Calendar.DAY_OF_MONTH)).show()
+}
+
+@Composable
+fun AccessSection() {
+    val ctx = LocalContext.current
+    val accesses by AccessStore.list.collectAsState()
+    val clients by AppState.hostClients.collectAsState()
+    var showNew by remember { mutableStateOf(false) }
+    var created by remember { mutableStateOf<Access?>(null) }
+    var confirm by remember { mutableStateOf<Pair<String, () -> Unit>?>(null) }
+
+    Section("Acessos — um código por aparelho") {
+        Text("Crie um código para cada pessoa/aparelho, com o período liberado. O código se vincula ao primeiro aparelho que usar e para de funcionar no fim do período.", fontSize = 13.sp, color = Color.Gray)
+        Spacer(Modifier.height(8.dp))
+        Button(onClick = { showNew = true }, modifier = Modifier.fillMaxWidth()) { Text("+ Novo acesso") }
+        Spacer(Modifier.height(8.dp))
+        if (accesses.isEmpty()) Text("Nenhum código criado.", color = Color.Gray)
+        val now = System.currentTimeMillis()
+        accesses.sortedByDescending { it.created }.forEach { a ->
+            val st = AccessStore.status(a, now)
+            val color = when (st) { "Ativo" -> Green; "Aguardando ativação", "Agendado" -> Amber; else -> Red }
+            val online = clients[a.code]?.let { now - it.lastSeen < 20_000 } == true
+            HorizontalDivider(Modifier.padding(vertical = 6.dp))
+            Text(a.label, fontWeight = FontWeight.Bold)
+            Text(a.pretty, fontFamily = FontFamily.Monospace, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Blue)
+            Text("${AccessStore.day(a.start)} até ${AccessStore.day(a.end)}", fontSize = 13.sp)
+            StatusPill(st + if (online) " · online agora" else "", color)
+            if (a.deviceName != null) {
+                Text("Aparelho: ${a.deviceName}", fontSize = 12.sp, color = Color.Gray)
+                a.activatedAt?.let { Text("Ativado em ${AccessStore.dayTime(it)}", fontSize = 12.sp, color = Color.Gray) }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                if (!a.revoked && now <= a.end) TextButton(onClick = { shareAccess(ctx, a) }) { Text("Enviar") }
+                if (a.deviceId != null && !a.revoked) TextButton(onClick = {
+                    confirm = "Liberar o código ${a.pretty} para ser ativado em outro aparelho?" to { AccessStore.unbind(a.code) }
+                }) { Text("Trocar aparelho") }
+                if (!a.revoked && now <= a.end) TextButton(onClick = {
+                    confirm = "Cancelar o acesso ${a.pretty} (${a.label})? O aparelho perde a conexão na hora." to {
+                        AccessStore.revoke(a.code); AppState.log("Acesso cancelado: ${a.label}")
+                    }
+                }) { Text("Cancelar", color = Red) }
+                else TextButton(onClick = {
+                    confirm = "Excluir o código ${a.pretty} da lista?" to { AccessStore.delete(a.code) }
+                }) { Text("Excluir", color = Red) }
+            }
+        }
+    }
+
+    if (showNew) NewAccessDialog(onDismiss = { showNew = false }) { label, start, end ->
+        val a = AccessStore.create(label, start, end)
+        AppState.log("Acesso criado: ${a.label} ${a.pretty} (${AccessStore.day(a.start)}–${AccessStore.day(a.end)})")
+        showNew = false
+        created = a
+    }
+
+    created?.let { a ->
+        AlertDialog(
+            onDismissRequest = { created = null },
+            title = { Text("Código criado") },
+            text = {
+                Column {
+                    Text(a.label)
+                    Text(a.pretty, fontFamily = FontFamily.Monospace, fontSize = 28.sp, fontWeight = FontWeight.Bold, color = Blue)
+                    Text("${AccessStore.day(a.start)} até ${AccessStore.day(a.end)}")
+                    Text("Vale para um único aparelho.", fontSize = 13.sp, color = Color.Gray)
+                }
+            },
+            confirmButton = { TextButton(onClick = { shareAccess(ctx, a); created = null }) { Text("Enviar código") } },
+            dismissButton = { TextButton(onClick = { created = null }) { Text("Fechar") } },
+        )
+    }
+
+    confirm?.let { (msg, action) ->
+        AlertDialog(
+            onDismissRequest = { confirm = null },
+            text = { Text(msg) },
+            confirmButton = { TextButton(onClick = { action(); confirm = null }) { Text("Confirmar") } },
+            dismissButton = { TextButton(onClick = { confirm = null }) { Text("Voltar") } },
+        )
+    }
+}
+
+@Composable
+fun NewAccessDialog(onDismiss: () -> Unit, onCreate: (String, Long, Long) -> Unit) {
+    val ctx = LocalContext.current
+    var label by remember { mutableStateOf("") }
+    var start by remember { mutableStateOf(System.currentTimeMillis()) }
+    var end by remember { mutableStateOf(System.currentTimeMillis() + 6L * 86_400_000) }
+    val day = 86_400_000L
+    val valid = AccessStore.startOfDay(end) >= AccessStore.startOfDay(start)
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Novo acesso") },
+        text = {
+            Column {
+                OutlinedTextField(label, { label = it }, singleLine = true, modifier = Modifier.fillMaxWidth(),
+                    label = { Text("Nome (ex.: Aparelho B - Maria)") })
+                Spacer(Modifier.height(10.dp))
+                Text("Período liberado", fontWeight = FontWeight.SemiBold)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("Início:", Modifier.width(56.dp))
+                    OutlinedButton(onClick = { pickDate(ctx, start) { start = it } }) { Text(AccessStore.day(start)) }
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("Fim:", Modifier.width(56.dp))
+                    OutlinedButton(onClick = { pickDate(ctx, end) { end = it } }) { Text(AccessStore.day(end)) }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                    TextButton(onClick = { end = start }) { Text("1 dia") }
+                    TextButton(onClick = { end = start + 6 * day }) { Text("7 dias") }
+                    TextButton(onClick = { end = start + 29 * day }) { Text("30 dias") }
+                }
+                if (!valid) Text("O fim deve ser igual ou depois do início.", color = Red, fontSize = 12.sp)
+            }
+        },
+        confirmButton = {
+            TextButton(enabled = valid, onClick = {
+                onCreate(label, AccessStore.startOfDay(start), AccessStore.endOfDay(end))
+            }) { Text("Criar código") }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancelar") } },
+    )
 }

@@ -20,11 +20,13 @@ import java.util.concurrent.atomic.AtomicInteger
 /**
  * Canal de troca de informações (HTTP/JSON local) do Aparelho A.
  *
- * POST /hello  -> handshake, confirma token
+ * POST /hello  -> ativa/valida o código de acesso do aparelho
  * POST /ping   -> heartbeat do B (estatísticas) e entrega de mensagens A->B
  * POST /send   -> B envia link/texto; A processa (busca título/status do link) e responde
  */
-class ControlServer(val port: Int, private val token: String, private val socksPort: Int) {
+class ControlServer(val port: Int, private val socksPort: Int) {
+    /** Bloqueio simples contra tentativa de adivinhar códigos: ip -> (falhas, bloqueado até). */
+    private val fails = java.util.concurrent.ConcurrentHashMap<String, Pair<Int, Long>>()
     @Volatile private var running = false
     private var server: ServerSocket? = null
     private val pool = Executors.newCachedThreadPool()
@@ -83,26 +85,48 @@ class ControlServer(val port: Int, private val token: String, private val socksP
             if (method == "GET" && path == "/") {
                 respond(s, 200, JSONObject().put("ok", true).put("app", "TunnelBridge")); return
             }
-            if (req.optString("token") != token) {
-                respond(s, 401, JSONObject().put("ok", false).put("erro", "token inválido")); return
-            }
             val ip = s.inetAddress.hostAddress ?: "?"
+            val now = System.currentTimeMillis()
+            val f = fails[ip]
+            if (f != null && f.second > now) {
+                respond(s, 429, JSONObject().put("ok", false).put("erro", "Muitas tentativas erradas — aguarde 1 minuto")); return
+            }
+            val code = AccessStore.normalize(req.optString("code"))
+            val deviceId = req.optString("deviceId")
             val device = req.optString("device", ip)
-            val res = when (path) {
-                "/hello" -> {
-                    seen(device, ip, "conectou")
-                    AppState.log("Controle: $device ($ip) pareado")
-                    JSONObject().put("ok", true).put("host", Build.MODEL).put("socksPort", socksPort)
+            if (deviceId.isBlank()) {
+                respond(s, 400, JSONObject().put("ok", false).put("erro", "Aparelho sem identificação")); return
+            }
+            if (path == "/hello") {
+                val (acc, err) = AccessStore.activate(code, deviceId, device)
+                if (acc == null) {
+                    val n = (f?.first ?: 0) + 1
+                    fails[ip] = n to (if (n >= 5) now + 60_000 else 0L)
+                    AppState.log("Acesso recusado ($device, ${AccessStore.pretty(code)}): $err")
+                    respond(s, 403, JSONObject().put("ok", false).put("erro", err)); return
                 }
+                fails.remove(ip)
+                seen(acc.code, "${acc.label} · $device", ip, "conectou")
+                AppState.log("Acesso liberado: ${acc.label} ($device) até ${AccessStore.dayTime(acc.end)}")
+                respond(s, 200, JSONObject().put("ok", true).put("host", Build.MODEL).put("socksPort", socksPort)
+                    .put("label", acc.label).put("start", acc.start).put("end", acc.end))
+                return
+            }
+            val acc = AccessStore.find(code)
+            val err = AccessStore.problem(acc, deviceId) ?: if (acc!!.deviceId == null) "Código não ativado" else null
+            if (err != null) {
+                respond(s, 403, JSONObject().put("ok", false).put("erro", err)); return
+            }
+            val res = when (path) {
                 "/ping" -> {
                     val st = req.optJSONObject("stats")
                     val info = if (st != null) "↑${st.optLong("txBytes") / 1024}KB ↓${st.optLong("rxBytes") / 1024}KB" else ""
-                    seen(device, ip, info)
+                    seen(acc!!.code, "${acc.label} · $device", ip, info)
                     val msgs = JSONArray()
                     while (true) { val m = AppState.outbox.poll() ?: break; msgs.put(m) }
                     JSONObject().put("ok", true).put("time", System.currentTimeMillis()).put("messages", msgs)
                 }
-                "/send" -> process(req, device, ip)
+                "/send" -> process(req, acc!!.code, "${acc.label} · $device", ip)
                 else -> { respond(s, 404, JSONObject().put("ok", false)); return }
             }
             respond(s, 200, res)
@@ -112,13 +136,13 @@ class ControlServer(val port: Int, private val token: String, private val socksP
         }
     }
 
-    private fun seen(device: String, ip: String, info: String) {
-        AppState.hostClients.update { it + (device to SeenClient(device, ip, System.currentTimeMillis(), info)) }
+    private fun seen(key: String, device: String, ip: String, info: String) {
+        AppState.hostClients.update { it + (key to SeenClient(device, ip, System.currentTimeMillis(), info)) }
     }
 
     /** Processa no Aparelho A o que o B enviou e devolve o resultado. */
-    private fun process(req: JSONObject, device: String, ip: String): JSONObject {
-        seen(device, ip, "enviou item")
+    private fun process(req: JSONObject, key: String, device: String, ip: String): JSONObject {
+        seen(key, device, ip, "enviou item")
         val id = seq.incrementAndGet()
         val type = req.optString("type", "texto")
         val url = req.optString("url")
