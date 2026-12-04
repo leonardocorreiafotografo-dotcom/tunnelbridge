@@ -2,6 +2,8 @@ name: Build APK
 on:
   push:
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -35,3 +37,17 @@ jobs:
         with:
           name: TunnelBridge-apk
           path: out/*.apk
+      - name: Publicar APK no branch "apk" e em Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd out
+          git init -q -b apk
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add *.apk
+          git commit -qm "APK ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" apk
+          cd ..
+          gh release delete latest -y --cleanup-tag || true
+          gh release create latest out/*.apk -t "TunnelBridge (último build)" -n "Build ${GITHUB_SHA::7}" --latest
