@@ -34,6 +34,8 @@ class ClientVpnService : VpnService() {
             "com.whatsapp" to "WhatsApp",
             "com.whatsapp.w4b" to "WhatsApp Business",
             "com.instagram.android" to "Instagram",
+            "com.android.chrome" to "Chrome",
+            "com.sec.android.app.sbrowser" to "Samsung Internet",
         )
 
         fun start(ctx: Context, s: Session) {

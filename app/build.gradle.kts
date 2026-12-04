@@ -12,15 +12,27 @@ android {
         applicationId = "com.tunnelbridge"
         minSdk = 26          // Android 8.0
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.1.0"
+    }
+
+    signingConfigs {
+        create("fixa") {
+            storeFile = file("tunnelbridge.jks")
+            storePassword = "tunnelbridge"
+            keyAlias = "tunnelbridge"
+            keyPassword = "tunnelbridge"
+        }
     }
 
     buildTypes {
+        debug {
+            signingConfig = signingConfigs.getByName("fixa")
+        }
         release {
             isMinifyEnabled = false
-            // Assinado com a chave de debug para permitir instalação direta (sideload)
-            signingConfig = signingConfigs.getByName("debug")
+            // Chave fixa: novas versões instalam por cima da anterior
+            signingConfig = signingConfigs.getByName("fixa")
         }
     }
 

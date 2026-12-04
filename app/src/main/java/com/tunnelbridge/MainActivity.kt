@@ -233,7 +233,7 @@ fun HomeScreen(onHost: () -> Unit, onClient: () -> Unit) {
             Button(onClick = onHost, modifier = Modifier.fillMaxWidth()) { Text("Usar como Aparelho A") }
         }
         Section("Aparelho B — Cliente") {
-            Text("Este celular está conectado ao Hotspot do A. Ele lê o QR Code e envia WhatsApp, Instagram e o mini navegador pelo A.", fontSize = 14.sp)
+            Text("Este celular está conectado ao Hotspot do A. Ele lê o QR Code e envia WhatsApp, Instagram, Chrome, Internet e o mini navegador pelo A.", fontSize = 14.sp)
             Spacer(Modifier.height(10.dp))
             Button(onClick = onClient, modifier = Modifier.fillMaxWidth()) { Text("Usar como Aparelho B") }
         }
@@ -395,7 +395,7 @@ fun ClientScreen(onBack: () -> Unit, onBrowser: () -> Unit) {
     }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        Header("Aparelho B — Cliente", "WhatsApp, Instagram e mini navegador pelo Aparelho A", onBack)
+        Header("Aparelho B — Cliente", "WhatsApp, Instagram, Chrome, Internet e mini navegador pelo A", onBack)
 
         Section("Status") {
             StatusPill(status, when { connected -> Green; running -> Amber; else -> Red })
