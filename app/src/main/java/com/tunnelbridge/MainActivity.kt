@@ -81,6 +81,13 @@ import com.tunnelbridge.client.ControlClient
 import com.tunnelbridge.host.Access
 import com.tunnelbridge.host.AccessStore
 import com.tunnelbridge.host.HostService
+import com.tunnelbridge.license.IssuedLicense
+import com.tunnelbridge.license.LicenseCore
+import com.tunnelbridge.license.LicenseManager
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.text.AnnotatedString
+import kotlinx.coroutines.delay
 import androidx.compose.material3.AlertDialog
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import kotlinx.coroutines.Dispatchers
@@ -99,6 +106,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         val prefs = getSharedPreferences("tb", MODE_PRIVATE)
         AccessStore.init(this)
+        LicenseManager.init(this)
         ControlClient.initDeviceId(this)
         if (AppState.clientCode.value.isBlank()) AppState.clientCode.value = prefs.getString("code", "") ?: ""
         if (AppState.clientSession.value == null) {
@@ -235,9 +243,9 @@ fun HomeScreen(onHost: () -> Unit, onClient: () -> Unit) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         Header("TunnelBridge", "Escolha a função deste aparelho")
         Section("Aparelho A — Gateway") {
-            Text("Somente o criador. Este celular tem internet e o Hotspot ligado, cria os códigos de acesso e encaminha o tráfego dos aparelhos clientes.", fontSize = 14.sp)
+            Text("Este celular tem internet e o Hotspot ligado, cria os códigos dos aparelhos clientes e encaminha o tráfego deles. Precisa de uma licença ativa.", fontSize = 14.sp)
             Spacer(Modifier.height(10.dp))
-            Button(onClick = onHost, modifier = Modifier.fillMaxWidth()) { Text("Usar como Aparelho A (criador)") }
+            Button(onClick = onHost, modifier = Modifier.fillMaxWidth()) { Text("Usar como Aparelho A") }
         }
         Section("Aparelho cliente (B, C, D, E, F…)") {
             Text("Conecte no Hotspot do Aparelho A, digite o seu código de acesso e leia o QR Code.", fontSize = 14.sp)
@@ -253,12 +261,22 @@ fun HomeScreen(onHost: () -> Unit, onClient: () -> Unit) {
 fun HostScreen(onBack: () -> Unit) {
     val ctx = LocalContext.current
     val prefs = ctx.getSharedPreferences("tb", Context.MODE_PRIVATE)
-    var unlocked by remember { mutableStateOf(prefs.getBoolean("creator_ok", false)) }
-    if (!unlocked) {
-        CreatorLock(onBack) { prefs.edit().putBoolean("creator_ok", true).apply(); unlocked = true }
-        return
+    var creator by remember { mutableStateOf(prefs.getBoolean("creator_ok", false)) }
+    var askCreator by remember { mutableStateOf(false) }
+    var tick by remember { mutableStateOf(0) }
+    val lic by LicenseManager.active.collectAsState()
+    LaunchedEffect(Unit) {
+        withContext(Dispatchers.IO) { LicenseManager.syncTime() }
+        while (true) { delay(5000); tick++ }
     }
-    HostPanel(onBack)
+    @Suppress("UNUSED_VARIABLE") val t = tick + (lic?.serial ?: 0)
+    when {
+        askCreator -> CreatorLock({ askCreator = false }) {
+            prefs.edit().putBoolean("creator_ok", true).apply(); creator = true; askCreator = false
+        }
+        creator || LicenseManager.state() == LicenseManager.State.ACTIVE -> HostPanel(onBack, creator)
+        else -> LicenseScreen(onBack, onCreator = { askCreator = true })
+    }
 }
 
 @Composable
@@ -285,7 +303,7 @@ fun CreatorLock(onBack: () -> Unit, onOk: () -> Unit) {
 }
 
 @Composable
-fun HostPanel(onBack: () -> Unit) {
+fun HostPanel(onBack: () -> Unit, creator: Boolean) {
     val ctx = LocalContext.current
     val running by AppState.hostRunning.collectAsState()
     val info by AppState.hostInfo.collectAsState()
@@ -300,7 +318,17 @@ fun HostPanel(onBack: () -> Unit) {
     }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        Header("Aparelho A — Criador", "Controla os acessos e compartilha a conexão", onBack)
+        Header(if (creator) "Aparelho A — Criador" else "Aparelho A", "Controla os acessos e compartilha a conexão", onBack)
+
+        Section("Licença") {
+            val lic by LicenseManager.active.collectAsState()
+            if (creator) StatusPill("Modo criador — sem limite de prazo", Green)
+            else lic?.let {
+                StatusPill("Licença ativa até ${LicenseManager.dayTime(it.end)}", Green)
+                Text("${it.nights} noites · início ${LicenseManager.dayTime(it.start)}", fontSize = 13.sp, color = Color.Gray)
+                Text("Ao vencer, o gateway desliga e é preciso um código novo.", fontSize = 13.sp, color = Color.Gray)
+            }
+        }
 
         Section("Status") {
             StatusPill(if (running) "Gateway ativo" else "Gateway parado", if (running) Green else Red)
@@ -375,6 +403,7 @@ fun HostPanel(onBack: () -> Unit) {
             }
         }
         AccessSection()
+        if (creator) GeneratorSection()
         BatterySection()
         LogsSection()
         Spacer(Modifier.height(24.dp))
@@ -770,4 +799,208 @@ fun NewAccessDialog(onDismiss: () -> Unit, onCreate: (String, Long, Long) -> Uni
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Cancelar") } },
     )
+}
+
+// ------------------------------------------------------------------ Licença (amigo no modo A)
+
+private fun shareText(ctx: Context, text: String, title: String) {
+    val i = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
+    ctx.startActivity(Intent.createChooser(i, title))
+}
+
+@Composable
+fun LicenseScreen(onBack: () -> Unit, onCreator: () -> Unit) {
+    val ctx = LocalContext.current
+    val clip = LocalClipboardManager.current
+    val lic by LicenseManager.active.collectAsState()
+    var code by remember { mutableStateOf("") }
+    var startDay by remember { mutableStateOf(System.currentTimeMillis()) }
+    var confirm by remember { mutableStateOf(false) }
+    var msg by remember { mutableStateOf<String?>(null) }
+    val st = LicenseManager.state()
+    val (parsed, err) = remember(code) { if (code.isBlank()) null to null else LicenseManager.check(code) }
+    val myId = LicenseCore.prettyDeviceId(LicenseManager.deviceId)
+
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+        Header("Aparelho A", "Ativação da licença", onBack)
+
+        when (st) {
+            LicenseManager.State.EXPIRED -> Section("Licença vencida") {
+                StatusPill("Venceu em ${LicenseManager.dayTime(lic!!.end)}", Red)
+                Text("Peça um novo código ao criador e ative abaixo.", fontSize = 13.sp)
+            }
+            LicenseManager.State.SCHEDULED -> Section("Licença agendada") {
+                StatusPill("Começa em ${LicenseManager.dayTime(lic!!.start)}", Amber)
+                Text("Válida até ${LicenseManager.dayTime(lic!!.end)} (${lic!!.nights} noites).", fontSize = 13.sp)
+            }
+            else -> {}
+        }
+
+        Section("1. ID deste aparelho") {
+            Text("Envie este ID ao criador. O código de licença é feito só para este aparelho.", fontSize = 13.sp)
+            Spacer(Modifier.height(6.dp))
+            Text(myId, fontFamily = FontFamily.Monospace, fontSize = 26.sp, fontWeight = FontWeight.Bold, color = Blue)
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Button(onClick = { shareText(ctx, "Meu ID do TunnelBridge: $myId", "Enviar ID") }) { Text("Enviar ID") }
+                OutlinedButton(onClick = {
+                    clip.setText(AnnotatedString(myId)); Toast.makeText(ctx, "ID copiado", Toast.LENGTH_SHORT).show()
+                }) { Text("Copiar") }
+            }
+        }
+
+        if (st != LicenseManager.State.SCHEDULED) Section("2. Código de licença") {
+            OutlinedTextField(
+                code, { code = it; msg = null }, Modifier.fillMaxWidth(),
+                label = { Text("Cole aqui o código recebido") }, minLines = 3, maxLines = 5,
+            )
+            Spacer(Modifier.height(6.dp))
+            OutlinedButton(onClick = { clip.getText()?.text?.let { code = it; msg = null } }) { Text("Colar") }
+            Spacer(Modifier.height(6.dp))
+            if (err != null) Text(err, color = Red, fontSize = 13.sp)
+            if (parsed != null) {
+                val by = LicenseManager.activateBy(parsed)
+                val (s, e) = LicenseManager.periodFor(parsed, startDay)
+                StatusPill("Código válido: ${parsed.nights} noites", Green)
+                Text("Escolha a data de início (até ${LicenseManager.day(by)}).", fontSize = 13.sp)
+                Spacer(Modifier.height(6.dp))
+                OutlinedButton(onClick = {
+                    pickDate(ctx, startDay) { d ->
+                        val today = LicenseManager.startOfDay(LicenseManager.now())
+                        startDay = when {
+                            LicenseManager.startOfDay(d) < today -> today
+                            d > by -> by
+                            else -> d
+                        }
+                    }
+                }) { Text("Início: ${LicenseManager.day(startDay)}") }
+                Text("Período: ${LicenseManager.dayTime(s)} até ${LicenseManager.dayTime(e)}", fontWeight = FontWeight.SemiBold)
+                Spacer(Modifier.height(8.dp))
+                Button(onClick = { confirm = true }, modifier = Modifier.fillMaxWidth()) { Text("Ativar licença") }
+            }
+            msg?.let { Text(it, color = Red, fontSize = 13.sp) }
+        }
+
+        Spacer(Modifier.height(12.dp))
+        TextButton(onClick = onCreator, modifier = Modifier.padding(horizontal = 12.dp)) { Text("Sou o criador") }
+        LogsSection()
+        Spacer(Modifier.height(24.dp))
+    }
+
+    if (confirm && parsed != null) {
+        val (s, e) = LicenseManager.periodFor(parsed, startDay)
+        AlertDialog(
+            onDismissRequest = { confirm = false },
+            title = { Text("Confirmar ativação") },
+            text = { Text("A ativação é única e não pode ser desfeita.\n\nPeríodo: ${LicenseManager.dayTime(s)} até ${LicenseManager.dayTime(e)} (${parsed.nights} noites).") },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirm = false
+                    val r = LicenseManager.activate(code, startDay)
+                    if (r == null) { code = ""; Toast.makeText(ctx, "Licença ativada", Toast.LENGTH_LONG).show() }
+                    else msg = r
+                }) { Text("Ativar") }
+            },
+            dismissButton = { TextButton(onClick = { confirm = false }) { Text("Voltar") } },
+        )
+    }
+}
+
+// ------------------------------------------------------------------ Gerador de licenças (criador)
+
+@Composable
+fun GeneratorSection() {
+    val ctx = LocalContext.current
+    val clip = LocalClipboardManager.current
+    val scope = rememberCoroutineScope()
+    val issued by LicenseManager.issued.collectAsState()
+    var unlocked by remember { mutableStateOf(LicenseManager.creatorUnlocked()) }
+    var pw by remember { mutableStateOf("") }
+    var busy by remember { mutableStateOf(false) }
+    var pwErr by remember { mutableStateOf(false) }
+    var name by remember { mutableStateOf("") }
+    var friendId by remember { mutableStateOf("") }
+    var nights by remember { mutableStateOf(8) }
+    var deadline by remember { mutableStateOf(15) }
+    var genErr by remember { mutableStateOf<String?>(null) }
+    var created by remember { mutableStateOf<IssuedLicense?>(null) }
+
+    fun licenseText(it: IssuedLicense) =
+        "TunnelBridge — licença do Aparelho A para ${it.name}\n" +
+            "${it.nights} noites. Ative até ${LicenseManager.day(it.created + it.deadlineDays * 86_400_000L)} e escolha a data de início.\n" +
+            "Funciona só no aparelho ${LicenseCore.prettyDeviceId(it.deviceId)}.\n\nCódigo:\n${it.code}"
+
+    Section("Gerar licença para um amigo (Aparelho A)") {
+        if (!unlocked) {
+            Text("Por segurança, o gerador pede a senha mestra a cada abertura do app.", fontSize = 13.sp)
+            OutlinedTextField(pw, { pw = it; pwErr = false }, Modifier.fillMaxWidth(), singleLine = true,
+                label = { Text("Senha mestra") }, visualTransformation = PasswordVisualTransformation(), isError = pwErr)
+            if (pwErr) Text("Senha incorreta", color = Red, fontSize = 13.sp)
+            Spacer(Modifier.height(6.dp))
+            Button(enabled = !busy, onClick = {
+                busy = true
+                scope.launch {
+                    val ok = withContext(Dispatchers.Default) { LicenseManager.unlockGenerator(pw) }
+                    busy = false; pwErr = !ok; unlocked = ok; if (ok) pw = ""
+                }
+            }) { Text(if (busy) "Verificando…" else "Abrir gerador") }
+            return@Section
+        }
+        Text("Peça ao amigo o \"ID deste aparelho\" que aparece na tela de ativação dele.", fontSize = 13.sp, color = Color.Gray)
+        OutlinedTextField(name, { name = it }, Modifier.fillMaxWidth(), singleLine = true, label = { Text("Nome do amigo") })
+        OutlinedTextField(friendId, { friendId = it; genErr = null }, Modifier.fillMaxWidth(), singleLine = true,
+            label = { Text("ID do aparelho do amigo (ex.: SQQ7S-DJR2U)") })
+        TextButton(onClick = { clip.getText()?.text?.let { friendId = LicenseCore.prettyDeviceId(LicenseManager.extractDeviceId(it)) } }) { Text("Colar ID") }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("Noites: ", fontWeight = FontWeight.SemiBold)
+            OutlinedButton(onClick = { if (nights > 1) nights-- }) { Text("−") }
+            Text("  $nights  ", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            OutlinedButton(onClick = { if (nights < 8) nights++ }) { Text("+") }
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("Prazo p/ ativar: ", fontWeight = FontWeight.SemiBold)
+            listOf(7, 15, 30).forEach { d ->
+                TextButton(onClick = { deadline = d }) {
+                    Text("$d dias", fontWeight = if (deadline == d) FontWeight.Bold else FontWeight.Normal,
+                        color = if (deadline == d) Blue else Color.Gray)
+                }
+            }
+        }
+        genErr?.let { Text(it, color = Red, fontSize = 13.sp) }
+        Button(onClick = {
+            try {
+                created = LicenseManager.generate(name, LicenseManager.extractDeviceId(friendId), nights, deadline)
+                name = ""; friendId = ""
+            } catch (e: Exception) { genErr = e.message ?: "Erro ao gerar" }
+        }, modifier = Modifier.fillMaxWidth()) { Text("Gerar código de licença") }
+
+        if (issued.isNotEmpty()) {
+            HorizontalDivider(Modifier.padding(vertical = 8.dp))
+            Text("Licenças geradas", fontWeight = FontWeight.SemiBold)
+            issued.forEach { it ->
+                Spacer(Modifier.height(6.dp))
+                Text("${it.name} · ${it.nights} noites", fontWeight = FontWeight.Bold)
+                Text("Aparelho ${LicenseCore.prettyDeviceId(it.deviceId)} · gerada ${LicenseManager.dayTime(it.created)}", fontSize = 12.sp, color = Color.Gray)
+                Row {
+                    TextButton(onClick = { shareText(ctx, licenseText(it), "Enviar licença") }) { Text("Enviar") }
+                    TextButton(onClick = { LicenseManager.deleteIssued(it.serial) }) { Text("Remover da lista", color = Red) }
+                }
+            }
+        }
+    }
+
+    created?.let { c ->
+        AlertDialog(
+            onDismissRequest = { created = null },
+            title = { Text("Licença gerada") },
+            text = {
+                Column {
+                    Text("${c.name} · ${c.nights} noites · ativar em até ${c.deadlineDays} dias")
+                    Spacer(Modifier.height(6.dp))
+                    Text(c.code, fontFamily = FontFamily.Monospace, fontSize = 11.sp)
+                }
+            },
+            confirmButton = { TextButton(onClick = { shareText(ctx, licenseText(c), "Enviar licença"); created = null }) { Text("Enviar") } },
+            dismissButton = { TextButton(onClick = { clip.setText(AnnotatedString(c.code)); created = null }) { Text("Copiar") } },
+        )
+    }
 }

@@ -11,6 +11,7 @@ import com.tunnelbridge.HostInfo
 import com.tunnelbridge.NetUtils
 import com.tunnelbridge.Notif
 import com.tunnelbridge.Session
+import com.tunnelbridge.license.LicenseManager
 import java.util.concurrent.Executors
 import java.util.concurrent.ScheduledExecutorService
 import java.util.concurrent.TimeUnit
@@ -45,6 +46,7 @@ class HostService : Service() {
     override fun onCreate() {
         super.onCreate()
         AccessStore.init(this)
+        LicenseManager.init(this)
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -53,6 +55,10 @@ class HostService : Service() {
             return START_NOT_STICKY
         }
         Notif.startFg(this, Notif.ID_HOST, notif("Iniciando gateway…"))
+        if (!LicenseManager.canHost(this)) {
+            AppState.log("Gateway não iniciado: sem licença ativa neste aparelho")
+            shutdown(); return START_NOT_STICKY
+        }
         if (socks == null) startServers()
         return START_STICKY
     }
@@ -81,9 +87,19 @@ class HostService : Service() {
         AppState.hostRunning.value = true
         AppState.log("Gateway ativo: SOCKS5 :${socks!!.port}, controle :${control!!.port}")
 
+        val creator = LicenseManager.isCreator(this)
+        var ticks = 0
         ticker = Executors.newSingleThreadScheduledExecutor().also {
             it.scheduleWithFixedDelay({
                 try {
+                    if (!creator) {
+                        if (ticks++ % 900 == 0) LicenseManager.syncTime() // a cada ~30 min
+                        if (LicenseManager.state() != LicenseManager.State.ACTIVE) {
+                            AppState.log("Licença vencida — gateway desligado. Insira um novo código.")
+                            shutdown()
+                            return@scheduleWithFixedDelay
+                        }
+                    }
                     socks?.let { s ->
                         AppState.hostStats.value = s.stats()
                         val cut = s.enforce { code ->
@@ -122,8 +138,9 @@ class HostService : Service() {
         throw last ?: IllegalStateException("porta indisponível")
     }
 
+    @Synchronized
     private fun shutdown() {
-        ticker?.shutdownNow(); ticker = null
+        ticker?.shutdown(); ticker = null
         control?.stop(); control = null
         socks?.stop(); socks = null
         try { if (wakeLock?.isHeld == true) wakeLock?.release() } catch (_: Exception) { }
