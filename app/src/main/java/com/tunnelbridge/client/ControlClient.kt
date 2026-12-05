@@ -5,18 +5,23 @@ import android.content.Context
 import android.os.Build
 import android.provider.Settings
 import com.tunnelbridge.AppState
+import com.tunnelbridge.ChatMsg
+import com.tunnelbridge.ClientStats
 import com.tunnelbridge.Session
+import com.tunnelbridge.t
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
 
-/** Recusa definitiva do Aparelho A (código inválido, expirado, cancelado, usado em outro aparelho). */
-class AccessDenied(msg: String) : Exception(msg)
+/** Recusa definitiva da Base: "key", "removed", "full". */
+class AccessDenied(val code: String) : Exception(code)
 
-/** Cliente do canal de controle (B -> A). */
+/** Cliente do canal de controle (cliente -> Base). */
 object ControlClient {
 
-    /** Identificação estável do aparelho (vincula o código a este celular). */
+    val deviceName: String get() = "${Build.MANUFACTURER} ${Build.MODEL}"
+
+    /** Identificação estável do aparelho (vincula a vaga a este celular). */
     @SuppressLint("HardwareIds")
     fun initDeviceId(ctx: Context) {
         if (AppState.deviceId.isNotBlank()) return
@@ -31,10 +36,9 @@ object ControlClient {
         AppState.deviceId = id!!
     }
 
-    val deviceName: String get() = "${Build.MANUFACTURER} ${Build.MODEL}"
-
     fun post(ip: String, s: Session, path: String, body: JSONObject = JSONObject(), timeoutMs: Int = 4000): JSONObject {
-        body.put("code", AppState.clientCode.value).put("deviceId", AppState.deviceId).put("device", deviceName)
+        body.put("key", s.key).put("deviceId", AppState.deviceId).put("device", deviceName)
+            .put("since", AppState.clientLastChat)
         val c = URL("http://$ip:${s.ctlPort}$path").openConnection() as HttpURLConnection
         try {
             c.connectTimeout = timeoutMs
@@ -47,44 +51,67 @@ object ControlClient {
             val code = c.responseCode
             val txt = (if (code >= 400) c.errorStream else c.inputStream)?.use { String(it.readBytes(), Charsets.UTF_8) } ?: "{}"
             val j = try { JSONObject(txt) } catch (_: Exception) { JSONObject() }
-            if (code == 403) throw AccessDenied(j.optString("erro", "Acesso recusado"))
-            if (code == 429 || code == 400) throw IllegalStateException(j.optString("erro", "HTTP $code"))
-            if (code != 200) throw IllegalStateException("HTTP $code")
+            if (code == 403) throw AccessDenied(j.optString("err", "denied"))
+            if (code != 200) throw IllegalStateException(t("err.busy"))
+            merge(j)
             return j
         } finally {
             c.disconnect()
         }
     }
 
-    /** Testa cada IP candidato e devolve o primeiro que responde ao /hello. */
-    fun findHost(s: Session, extra: List<String>): String? {
+    private fun merge(j: JSONObject) {
+        val epoch = j.optLong("epoch", 0L)
+        val a = j.optJSONArray("messages")
+        val list = if (a == null) emptyList() else (0 until a.length()).map {
+            val o = a.getJSONObject(it)
+            ChatMsg(o.getInt("id"), o.optString("from"), o.optString("text"), o.optLong("time"))
+        }
+        AppState.mergeClientChat(epoch, list)
+    }
+
+    /** Procura a Base nos IPs do QR e nos gateways das redes locais. */
+    fun findHost(s: Session, extra: List<String>, fresh: Boolean): String? {
         val list = (s.ips + extra).filter { it.isNotBlank() }.distinct()
         for (ip in list) {
             try {
-                val r = post(ip, s, "/hello", timeoutMs = 2500)
-                if (r.optBoolean("ok")) {
-                    val end = r.optLong("end")
-                    if (end > 0) AppState.clientAccess.value =
-                        "${r.optString("label")} · válido até " +
-                            java.text.SimpleDateFormat("dd/MM/yyyy HH:mm", java.util.Locale("pt", "BR")).format(java.util.Date(end))
-                    return ip
-                }
+                post(ip, s, "/hello", JSONObject().put("fresh", fresh), timeoutMs = 2500)
+                return ip
             } catch (e: AccessDenied) {
                 throw e
-            } catch (e: IllegalStateException) {
-                AppState.log("Controle: $ip → ${e.message}")
             } catch (_: Exception) {
-                AppState.log("Controle: $ip não respondeu")
+                AppState.log(t("log.hello.fail", ip))
             }
         }
         return null
     }
 
-    /** Envia link/texto ao A (chamar fora da thread principal). */
-    fun send(type: String, url: String, title: String, text: String): JSONObject {
-        val s = AppState.clientSession.value ?: throw IllegalStateException("Sem sessão — leia o QR Code")
-        val ip = AppState.clientHostIp.value ?: throw IllegalStateException("Aparelho A não encontrado")
-        val body = JSONObject().put("type", type).put("url", url).put("title", title).put("text", text)
-        return post(ip, s, "/send", body, timeoutMs = 5000)
+    fun ping(ip: String, s: Session, st: ClientStats) {
+        post(ip, s, "/ping", JSONObject().put("stats", JSONObject().put("txBytes", st.txBytes).put("rxBytes", st.rxBytes)))
+    }
+
+    private fun target(): Pair<String, Session> {
+        val s = AppState.clientSession.value ?: throw IllegalStateException(t("client.noSession"))
+        val ip = AppState.clientHostIp.value ?: throw IllegalStateException(t("client.notFound"))
+        return ip to s
+    }
+
+    /** Envia mensagem ao chat em grupo (chamar fora da thread principal). */
+    fun sendChat(text: String) {
+        val (ip, s) = target()
+        post(ip, s, "/send", JSONObject().put("type", "chat").put("text", text), timeoutMs = 5000)
+    }
+
+    /** Envia link do mini navegador; a Base abre e devolve status/título. */
+    fun sendLink(url: String, title: String): JSONObject {
+        val (ip, s) = target()
+        return post(ip, s, "/send", JSONObject().put("type", "link").put("url", url).put("title", title), timeoutMs = 5000)
+    }
+
+    fun denyText(code: String): String = when (code) {
+        "full" -> t("deny.full")
+        "removed" -> t("deny.removed")
+        "key" -> t("deny.key")
+        else -> t("deny.other")
     }
 }

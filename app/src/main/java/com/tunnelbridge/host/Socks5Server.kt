@@ -11,7 +11,6 @@ import java.io.OutputStream
 import java.net.ConnectException
 import java.net.DatagramPacket
 import java.net.DatagramSocket
-import java.net.Inet4Address
 import java.net.Inet6Address
 import java.net.InetAddress
 import java.net.InetSocketAddress
@@ -23,23 +22,28 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicLong
+import java.util.concurrent.atomic.AtomicReference
 
 /**
- * Servidor SOCKS5 (RFC 1928) com autenticação usuário/senha (RFC 1929),
- * suportando CONNECT (TCP) e UDP ASSOCIATE (DNS, chamadas, QUIC...).
- * Roda no Aparelho A e sai para a internet pela rede ativa dele.
+ * Servidor SOCKS5 (RFC 1928 + usuário/senha RFC 1929), com CONNECT e UDP ASSOCIATE.
+ * Usuário = ID do aparelho cliente; senha = chave do QR. Conta tráfego por aparelho.
  */
 class Socks5Server(
     val port: Int,
-    /** Valida usuário (código de acesso) e senha (id do aparelho). */
     private val auth: (String, String) -> Boolean,
 ) {
-    /** Sockets abertos por código de acesso, para derrubar quando expirar/for cancelado. */
-    private val byUser = ConcurrentHashMap<String, MutableSet<Closeable>>()
+    class UserStats {
+        val up = AtomicLong(0)
+        val down = AtomicLong(0)
+        @Volatile var ip: String = ""
+    }
+
     @Volatile private var running = false
     private var server: ServerSocket? = null
     private val pool = Executors.newCachedThreadPool()
     private val open: MutableSet<Closeable> = ConcurrentHashMap.newKeySet()
+    private val byUser = ConcurrentHashMap<String, MutableSet<Closeable>>()
+    private val users = ConcurrentHashMap<String, UserStats>()
 
     private val activeTcp = AtomicInteger(0)
     private val activeUdp = AtomicInteger(0)
@@ -59,7 +63,7 @@ class Socks5Server(
                     val c = ss.accept()
                     pool.execute { handle(c) }
                 } catch (e: Exception) {
-                    if (running) AppState.log("SOCKS: erro no accept: ${e.message}")
+                    if (running) AppState.log("SOCKS: ${e.message}")
                 }
             }
         }
@@ -73,26 +77,9 @@ class Socks5Server(
         pool.shutdownNow()
     }
 
-    private fun userSet(u: String): MutableSet<Closeable> = byUser.getOrPut(u) { ConcurrentHashMap.newKeySet() }
-
-    /** Fecha as conexões de códigos que deixaram de ser válidos. Retorna quantos foram derrubados. */
-    fun enforce(stillValid: (String) -> Boolean): List<String> {
-        val cut = mutableListOf<String>()
-        for ((u, set) in byUser) {
-            set.removeAll { it is Socket && it.isClosed || it is DatagramSocket && it.isClosed }
-            if (set.isEmpty()) { byUser.remove(u); continue }
-            if (!stillValid(u)) {
-                for (c in set.toList()) close(c)
-                byUser.remove(u)
-                cut += u
-            }
-        }
-        return cut
-    }
-
-    fun activeUsers(): Set<String> = byUser.keys.toSet()
-
     fun stats() = HostStats(activeTcp.get(), activeUdp.get(), total.get(), up.get(), down.get())
+
+    fun userStats(): Map<String, UserStats> = users
 
     private fun track(c: Closeable) = open.add(c)
     private fun close(vararg cs: Closeable?) {
@@ -100,6 +87,23 @@ class Socks5Server(
             open.remove(c)
             try { c.close() } catch (_: Exception) { }
         }
+    }
+
+    private fun userSet(u: String): MutableSet<Closeable> = byUser.getOrPut(u) { ConcurrentHashMap.newKeySet() }
+
+    /** Fecha as conexões de aparelhos que deixaram de ser válidos. Retorna os IDs derrubados. */
+    fun enforce(valid: (String) -> Boolean): List<String> {
+        val cut = mutableListOf<String>()
+        for ((u, set) in byUser) {
+            set.removeAll { (it is Socket && it.isClosed) || (it is DatagramSocket && it.isClosed) }
+            if (set.isEmpty()) { byUser.remove(u); continue }
+            if (!valid(u)) {
+                for (c in set.toList()) close(c)
+                byUser.remove(u)
+                cut += u
+            }
+        }
+        return cut
     }
 
     private fun handle(client: Socket) {
@@ -111,7 +115,6 @@ class Socks5Server(
             val inp = DataInputStream(BufferedInputStream(client.getInputStream(), 16 * 1024))
             val out = client.getOutputStream()
 
-            // --- saudação
             if (inp.readUnsignedByte() != 5) { close(client); return }
             val n = inp.readUnsignedByte()
             val methods = ByteArray(n).also { inp.readFully(it) }
@@ -120,19 +123,18 @@ class Socks5Server(
             }
             out.write(byteArrayOf(5, 2)); out.flush()
 
-            // --- autenticação usuário/senha
             inp.readUnsignedByte()
             val u = String(ByteArray(inp.readUnsignedByte()).also { inp.readFully(it) })
             val p = String(ByteArray(inp.readUnsignedByte()).also { inp.readFully(it) })
             if (!auth(u, p)) {
                 out.write(byteArrayOf(1, 1)); out.flush()
-                AppState.log("SOCKS: credencial inválida de ${client.inetAddress.hostAddress}")
                 close(client); return
             }
             out.write(byteArrayOf(1, 0)); out.flush()
+            val us = users.getOrPut(u) { UserStats() }
+            us.ip = client.inetAddress.hostAddress ?: ""
             userSet(u).add(client)
 
-            // --- requisição
             if (inp.readUnsignedByte() != 5) { close(client); return }
             val cmd = inp.readUnsignedByte()
             inp.readUnsignedByte()
@@ -140,23 +142,22 @@ class Socks5Server(
             val dstPort = inp.readUnsignedShort()
 
             when (cmd) {
-                1 -> doConnect(client, inp, out, dst, dstPort, u)
-                3 -> doUdp(client, inp, out, u)
+                1 -> doConnect(client, inp, out, dst, dstPort, u, us)
+                3 -> doUdp(client, inp, out, u, us)
                 else -> { reply(out, 7); close(client) }
             }
         } catch (_: EOFException) {
             close(client)
-        } catch (e: Exception) {
+        } catch (_: Exception) {
             close(client)
         }
     }
 
-    /** Endereço: IPv4, domínio ou IPv6. Retorna o host em texto. */
     private fun readAddress(inp: DataInputStream): String = when (inp.readUnsignedByte()) {
         1 -> InetAddress.getByAddress(ByteArray(4).also { inp.readFully(it) }).hostAddress!!
         3 -> String(ByteArray(inp.readUnsignedByte()).also { inp.readFully(it) })
         4 -> InetAddress.getByAddress(ByteArray(16).also { inp.readFully(it) }).hostAddress!!
-        else -> throw IllegalStateException("ATYP inválido")
+        else -> throw IllegalStateException("ATYP")
     }
 
     private fun reply(out: OutputStream, rep: Int, addr: InetAddress? = null, port: Int = 0) {
@@ -168,7 +169,8 @@ class Socks5Server(
     }
 
     // ---------------- TCP ----------------
-    private fun doConnect(client: Socket, inp: InputStream, out: OutputStream, host: String, port: Int, user: String) {
+    private fun doConnect(client: Socket, inp: InputStream, out: OutputStream, host: String, port: Int,
+                          user: String, us: UserStats) {
         val remote = Socket()
         track(remote)
         userSet(user).add(remote)
@@ -200,16 +202,16 @@ class Socks5Server(
             }
         }
         pool.execute {
-            pump(inp, remote.getOutputStream(), up)
+            pump(inp, remote.getOutputStream(), up, us.up)
             try { remote.shutdownOutput() } catch (_: Exception) { }
             finish()
         }
-        pump(remote.getInputStream(), out, down)
+        pump(remote.getInputStream(), out, down, us.down)
         try { client.shutdownOutput() } catch (_: Exception) { }
         finish()
     }
 
-    private fun pump(src: InputStream, dst: OutputStream, counter: AtomicLong) {
+    private fun pump(src: InputStream, dst: OutputStream, a: AtomicLong, b: AtomicLong) {
         val buf = ByteArray(32 * 1024)
         try {
             while (true) {
@@ -217,14 +219,14 @@ class Socks5Server(
                 if (r < 0) break
                 dst.write(buf, 0, r)
                 dst.flush()
-                counter.addAndGet(r.toLong())
+                a.addAndGet(r.toLong())
+                b.addAndGet(r.toLong())
             }
         } catch (_: Exception) { }
     }
 
     // ---------------- UDP ASSOCIATE ----------------
-    private fun doUdp(client: Socket, inp: InputStream, out: OutputStream, user: String) {
-        // Socket voltado ao Aparelho B (na interface do hotspot) e socket voltado à internet.
+    private fun doUdp(client: Socket, inp: InputStream, out: OutputStream, user: String, us: UserStats) {
         val local = DatagramSocket(InetSocketAddress(client.localAddress, 0))
         val remote = DatagramSocket()
         track(local); track(remote)
@@ -235,9 +237,8 @@ class Socks5Server(
         total.incrementAndGet()
 
         val clientIp = client.inetAddress
-        val clientAddr = java.util.concurrent.atomic.AtomicReference<InetSocketAddress?>(null)
+        val clientAddr = AtomicReference<InetSocketAddress?>(null)
 
-        // B -> internet
         pool.execute {
             val buf = ByteArray(65535)
             val pkt = DatagramPacket(buf, buf.size)
@@ -247,8 +248,9 @@ class Socks5Server(
                     local.receive(pkt)
                     if (pkt.address != clientIp) continue
                     clientAddr.set(InetSocketAddress(pkt.address, pkt.port))
-                    val d = pkt.data; val len = pkt.length
-                    if (len < 10 || d[2].toInt() != 0) continue // fragmentação não suportada
+                    val d = pkt.data
+                    val len = pkt.length
+                    if (len < 10 || d[2].toInt() != 0) continue
                     var off = 4
                     val target: InetAddress = when (d[3].toInt()) {
                         1 -> InetAddress.getByAddress(d.copyOfRange(off, off + 4)).also { off += 4 }
@@ -267,12 +269,12 @@ class Socks5Server(
                     try {
                         remote.send(DatagramPacket(d, off, len - off, target, p))
                         up.addAndGet((len - off).toLong())
+                        us.up.addAndGet((len - off).toLong())
                     } catch (_: Exception) { }
                 }
             } catch (_: Exception) { }
         }
 
-        // internet -> B
         pool.execute {
             val buf = ByteArray(65535)
             val pkt = DatagramPacket(buf, buf.size)
@@ -282,25 +284,21 @@ class Socks5Server(
                     remote.receive(pkt)
                     val dest = clientAddr.get() ?: continue
                     val a = pkt.address
-                    val ab = a.address
                     val atyp: Byte = if (a is Inet6Address) 4 else 1
-                    val hdr = byteArrayOf(0, 0, 0, atyp) + ab +
+                    val hdr = byteArrayOf(0, 0, 0, atyp) + a.address +
                         byteArrayOf((pkt.port shr 8).toByte(), pkt.port.toByte())
                     val data = hdr + pkt.data.copyOfRange(0, pkt.length)
                     try {
                         local.send(DatagramPacket(data, data.size, dest))
                         down.addAndGet(pkt.length.toLong())
+                        us.down.addAndGet(pkt.length.toLong())
                     } catch (_: Exception) { }
                 }
             } catch (_: Exception) { }
         }
 
-        // A sessão UDP vive enquanto a conexão TCP de controle estiver aberta.
         try { while (inp.read() >= 0) { } } catch (_: Exception) { }
         close(local, remote, client)
         activeUdp.decrementAndGet()
     }
-
-    @Suppress("unused")
-    private fun isV4(a: InetAddress) = a is Inet4Address
 }

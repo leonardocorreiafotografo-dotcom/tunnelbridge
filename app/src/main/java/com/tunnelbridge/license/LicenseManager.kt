@@ -5,7 +5,8 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.provider.Settings
 import com.tunnelbridge.AppState
-import com.tunnelbridge.host.AccessStore
+import com.tunnelbridge.host.Pairing
+import com.tunnelbridge.t
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.json.JSONArray
 import org.json.JSONObject
@@ -19,28 +20,37 @@ import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
 
-/** Licença ativada neste aparelho (modo Aparelho A de um amigo). */
-data class ActiveLicense(val serial: Int, val nights: Int, val start: Long, val end: Long, val activatedAt: Long, val maxClients: Int = 1)
+/** Licença deste aparelho Base. start = 0 enquanto não foi tocado "Iniciar" pela primeira vez. */
+data class ActiveLicense(val serial: Int, val nights: Int, val maxClients: Int,
+                         val activatedAt: Long, val start: Long, val end: Long)
 
 /** Código gerado pelo criador (histórico local). */
 data class IssuedLicense(val serial: Int, val name: String, val deviceId: String, val nights: Int,
-                         val deadlineDays: Int, val created: Long, val code: String, val maxClients: Int = 4)
+                         val deadlineDays: Int, val created: Long, val code: String, val maxClients: Int)
 
 /**
  * Regras:
- * - o código é feito para um aparelho (ID) e só ativa nele;
- * - ativa uma única vez: o amigo escolhe a data de início (de hoje até o prazo do código);
- * - vale do início (00:00) até as 12:00 do dia início + N noites; depois, só com código novo.
- * - a hora usada é a da internet sempre que possível (mudar o relógio do celular não estende).
+ * - licença só para a Base, feita para o ID do aparelho, ativação única;
+ * - a contagem começa no primeiro "Iniciar" e corre sem parar: N noites = N × 24 h;
+ * - teste grátis: 1 hora, 1 aparelho conectado, 50 MB, uma única vez por aparelho
+ *   (o controle definitivo por servidor fica para a próxima etapa).
  */
 object LicenseManager {
-    const val CHECKOUT_HOUR = 12
+    const val HOUR = 3_600_000L
+    const val TRIAL_MS = HOUR
+    const val TRIAL_BYTES = 50L * 1024 * 1024
+    const val TRIAL_CLIENTS = 1
+    const val CREATOR_CLIENTS = 10
+
     private var prefs: SharedPreferences? = null
     lateinit var deviceId: String
         private set
 
     val active = MutableStateFlow<ActiveLicense?>(null)
     val issued = MutableStateFlow<List<IssuedLicense>>(emptyList())
+    val trialStart = MutableStateFlow(0L)
+    val trialEnded = MutableStateFlow(false)
+    val trialBytes = MutableStateFlow(0L)
     @Volatile private var creatorKey: PrivateKey? = null
 
     @SuppressLint("HardwareIds")
@@ -51,37 +61,30 @@ object LicenseManager {
         prefs = p
         val raw = Settings.Secure.getString(ctx.contentResolver, Settings.Secure.ANDROID_ID) ?: "sem-id"
         deviceId = LicenseCore.deviceIdFrom(raw)
-        active.value = p.getString("active", null)?.let {
+        active.value = p.getString("active2", null)?.let {
             try {
                 val o = JSONObject(it)
-                ActiveLicense(o.getInt("serial"), o.getInt("nights"), o.getLong("start"), o.getLong("end"), o.getLong("activatedAt"), o.optInt("max", 1))
+                ActiveLicense(o.getInt("serial"), o.getInt("nights"), o.getInt("max"),
+                    o.getLong("activatedAt"), o.getLong("start"), o.getLong("end"))
             } catch (_: Exception) { null }
         }
-        val appCtx = ctx.applicationContext
-        AccessStore.limitProvider = {
-            if (isCreator(appCtx)) Int.MAX_VALUE
-            else if (state() == State.ACTIVE) active.value?.maxClients ?: 0 else 0
-        }
-        issued.value = try {
-            val a = JSONArray(p.getString("issued", "[]"))
-            (0 until a.length()).map {
-                val o = a.getJSONObject(it)
-                IssuedLicense(o.getInt("serial"), o.optString("name"), o.getString("deviceId"), o.getInt("nights"),
-                    o.getInt("deadlineDays"), o.getLong("created"), o.getString("code"), o.optInt("max", 4))
-            }
-        } catch (_: Exception) { emptyList() }
+        trialStart.value = p.getLong("trialStart", 0L)
+        trialEnded.value = p.getBoolean("trialEnded", false)
+        trialBytes.value = p.getLong("trialBytes", 0L)
+        issued.value = loadIssued(p)
+        val app = ctx.applicationContext
+        Pairing.limitProvider = { maxClients(app) }
     }
 
     // ---------------------------------------------------------------- hora confiável
 
-    /** Agora, usando a hora da internet quando conhecida e nunca voltando para trás. */
     fun now(): Long {
         val p = prefs
         val offset = p?.getLong("netOffset", 0L) ?: 0L
         val hasNet = p?.getBoolean("hasNet", false) ?: false
-        val t = System.currentTimeMillis() + if (hasNet) offset else 0L
+        val cur = System.currentTimeMillis() + if (hasNet) offset else 0L
         val high = p?.getLong("highWater", 0L) ?: 0L
-        val n = maxOf(t, high)
+        val n = maxOf(cur, high)
         if (n > high + 60_000) p?.edit()?.putLong("highWater", n)?.apply()
         return n
     }
@@ -106,78 +109,116 @@ object LicenseManager {
 
     // ---------------------------------------------------------------- estado
 
-    enum class State { NONE, SCHEDULED, ACTIVE, EXPIRED }
+    enum class LState { NONE, PENDING, ACTIVE, EXPIRED }
+    enum class Mode { CREATOR, LICENSE, TRIAL, NONE }
 
-    fun state(t: Long = now()): State {
-        val a = active.value ?: return State.NONE
+    fun licenseState(at: Long = now()): LState {
+        val a = active.value ?: return LState.NONE
         return when {
-            t < a.start -> State.SCHEDULED
-            t > a.end -> State.EXPIRED
-            else -> State.ACTIVE
+            a.start == 0L -> LState.PENDING
+            at > a.end -> LState.EXPIRED
+            else -> LState.ACTIVE
         }
     }
 
     fun isCreator(ctx: Context) = ctx.getSharedPreferences("tb", Context.MODE_PRIVATE).getBoolean("creator_ok", false)
 
-    /** Pode rodar o gateway agora? */
-    fun canHost(ctx: Context) = isCreator(ctx) || state() == State.ACTIVE
+    fun trialAvailable() = trialStart.value == 0L && !trialEnded.value
 
-    // ---------------------------------------------------------------- ativação (amigo)
+    fun trialActive(at: Long = now()) = trialStart.value > 0L && !trialEnded.value &&
+        at < trialStart.value + TRIAL_MS && trialBytes.value < TRIAL_BYTES
 
-    /** Acha o código dentro de um texto colado (ex.: a mensagem inteira do WhatsApp). */
+    fun mode(ctx: Context): Mode {
+        if (isCreator(ctx)) return Mode.CREATOR
+        val st = licenseState()
+        if (st == LState.PENDING || st == LState.ACTIVE) return Mode.LICENSE
+        if (trialActive()) return Mode.TRIAL
+        return Mode.NONE
+    }
+
+    fun maxClients(ctx: Context): Int = when (mode(ctx)) {
+        Mode.CREATOR -> CREATOR_CLIENTS
+        Mode.LICENSE -> active.value?.maxClients ?: 0
+        Mode.TRIAL -> TRIAL_CLIENTS
+        Mode.NONE -> 0
+    }
+
+    /** Chamado ao tocar "Iniciar": começa a contagem de uma licença ativada e ainda parada. */
+    @Synchronized
+    fun prepareHostStart(ctx: Context): Mode {
+        if (!isCreator(ctx) && licenseState() == LState.PENDING) {
+            val a = active.value!!
+            val s = now()
+            val n = a.copy(start = s, end = s + a.nights * 24L * HOUR)
+            saveActive(n)
+            AppState.log(t("log.lic.started", dayTime(n.end)))
+        }
+        return mode(ctx)
+    }
+
+    private fun saveActive(a: ActiveLicense) {
+        prefs?.edit()?.putString("active2", JSONObject().put("serial", a.serial).put("nights", a.nights)
+            .put("max", a.maxClients).put("activatedAt", a.activatedAt).put("start", a.start)
+            .put("end", a.end).toString())?.apply()
+        active.value = a
+    }
+
+    // ---------------------------------------------------------------- teste grátis
+
+    @Synchronized
+    fun startTrial(): Boolean {
+        if (!trialAvailable()) return false
+        val s = now()
+        prefs?.edit()?.putLong("trialStart", s)?.apply()
+        trialStart.value = s
+        AppState.log(t("log.trial.started"))
+        return true
+    }
+
+    fun endTrial() {
+        if (trialEnded.value) return
+        prefs?.edit()?.putBoolean("trialEnded", true)?.apply()
+        trialEnded.value = true
+    }
+
+    fun setTrialBytes(b: Long) {
+        trialBytes.value = b
+        prefs?.edit()?.putLong("trialBytes", b)?.apply()
+    }
+
+    // ---------------------------------------------------------------- ativação
+
     fun extractCode(text: String): String {
         val compact = text.replace(Regex("\\s"), "")
         return Regex("TBL2[A-Za-z2-7]{128}", RegexOption.IGNORE_CASE).find(compact)?.value ?: text
     }
 
-    /** Acha um ID de aparelho (10 caracteres) dentro de um texto colado. */
     fun extractDeviceId(text: String): String {
         val m = Regex("\\b([A-Z2-7]{5})-?([A-Z2-7]{5})\\b").findAll(text.uppercase()).lastOrNull()
         return m?.let { it.groupValues[1] + it.groupValues[2] } ?: LicenseCore.normalize(text)
     }
 
-    /** Valida o código para ESTE aparelho. Devolve a licença ou uma mensagem de erro. */
     fun check(code: String): Pair<LicenseCore.License?, String?> {
-        val l = LicenseCore.parse(extractCode(code)) ?: return null to "Código inválido (confira se copiou inteiro)"
-        if (l.deviceId() != deviceId) return null to "Este código foi gerado para outro aparelho"
-        if (usedSerials().contains(l.serial)) return null to "Este código já foi ativado"
-        if (now() > activateBy(l)) return null to "Prazo para ativar este código terminou em ${day(activateBy(l))}"
+        val l = LicenseCore.parse(extractCode(code)) ?: return null to t("lic.err.invalid")
+        if (l.deviceId() != deviceId) return null to t("lic.err.otherDevice")
+        if (usedSerials().contains(l.serial)) return null to t("lic.err.used")
+        if (now() > activateBy(l)) return null to t("lic.err.deadline", day(activateBy(l)))
         return l to null
     }
 
-    /** Último instante em que o período pode começar (fim do dia-limite, hora local). */
     fun activateBy(l: LicenseCore.License): Long = endOfDay(dayToLocal(l.issueDay + l.deadlineDays))
 
-    fun periodFor(l: LicenseCore.License, startDay: Long): Pair<Long, Long> {
-        val start = startOfDay(startDay)
-        val end = Calendar.getInstance().apply {
-            timeInMillis = start; add(Calendar.DAY_OF_MONTH, l.nights)
-            set(Calendar.HOUR_OF_DAY, CHECKOUT_HOUR); set(Calendar.MINUTE, 0); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
-        }.timeInMillis
-        return start to end
-    }
-
+    /** Ativa o código (fica parado até o primeiro "Iniciar"). Retorna null se ok ou a mensagem de erro. */
     @Synchronized
-    fun activate(code: String, startDay: Long): String? {
+    fun activate(code: String): String? {
         val (l, err) = check(code)
         if (l == null) return err
-        val cur = state()
-        if (cur == State.ACTIVE || cur == State.SCHEDULED) {
-            return "Já existe uma licença em uso até ${dayTime(active.value!!.end)}"
-        }
-        val t = now()
-        if (startOfDay(startDay) < startOfDay(t)) return "A data de início não pode ser no passado"
-        if (startOfDay(startDay) > activateBy(l)) return "A data de início deve ser até ${day(activateBy(l))}"
-        val (s, e) = periodFor(l, startDay)
-        val a = ActiveLicense(l.serial, l.nights, s, e, t, l.maxClients)
+        val st = licenseState()
+        if (st == LState.PENDING || st == LState.ACTIVE) return t("lic.err.hasActive")
         val used = usedSerials() + l.serial
-        prefs?.edit()
-            ?.putString("active", JSONObject().put("serial", a.serial).put("nights", a.nights).put("start", a.start)
-                .put("end", a.end).put("activatedAt", a.activatedAt).put("max", a.maxClients).toString())
-            ?.putString("used", JSONArray(used.toList()).toString())
-            ?.apply()
-        active.value = a
-        AppState.log("Licença ativada: ${l.nights} noites, ${dayTime(s)} até ${dayTime(e)}")
+        prefs?.edit()?.putString("used", JSONArray(used.toList()).toString())?.apply()
+        saveActive(ActiveLicense(l.serial, l.nights, l.maxClients, now(), 0L, 0L))
+        AppState.log(t("log.lic.activated", l.nights, l.maxClients))
         return null
     }
 
@@ -190,48 +231,49 @@ object LicenseManager {
 
     fun creatorUnlocked() = creatorKey != null
 
-    /** Abre o gerador com a senha mestra (lento de propósito; chamar fora da thread principal). */
     fun unlockGenerator(password: String): Boolean = try {
         creatorKey = LicenseCore.unlock(password); true
     } catch (_: Exception) { false }
 
     @Synchronized
     fun generate(name: String, friendDeviceId: String, nights: Int, deadlineDays: Int, maxClients: Int): IssuedLicense {
-        val key = creatorKey ?: throw IllegalStateException("Gerador bloqueado")
-        if (LicenseCore.decodeDeviceId(friendDeviceId) == null) throw IllegalArgumentException("ID do aparelho inválido (10 caracteres)")
+        val key = creatorKey ?: throw IllegalStateException(t("gen.err.locked"))
+        if (LicenseCore.decodeDeviceId(friendDeviceId) == null) throw IllegalArgumentException(t("gen.err.id"))
         var serial: Int
         do { serial = SecureRandom().nextInt() } while (issued.value.any { it.serial == serial })
-        // dia da emissão no calendário local
-        val t = now()
-        val localAsUtc = t + TimeZone.getDefault().getOffset(t)
+        val cur = now()
+        val localAsUtc = cur + TimeZone.getDefault().getOffset(cur)
         val code = LicenseCore.generate(key, friendDeviceId, serial, nights, localAsUtc, deadlineDays, maxClients)
-        val item = IssuedLicense(serial, name.trim().ifBlank { "Amigo" }, LicenseCore.normalize(friendDeviceId), nights, deadlineDays, t, code, maxClients)
-        val list = listOf(item) + issued.value
-        val arr = JSONArray()
-        list.forEach {
-            arr.put(JSONObject().put("serial", it.serial).put("name", it.name).put("deviceId", it.deviceId)
-                .put("nights", it.nights).put("deadlineDays", it.deadlineDays).put("created", it.created).put("code", it.code).put("max", it.maxClients))
-        }
-        prefs?.edit()?.putString("issued", arr.toString())?.apply()
-        issued.value = list
-        AppState.log("Licença gerada para ${item.name}: $nights noites, até $maxClients aparelhos")
+        val item = IssuedLicense(serial, name.trim().ifBlank { "-" }, LicenseCore.normalize(friendDeviceId),
+            nights, deadlineDays, cur, code, maxClients)
+        saveIssued(listOf(item) + issued.value)
         return item
     }
 
-    fun deleteIssued(serial: Int) {
-        val list = issued.value.filter { it.serial != serial }
+    fun deleteIssued(serial: Int) = saveIssued(issued.value.filter { it.serial != serial })
+
+    private fun saveIssued(list: List<IssuedLicense>) {
         val arr = JSONArray()
         list.forEach {
             arr.put(JSONObject().put("serial", it.serial).put("name", it.name).put("deviceId", it.deviceId)
-                .put("nights", it.nights).put("deadlineDays", it.deadlineDays).put("created", it.created).put("code", it.code).put("max", it.maxClients))
+                .put("nights", it.nights).put("deadlineDays", it.deadlineDays).put("created", it.created)
+                .put("code", it.code).put("max", it.maxClients))
         }
-        prefs?.edit()?.putString("issued", arr.toString())?.apply()
+        prefs?.edit()?.putString("issued2", arr.toString())?.apply()
         issued.value = list
     }
 
+    private fun loadIssued(p: SharedPreferences): List<IssuedLicense> = try {
+        val a = JSONArray(p.getString("issued2", "[]"))
+        (0 until a.length()).map {
+            val o = a.getJSONObject(it)
+            IssuedLicense(o.getInt("serial"), o.optString("name"), o.getString("deviceId"), o.getInt("nights"),
+                o.getInt("deadlineDays"), o.getLong("created"), o.getString("code"), o.optInt("max", 4))
+        }
+    } catch (_: Exception) { emptyList() }
+
     // ---------------------------------------------------------------- datas
 
-    /** Dia N do código (data de calendário) -> meia-noite local dessa data. */
     private fun dayToLocal(day: Int): Long {
         val u = Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply {
             timeInMillis = LicenseCore.EPOCH_MS + day * LicenseCore.DAY_MS
@@ -241,12 +283,12 @@ object LicenseManager {
         }.timeInMillis
     }
 
-    fun startOfDay(t: Long): Long = Calendar.getInstance().apply {
-        timeInMillis = t; set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
+    fun startOfDay(ms: Long): Long = Calendar.getInstance().apply {
+        timeInMillis = ms; set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
     }.timeInMillis
 
-    fun endOfDay(t: Long): Long = startOfDay(t) + LicenseCore.DAY_MS - 1
+    fun endOfDay(ms: Long): Long = startOfDay(ms) + LicenseCore.DAY_MS - 1
 
-    fun day(t: Long): String = SimpleDateFormat("dd/MM/yyyy", Locale("pt", "BR")).format(Date(t))
-    fun dayTime(t: Long): String = SimpleDateFormat("dd/MM/yyyy HH:mm", Locale("pt", "BR")).format(Date(t))
+    fun day(ms: Long): String = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(Date(ms))
+    fun dayTime(ms: Long): String = SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault()).format(Date(ms))
 }

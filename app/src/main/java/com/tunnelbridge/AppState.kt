@@ -6,44 +6,46 @@ import kotlinx.coroutines.flow.update
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-import java.util.concurrent.ConcurrentLinkedQueue
 
 data class HostInfo(val session: Session, val qrText: String)
-data class SeenClient(val device: String, val ip: String, val lastSeen: Long, val info: String)
 data class HostStats(val activeTcp: Int = 0, val activeUdp: Int = 0, val totalConnections: Long = 0,
                      val bytesUp: Long = 0, val bytesDown: Long = 0)
+data class DeviceView(val deviceId: String, val name: String, val ip: String, val since: Long,
+                      val lastSeen: Long, val up: Long, val down: Long)
 data class ClientStats(val txPackets: Long = 0, val txBytes: Long = 0, val rxPackets: Long = 0, val rxBytes: Long = 0)
+data class ChatMsg(val id: Int, val from: String, val text: String, val time: Long)
 
 /** Estado compartilhado entre serviços e interface (mesmo processo). */
 object AppState {
     private val fmt = SimpleDateFormat("HH:mm:ss", Locale.US)
+    private val hm = SimpleDateFormat("HH:mm", Locale.US)
 
     val logs = MutableStateFlow<List<String>>(emptyList())
 
-    // ---- Aparelho A (gateway)
+    // ---- Base (A)
     val hostRunning = MutableStateFlow(false)
     val hostInfo = MutableStateFlow<HostInfo?>(null)
-    val hostClients = MutableStateFlow<Map<String, SeenClient>>(emptyMap())
-    val hostInbox = MutableStateFlow<List<String>>(emptyList())
     val hostStats = MutableStateFlow(HostStats())
-    /** Mensagens do A para o B, entregues no próximo heartbeat do B. */
-    val outbox = ConcurrentLinkedQueue<String>()
+    val devices = MutableStateFlow<Map<String, DeviceView>>(emptyMap())
+    val chat = MutableStateFlow<List<ChatMsg>>(emptyList())
+    val dataAlert = MutableStateFlow(false)
+    val hostNotice = MutableStateFlow<String?>(null)
 
-    // ---- Aparelho B (cliente)
+    // ---- Cliente
     val clientRunning = MutableStateFlow(false)
     val clientConnected = MutableStateFlow(false)
-    val clientStatus = MutableStateFlow("Desconectado")
+    val clientStatus = MutableStateFlow("")
     val clientHostIp = MutableStateFlow<String?>(null)
+    val clientSince = MutableStateFlow<Long?>(null)
     val clientSession = MutableStateFlow<Session?>(null)
-    /** Código de acesso digitado no B e identificação fixa deste aparelho. */
-    val clientCode = MutableStateFlow("")
-    @Volatile var deviceId: String = ""
-    val clientAccess = MutableStateFlow<String?>(null)
     val clientStats = MutableStateFlow(ClientStats())
-    val clientApps = MutableStateFlow<List<String>>(emptyList())
-    val clientInbox = MutableStateFlow<List<String>>(emptyList())
+    val clientChat = MutableStateFlow<List<ChatMsg>>(emptyList())
+    @Volatile var clientLastChat = 0
+    @Volatile var clientEpoch = 0L
+    @Volatile var deviceId: String = ""
 
     fun now(): String = synchronized(fmt) { fmt.format(Date()) }
+    fun hhmm(ms: Long): String = synchronized(hm) { hm.format(Date(ms)) }
 
     fun log(msg: String) {
         Log.i("TunnelBridge", msg)
@@ -51,6 +53,28 @@ object AppState {
         logs.update { (listOf(line) + it).take(300) }
     }
 
-    fun hostInboxAdd(s: String) = hostInbox.update { (listOf("${now()}  $s") + it).take(100) }
-    fun clientInboxAdd(s: String) = clientInbox.update { (listOf("${now()}  $s") + it).take(100) }
+    @Synchronized
+    fun addChat(from: String, text: String): ChatMsg {
+        val m = ChatMsg((chat.value.lastOrNull()?.id ?: 0) + 1, from.take(60), text.take(2000), System.currentTimeMillis())
+        chat.value = (chat.value + m).takeLast(200)
+        return m
+    }
+
+    fun chatSince(id: Int): List<ChatMsg> = chat.value.filter { it.id > id }
+
+    /** Junta mensagens recebidas da Base. Se a Base reiniciou (epoch novo), recomeça a lista. */
+    @Synchronized
+    fun mergeClientChat(epoch: Long, msgs: List<ChatMsg>) {
+        if (epoch == 0L) return
+        if (epoch != clientEpoch) {
+            clientEpoch = epoch
+            clientLastChat = 0
+            clientChat.value = emptyList()
+            return
+        }
+        val fresh = msgs.filter { it.id > clientLastChat }.sortedBy { it.id }
+        if (fresh.isEmpty()) return
+        clientChat.value = (clientChat.value + fresh).takeLast(200)
+        clientLastChat = fresh.last().id
+    }
 }

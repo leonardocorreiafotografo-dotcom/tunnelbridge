@@ -3,8 +3,13 @@ package com.tunnelbridge
 import org.json.JSONArray
 import org.json.JSONObject
 
-/** Dados transmitidos no QR Code do Aparelho A. */
+/**
+ * Conteúdo do QR Code da Base. A chave (k) é fixa até a Base gerar um "Novo QR";
+ * por isso o pareamento sobrevive a desligar/religar Wi‑Fi, internet ou hotspot.
+ */
 data class Session(
+    val baseId: String,
+    val key: String,
     val ips: List<String>,
     val socksPort: Int,
     val ctlPort: Int,
@@ -12,7 +17,9 @@ data class Session(
 ) {
     fun toJson(): String = JSONObject()
         .put("app", "TunnelBridge")
-        .put("v", 2)
+        .put("v", 3)
+        .put("b", baseId)
+        .put("k", key)
         .put("ips", JSONArray(ips))
         .put("s", socksPort)
         .put("c", ctlPort)
@@ -22,13 +29,15 @@ data class Session(
     companion object {
         fun parse(text: String?): Session? = try {
             val o = JSONObject(text ?: "")
-            if (o.optString("app") != "TunnelBridge" || o.optInt("v") < 2) null else {
+            if (o.optString("app") != "TunnelBridge" || o.optInt("v") < 3) null else {
                 val arr = o.getJSONArray("ips")
                 Session(
+                    baseId = o.getString("b"),
+                    key = o.getString("k"),
                     ips = (0 until arr.length()).map { arr.getString(it) },
                     socksPort = o.getInt("s"),
                     ctlPort = o.getInt("c"),
-                    hostName = o.optString("n", "Aparelho A"),
+                    hostName = o.optString("n", "Base"),
                 )
             }
         } catch (e: Exception) {

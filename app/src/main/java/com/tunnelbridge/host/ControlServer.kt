@@ -2,8 +2,7 @@ package com.tunnelbridge.host
 
 import android.os.Build
 import com.tunnelbridge.AppState
-import com.tunnelbridge.SeenClient
-import kotlinx.coroutines.flow.update
+import com.tunnelbridge.t
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.BufferedInputStream
@@ -14,23 +13,24 @@ import java.net.InetSocketAddress
 import java.net.ServerSocket
 import java.net.Socket
 import java.net.URL
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executors
-import java.util.concurrent.atomic.AtomicInteger
+
+/** Último contato de um aparelho com a Base. */
+data class Seen(val name: String, val ip: String, val since: Long, val lastSeen: Long)
 
 /**
- * Canal de troca de informações (HTTP/JSON local) do Aparelho A.
- *
- * POST /hello  -> ativa/valida o código de acesso do aparelho
- * POST /ping   -> heartbeat do B (estatísticas) e entrega de mensagens A->B
- * POST /send   -> B envia link/texto; A processa (busca título/status do link) e responde
+ * Canal de controle (HTTP/JSON local) da Base.
+ *  POST /hello -> pareia ou reconecta (chave do QR + ID do aparelho)
+ *  POST /ping  -> sinal de vida + mensagens do chat
+ *  POST /send  -> mensagem de chat ou link do mini navegador
  */
-class ControlServer(val port: Int, private val socksPort: Int) {
-    /** Bloqueio simples contra tentativa de adivinhar códigos: ip -> (falhas, bloqueado até). */
-    private val fails = java.util.concurrent.ConcurrentHashMap<String, Pair<Int, Long>>()
+class ControlServer(val port: Int, private val socksPort: Int, private val epoch: Long) {
     @Volatile private var running = false
     private var server: ServerSocket? = null
     private val pool = Executors.newCachedThreadPool()
-    private val seq = AtomicInteger(0)
+    private val fails = ConcurrentHashMap<String, Pair<Int, Long>>()
+    val seen = ConcurrentHashMap<String, Seen>()
 
     fun start() {
         val ss = ServerSocket()
@@ -80,99 +80,109 @@ class ControlServer(val port: Int, private val socksPort: Int) {
                 if (n < 0) break
                 r += n
             }
-            val req = try { JSONObject(String(body, Charsets.UTF_8)) } catch (_: Exception) { JSONObject() }
-
-            if (method == "GET" && path == "/") {
+            if (method == "GET") {
                 respond(s, 200, JSONObject().put("ok", true).put("app", "TunnelBridge")); return
             }
+            val req = try { JSONObject(String(body, Charsets.UTF_8)) } catch (_: Exception) { JSONObject() }
+
             val ip = s.inetAddress.hostAddress ?: "?"
             val now = System.currentTimeMillis()
             val f = fails[ip]
             if (f != null && f.second > now) {
-                respond(s, 429, JSONObject().put("ok", false).put("erro", "Muitas tentativas erradas — aguarde 1 minuto")); return
+                respond(s, 429, JSONObject().put("ok", false).put("err", "busy")); return
             }
-            val code = AccessStore.normalize(req.optString("code"))
+            val key = req.optString("key")
             val deviceId = req.optString("deviceId")
-            val device = req.optString("device", ip)
+            val device = req.optString("device", ip).take(60)
             if (deviceId.isBlank()) {
-                respond(s, 400, JSONObject().put("ok", false).put("erro", "Aparelho sem identificação")); return
+                respond(s, 400, JSONObject().put("ok", false).put("err", "id")); return
             }
+
             if (path == "/hello") {
-                val (acc, err) = AccessStore.activate(code, deviceId, device)
-                if (acc == null) {
-                    val n = (f?.first ?: 0) + 1
-                    fails[ip] = n to (if (n >= 5) now + 60_000 else 0L)
-                    AppState.log("Acesso recusado ($device, ${AccessStore.pretty(code)}): $err")
-                    respond(s, 403, JSONObject().put("ok", false).put("erro", err)); return
+                val err = Pairing.pair(key, deviceId, device, req.optBoolean("fresh"))
+                if (err != null) {
+                    if (err == "key") {
+                        val n = (f?.first ?: 0) + 1
+                        fails[ip] = n to (if (n >= 5) now + 60_000 else 0L)
+                    }
+                    AppState.log(t("log.denied", device, err))
+                    respond(s, 403, JSONObject().put("ok", false).put("err", err)); return
                 }
                 fails.remove(ip)
-                seen(acc.code, "${acc.label} · $device", ip, "conectou")
-                AppState.log("Acesso liberado: ${acc.label} ($device) até ${AccessStore.dayTime(acc.end)}")
-                respond(s, 200, JSONObject().put("ok", true).put("host", Build.MODEL).put("socksPort", socksPort)
-                    .put("label", acc.label).put("start", acc.start).put("end", acc.end))
+                val prev = seen[deviceId]
+                seen[deviceId] = Seen(device, ip, now, now)
+                if (prev == null || now - prev.lastSeen > 30_000) AppState.log(t("log.paired", device, ip))
+                respond(s, 200, base().put("host", Build.MODEL).put("socksPort", socksPort)
+                    .put("used", Pairing.devices.value.size).put("limit", Pairing.limit()))
                 return
             }
-            val acc = AccessStore.find(code)
-            val err = AccessStore.problem(acc, deviceId) ?: if (acc!!.deviceId == null) "Código não ativado" else null
-            if (err != null) {
-                respond(s, 403, JSONObject().put("ok", false).put("erro", err)); return
-            }
-            val res = when (path) {
-                "/ping" -> {
-                    val st = req.optJSONObject("stats")
-                    val info = if (st != null) "↑${st.optLong("txBytes") / 1024}KB ↓${st.optLong("rxBytes") / 1024}KB" else ""
-                    seen(acc!!.code, "${acc.label} · $device", ip, info)
-                    val msgs = JSONArray()
-                    while (true) { val m = AppState.outbox.poll() ?: break; msgs.put(m) }
-                    JSONObject().put("ok", true).put("time", System.currentTimeMillis()).put("messages", msgs)
+
+            if (!Pairing.allowed(deviceId, key)) {
+                val err = when {
+                    key != Pairing.key() -> "key"
+                    !Pairing.isPaired(deviceId) -> "removed"
+                    else -> "full"
                 }
-                "/send" -> process(req, acc!!.code, "${acc.label} · $device", ip)
-                else -> { respond(s, 404, JSONObject().put("ok", false)); return }
+                respond(s, 403, JSONObject().put("ok", false).put("err", err)); return
             }
-            respond(s, 200, res)
+            val prev = seen[deviceId]
+            seen[deviceId] = Seen(device, ip, prev?.since ?: now, now)
+            val since = req.optInt("since", 0)
+
+            when (path) {
+                "/ping" -> respond(s, 200, base().put("messages", msgs(since)))
+                "/send" -> {
+                    val res = base()
+                    when (req.optString("type")) {
+                        "chat" -> {
+                            val text = req.optString("text").trim()
+                            if (text.isNotEmpty()) AppState.addChat(device, text)
+                        }
+                        "link" -> process(req, device, res)
+                    }
+                    res.put("messages", msgs(since))
+                    respond(s, 200, res)
+                }
+                else -> respond(s, 404, JSONObject().put("ok", false))
+            }
         } catch (_: Exception) {
         } finally {
             try { s.close() } catch (_: Exception) { }
         }
     }
 
-    private fun seen(key: String, device: String, ip: String, info: String) {
-        AppState.hostClients.update { it + (key to SeenClient(device, ip, System.currentTimeMillis(), info)) }
+    private fun base(): JSONObject = JSONObject().put("ok", true).put("epoch", epoch)
+
+    private fun msgs(since: Int): JSONArray {
+        val a = JSONArray()
+        AppState.chatSince(since).forEach {
+            a.put(JSONObject().put("id", it.id).put("from", it.from).put("text", it.text).put("time", it.time))
+        }
+        return a
     }
 
-    /** Processa no Aparelho A o que o B enviou e devolve o resultado. */
-    private fun process(req: JSONObject, key: String, device: String, ip: String): JSONObject {
-        seen(key, device, ip, "enviou item")
-        val id = seq.incrementAndGet()
-        val type = req.optString("type", "texto")
+    /** Link enviado pelo mini navegador: a Base abre pela internet dela e devolve status e título. */
+    private fun process(req: JSONObject, device: String, out: JSONObject) {
         val url = req.optString("url")
         val title = req.optString("title")
-        val text = req.optString("text")
-        val out = JSONObject().put("ok", true).put("id", id).put("recebidoEm", AppState.now())
-        if (url.startsWith("http://") || url.startsWith("https://")) {
-            AppState.hostInboxAdd("#$id link de $device: ${title.ifBlank { url }}\n$url")
-            try {
-                val c = URL(url).openConnection() as HttpURLConnection
-                c.connectTimeout = 7000; c.readTimeout = 7000
-                c.instanceFollowRedirects = true
-                c.setRequestProperty("User-Agent", "Mozilla/5.0 (Android) TunnelBridge")
-                val code = c.responseCode
-                val stream = if (code >= 400) c.errorStream else c.inputStream
-                val html = readUpTo(stream, 192 * 1024)
-                c.disconnect()
-                val t = Regex("<title[^>]*>(.*?)</title>", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
-                    .find(html)?.groupValues?.get(1)?.trim()?.replace(Regex("\\s+"), " ")?.take(200) ?: ""
-                out.put("status", code).put("tituloNoA", t).put("bytes", html.length)
-                AppState.log("Controle: #$id processado no A — HTTP $code ${t.take(40)}")
-            } catch (e: Exception) {
-                out.put("status", -1).put("erro", e.message ?: "falha ao acessar")
-                AppState.log("Controle: #$id falhou no A: ${e.message}")
-            }
-        } else {
-            AppState.hostInboxAdd("#$id $type de $device: ${text.ifBlank { url }}")
-            AppState.log("Controle: #$id recebido ($type)")
+        if (!(url.startsWith("http://") || url.startsWith("https://"))) { out.put("status", 0); return }
+        AppState.addChat(device, "🔗 " + title.ifBlank { url } + "\n" + url)
+        try {
+            val c = URL(url).openConnection() as HttpURLConnection
+            c.connectTimeout = 7000
+            c.readTimeout = 7000
+            c.instanceFollowRedirects = true
+            c.setRequestProperty("User-Agent", "Mozilla/5.0 (Android) TunnelBridge")
+            val code = c.responseCode
+            val stream = if (code >= 400) c.errorStream else c.inputStream
+            val html = readUpTo(stream, 192 * 1024)
+            c.disconnect()
+            val pageTitle = Regex("<title[^>]*>(.*?)</title>", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
+                .find(html)?.groupValues?.get(1)?.trim()?.replace(Regex("\\s+"), " ")?.take(200) ?: ""
+            out.put("status", code).put("title", pageTitle)
+        } catch (e: Exception) {
+            out.put("status", -1).put("err", e.message ?: "erro")
         }
-        return out
     }
 
     private fun readUpTo(s: InputStream?, max: Int): String {

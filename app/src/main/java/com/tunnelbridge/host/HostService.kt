@@ -7,16 +7,19 @@ import android.os.Build
 import android.os.IBinder
 import android.os.PowerManager
 import com.tunnelbridge.AppState
+import com.tunnelbridge.DeviceView
 import com.tunnelbridge.HostInfo
+import com.tunnelbridge.I18n
 import com.tunnelbridge.NetUtils
 import com.tunnelbridge.Notif
 import com.tunnelbridge.Session
 import com.tunnelbridge.license.LicenseManager
+import com.tunnelbridge.t
 import java.util.concurrent.Executors
 import java.util.concurrent.ScheduledExecutorService
 import java.util.concurrent.TimeUnit
 
-/** Aparelho A: serviço em primeiro plano com SOCKS5 + canal de controle. */
+/** Base (Aparelho A): serviço em primeiro plano com SOCKS5 + canal de controle. */
 class HostService : Service() {
 
     companion object {
@@ -26,8 +29,7 @@ class HostService : Service() {
         const val CTL_PORT = 10809
 
         fun start(ctx: Context) {
-            val i = Intent(ctx, HostService::class.java).setAction(ACTION_START)
-            if (Build.VERSION.SDK_INT >= 26) ctx.startForegroundService(i) else ctx.startService(i)
+            ctx.startForegroundService(Intent(ctx, HostService::class.java).setAction(ACTION_START))
         }
 
         fun stop(ctx: Context) {
@@ -40,42 +42,55 @@ class HostService : Service() {
     private var wakeLock: PowerManager.WakeLock? = null
     private var ticker: ScheduledExecutorService? = null
     private var lastIps: List<String> = emptyList()
+    private var lastKey = ""
+    private var lastNotif = ""
+    private var ticks = 0
+    private var trialMode = false
+    private var trialBase = 0L
+    private var alerted = false
 
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onCreate() {
         super.onCreate()
-        AccessStore.init(this)
+        I18n.init(this)
+        Pairing.init(this)
         LicenseManager.init(this)
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_STOP) {
-            shutdown()
+            shutdown(null)
             return START_NOT_STICKY
         }
-        Notif.startFg(this, Notif.ID_HOST, notif("Iniciando gateway…"))
-        if (!LicenseManager.canHost(this)) {
-            AppState.log("Gateway não iniciado: sem licença ativa neste aparelho")
-            shutdown(); return START_NOT_STICKY
+        Notif.startFg(this, Notif.ID_HOST, notif(t("notif.host.starting")))
+        if (socks == null) {
+            val mode = LicenseManager.prepareHostStart(this)
+            if (mode == LicenseManager.Mode.NONE) {
+                shutdown(t("log.host.noLicense"))
+                return START_NOT_STICKY
+            }
+            trialMode = mode == LicenseManager.Mode.TRIAL
+            startServers()
         }
-        if (socks == null) startServers()
         return START_STICKY
     }
 
     private fun notif(text: String) = Notif.build(
-        this, "TunnelBridge — Aparelho A (Gateway)", text,
+        this, t("notif.host.title"), text,
         Intent(this, HostService::class.java).setAction(ACTION_STOP)
     )
 
     private fun startServers() {
+        val epoch = System.currentTimeMillis()
         try {
-            val s = bindWithRetry { p -> Socks5Server(p) { u, pw -> AccessStore.allowed(u, pw) }.also { it.start() } }
-            val c = bindWithRetry(CTL_PORT) { p -> ControlServer(p, s.port).also { it.start() } }
-            socks = s; control = c
+            val s = bindWithRetry(SOCKS_PORT) { p -> Socks5Server(p) { u, pw -> Pairing.allowed(u, pw) }.also { it.start() } }
+            socks = s
+            control = bindWithRetry(CTL_PORT) { p -> ControlServer(p, s.port, epoch).also { it.start() } }
         } catch (e: Exception) {
-            AppState.log("Gateway: não foi possível abrir as portas: ${e.message}")
-            shutdown(); return
+            AppState.log(t("log.host.bindFail", e.message ?: ""))
+            shutdown(null)
+            return
         }
 
         wakeLock = (getSystemService(POWER_SERVICE) as PowerManager)
@@ -83,63 +98,115 @@ class HostService : Service() {
                 setReferenceCounted(false); acquire()
             }
 
-        refreshSession(force = true)
+        trialBase = LicenseManager.trialBytes.value
+        alerted = false
+        ticks = 0
+        AppState.dataAlert.value = false
+        AppState.hostNotice.value = null
+        AppState.chat.value = emptyList()
+        lastIps = emptyList(); lastKey = ""; lastNotif = ""
+        refreshSession(true)
         AppState.hostRunning.value = true
-        AppState.log("Gateway ativo: SOCKS5 :${socks!!.port}, controle :${control!!.port}")
+        AppState.log(t("log.host.ports", socks!!.port, control!!.port))
 
-        val creator = LicenseManager.isCreator(this)
-        var ticks = 0
         ticker = Executors.newSingleThreadScheduledExecutor().also {
             it.scheduleWithFixedDelay({
-                try {
-                    if (!creator) {
-                        if (ticks++ % 900 == 0) LicenseManager.syncTime() // a cada ~30 min
-                        if (LicenseManager.state() != LicenseManager.State.ACTIVE) {
-                            AppState.log("Licença vencida — gateway desligado. Insira um novo código.")
-                            shutdown()
-                            return@scheduleWithFixedDelay
-                        }
-                    }
-                    socks?.let { s ->
-                        AppState.hostStats.value = s.stats()
-                        val cut = s.enforce { code ->
-                            val a = AccessStore.find(code)
-                            a?.deviceId != null && AccessStore.problem(a, a.deviceId) == null
-                        }
-                        cut.forEach { AppState.log("Conexões encerradas: código ${AccessStore.pretty(it)} expirou ou foi cancelado") }
-                    }
-                    refreshSession(force = false)
-                } catch (_: Exception) { }
+                try { tick() } catch (_: Exception) { }
             }, 2, 2, TimeUnit.SECONDS)
         }
     }
 
-    /** Recalcula IPs do hotspot (ex.: hotspot ligado depois) e atualiza o QR. */
+    private fun tick() {
+        val s = socks ?: return
+        val c = control ?: return
+        ticks++
+
+        val st = s.stats()
+        AppState.hostStats.value = st
+
+        // derruba quem foi desconectado pela Base, ficou fora do limite ou com QR antigo
+        val cut = s.enforce { u -> Pairing.allowed(u, Pairing.key()) }
+        cut.forEach { u ->
+            val name = Pairing.devices.value.firstOrNull { it.deviceId == u }?.name ?: c.seen[u]?.name ?: u.take(6)
+            AppState.log(t("log.host.cut", name))
+        }
+
+        // painel de aparelhos
+        val us = s.userStats()
+        val map = LinkedHashMap<String, DeviceView>()
+        for (p in Pairing.devices.value) {
+            val sn = c.seen[p.deviceId]
+            val u = us[p.deviceId]
+            map[p.deviceId] = DeviceView(
+                p.deviceId, sn?.name ?: p.name, sn?.ip ?: u?.ip ?: "",
+                sn?.since ?: 0L, sn?.lastSeen ?: 0L, u?.up?.get() ?: 0L, u?.down?.get() ?: 0L
+            )
+        }
+        c.seen.keys.filter { map[it] == null }.forEach { c.seen.remove(it) }
+        AppState.devices.value = map
+
+        // licença / teste
+        if (!LicenseManager.isCreator(this) && ticks % 900 == 1) LicenseManager.syncTime()
+        if (trialMode) {
+            val used = trialBase + st.bytesUp + st.bytesDown
+            LicenseManager.setTrialBytes(used)
+            if (used >= LicenseManager.TRIAL_BYTES) {
+                LicenseManager.endTrial()
+                shutdown(t("log.host.trialData"))
+                return
+            }
+        }
+        if (LicenseManager.mode(this) == LicenseManager.Mode.NONE) {
+            if (trialMode) LicenseManager.endTrial()
+            shutdown(if (trialMode) t("log.host.trialEnded") else t("log.host.expired"))
+            return
+        }
+
+        // alerta de consumo
+        val total = st.bytesUp + st.bytesDown
+        val limitMb = getSharedPreferences("tb", MODE_PRIVATE).getInt("alertMb", 1024)
+        if (!alerted && total >= limitMb * 1024L * 1024L) {
+            alerted = true
+            AppState.dataAlert.value = true
+            val size = NetUtils.human(total)
+            AppState.log(t("log.alert", size))
+            Notif.alert(this, t("notif.alert.title"), t("notif.alert.text", size))
+        }
+
+        refreshSession(false)
+    }
+
+    /** Recalcula os IPs (hotspot/Bluetooth/USB ligados ou desligados) e atualiza o QR. */
     private fun refreshSession(force: Boolean) {
+        val s = socks ?: return
+        val c = control ?: return
         val ips = NetUtils.hostCandidateIps()
-        if (!force && ips == lastIps) return
-        lastIps = ips
-        val s = Session(ips, socks!!.port, control!!.port, Build.MODEL)
-        AppState.hostInfo.value = HostInfo(s, s.toJson())
-        if (ips.isEmpty()) {
-            AppState.log("Gateway: nenhum IP local encontrado — ative o Hotspot")
-            Notif.update(this, Notif.ID_HOST, notif("Ative o Hotspot para gerar o QR Code"))
-        } else {
-            AppState.log("Gateway: IPs detectados ${ips.joinToString()}")
-            Notif.update(this, Notif.ID_HOST, notif("Ativo em ${ips.first()} — aguardando Aparelho B"))
+        val key = Pairing.key()
+        if (force || ips != lastIps || key != lastKey) {
+            lastIps = ips
+            lastKey = key
+            val ses = Session(Pairing.baseId(), key, ips, s.port, c.port, Build.MODEL)
+            AppState.hostInfo.value = HostInfo(ses, ses.toJson())
+            if (ips.isEmpty()) AppState.log(t("log.host.noIp")) else AppState.log(t("log.host.ips", ips.joinToString()))
+        }
+        val text = if (ips.isEmpty()) t("notif.host.noIp")
+        else t("notif.host.active", ips.first(), Pairing.devices.value.size, Pairing.limit())
+        if (text != lastNotif) {
+            lastNotif = text
+            Notif.update(this, Notif.ID_HOST, notif(text))
         }
     }
 
-    private fun <T> bindWithRetry(base: Int = SOCKS_PORT, make: (Int) -> T): T {
+    private fun <T> bindWithRetry(base: Int, make: (Int) -> T): T {
         var last: Exception? = null
         for (i in 0 until 6) {
             try { return make(base + i * 10) } catch (e: Exception) { last = e }
         }
-        throw last ?: IllegalStateException("porta indisponível")
+        throw last ?: IllegalStateException("port")
     }
 
     @Synchronized
-    private fun shutdown() {
+    private fun shutdown(reason: String?) {
         ticker?.shutdown(); ticker = null
         control?.stop(); control = null
         socks?.stop(); socks = null
@@ -147,13 +214,18 @@ class HostService : Service() {
         wakeLock = null
         AppState.hostRunning.value = false
         AppState.hostInfo.value = null
-        AppState.log("Gateway parado")
+        AppState.devices.value = emptyMap()
+        if (reason != null) {
+            AppState.hostNotice.value = reason
+            AppState.log(reason)
+        }
+        AppState.log(t("log.host.stopped"))
         stopForeground(STOP_FOREGROUND_REMOVE)
         stopSelf()
     }
 
     override fun onDestroy() {
-        if (socks != null) shutdown()
+        if (socks != null) shutdown(null)
         super.onDestroy()
     }
 }

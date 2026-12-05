@@ -14,24 +14,28 @@ import androidx.core.app.ServiceCompat
 
 object Notif {
     const val CHANNEL = "tunnelbridge"
+    const val CHANNEL_ALERT = "tunnelbridge_alert"
     const val ID_HOST = 101
     const val ID_CLIENT = 102
+    const val ID_ALERT = 103
 
     fun ensureChannel(ctx: Context) {
         val nm = ctx.getSystemService(NotificationManager::class.java)
         if (nm.getNotificationChannel(CHANNEL) == null) {
-            nm.createNotificationChannel(
-                NotificationChannel(CHANNEL, "TunnelBridge", NotificationManager.IMPORTANCE_LOW)
-            )
+            nm.createNotificationChannel(NotificationChannel(CHANNEL, "TunnelBridge", NotificationManager.IMPORTANCE_LOW))
+        }
+        if (nm.getNotificationChannel(CHANNEL_ALERT) == null) {
+            nm.createNotificationChannel(NotificationChannel(CHANNEL_ALERT, "TunnelBridge alerts", NotificationManager.IMPORTANCE_HIGH))
         }
     }
 
+    private fun openIntent(ctx: Context): PendingIntent = PendingIntent.getActivity(
+        ctx, 0, Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
+        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+    )
+
     fun build(ctx: Context, title: String, text: String, stopIntent: Intent): Notification {
         ensureChannel(ctx)
-        val open = PendingIntent.getActivity(
-            ctx, 0, Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
-        )
         val stop = PendingIntent.getService(
             ctx, 1, stopIntent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
@@ -41,9 +45,22 @@ object Notif {
             .setContentText(text)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
-            .setContentIntent(open)
-            .addAction(0, "Parar", stop)
+            .setContentIntent(openIntent(ctx))
+            .addAction(0, t("notif.stop"), stop)
             .build()
+    }
+
+    fun alert(ctx: Context, title: String, text: String) {
+        ensureChannel(ctx)
+        val n = NotificationCompat.Builder(ctx, CHANNEL_ALERT)
+            .setSmallIcon(R.drawable.ic_stat)
+            .setContentTitle(title)
+            .setContentText(text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            .setAutoCancel(true)
+            .setContentIntent(openIntent(ctx))
+            .build()
+        try { ctx.getSystemService(NotificationManager::class.java).notify(ID_ALERT, n) } catch (_: Exception) { }
     }
 
     fun startFg(service: Service, id: Int, n: Notification) {
