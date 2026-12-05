@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.provider.Settings
 import com.tunnelbridge.AppState
+import com.tunnelbridge.host.AccessStore
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.json.JSONArray
 import org.json.JSONObject
@@ -19,11 +20,11 @@ import java.util.Locale
 import java.util.TimeZone
 
 /** Licença ativada neste aparelho (modo Aparelho A de um amigo). */
-data class ActiveLicense(val serial: Int, val nights: Int, val start: Long, val end: Long, val activatedAt: Long)
+data class ActiveLicense(val serial: Int, val nights: Int, val start: Long, val end: Long, val activatedAt: Long, val maxClients: Int = 1)
 
 /** Código gerado pelo criador (histórico local). */
 data class IssuedLicense(val serial: Int, val name: String, val deviceId: String, val nights: Int,
-                         val deadlineDays: Int, val created: Long, val code: String)
+                         val deadlineDays: Int, val created: Long, val code: String, val maxClients: Int = 4)
 
 /**
  * Regras:
@@ -53,15 +54,20 @@ object LicenseManager {
         active.value = p.getString("active", null)?.let {
             try {
                 val o = JSONObject(it)
-                ActiveLicense(o.getInt("serial"), o.getInt("nights"), o.getLong("start"), o.getLong("end"), o.getLong("activatedAt"))
+                ActiveLicense(o.getInt("serial"), o.getInt("nights"), o.getLong("start"), o.getLong("end"), o.getLong("activatedAt"), o.optInt("max", 1))
             } catch (_: Exception) { null }
+        }
+        val appCtx = ctx.applicationContext
+        AccessStore.limitProvider = {
+            if (isCreator(appCtx)) Int.MAX_VALUE
+            else if (state() == State.ACTIVE) active.value?.maxClients ?: 0 else 0
         }
         issued.value = try {
             val a = JSONArray(p.getString("issued", "[]"))
             (0 until a.length()).map {
                 val o = a.getJSONObject(it)
                 IssuedLicense(o.getInt("serial"), o.optString("name"), o.getString("deviceId"), o.getInt("nights"),
-                    o.getInt("deadlineDays"), o.getLong("created"), o.getString("code"))
+                    o.getInt("deadlineDays"), o.getLong("created"), o.getString("code"), o.optInt("max", 4))
             }
         } catch (_: Exception) { emptyList() }
     }
@@ -121,7 +127,7 @@ object LicenseManager {
     /** Acha o código dentro de um texto colado (ex.: a mensagem inteira do WhatsApp). */
     fun extractCode(text: String): String {
         val compact = text.replace(Regex("\\s"), "")
-        return Regex("TBL1[A-Za-z2-7]{127}", RegexOption.IGNORE_CASE).find(compact)?.value ?: text
+        return Regex("TBL2[A-Za-z2-7]{128}", RegexOption.IGNORE_CASE).find(compact)?.value ?: text
     }
 
     /** Acha um ID de aparelho (10 caracteres) dentro de um texto colado. */
@@ -163,11 +169,11 @@ object LicenseManager {
         if (startOfDay(startDay) < startOfDay(t)) return "A data de início não pode ser no passado"
         if (startOfDay(startDay) > activateBy(l)) return "A data de início deve ser até ${day(activateBy(l))}"
         val (s, e) = periodFor(l, startDay)
-        val a = ActiveLicense(l.serial, l.nights, s, e, t)
+        val a = ActiveLicense(l.serial, l.nights, s, e, t, l.maxClients)
         val used = usedSerials() + l.serial
         prefs?.edit()
             ?.putString("active", JSONObject().put("serial", a.serial).put("nights", a.nights).put("start", a.start)
-                .put("end", a.end).put("activatedAt", a.activatedAt).toString())
+                .put("end", a.end).put("activatedAt", a.activatedAt).put("max", a.maxClients).toString())
             ?.putString("used", JSONArray(used.toList()).toString())
             ?.apply()
         active.value = a
@@ -190,7 +196,7 @@ object LicenseManager {
     } catch (_: Exception) { false }
 
     @Synchronized
-    fun generate(name: String, friendDeviceId: String, nights: Int, deadlineDays: Int): IssuedLicense {
+    fun generate(name: String, friendDeviceId: String, nights: Int, deadlineDays: Int, maxClients: Int): IssuedLicense {
         val key = creatorKey ?: throw IllegalStateException("Gerador bloqueado")
         if (LicenseCore.decodeDeviceId(friendDeviceId) == null) throw IllegalArgumentException("ID do aparelho inválido (10 caracteres)")
         var serial: Int
@@ -198,17 +204,17 @@ object LicenseManager {
         // dia da emissão no calendário local
         val t = now()
         val localAsUtc = t + TimeZone.getDefault().getOffset(t)
-        val code = LicenseCore.generate(key, friendDeviceId, serial, nights, localAsUtc, deadlineDays)
-        val item = IssuedLicense(serial, name.trim().ifBlank { "Amigo" }, LicenseCore.normalize(friendDeviceId), nights, deadlineDays, t, code)
+        val code = LicenseCore.generate(key, friendDeviceId, serial, nights, localAsUtc, deadlineDays, maxClients)
+        val item = IssuedLicense(serial, name.trim().ifBlank { "Amigo" }, LicenseCore.normalize(friendDeviceId), nights, deadlineDays, t, code, maxClients)
         val list = listOf(item) + issued.value
         val arr = JSONArray()
         list.forEach {
             arr.put(JSONObject().put("serial", it.serial).put("name", it.name).put("deviceId", it.deviceId)
-                .put("nights", it.nights).put("deadlineDays", it.deadlineDays).put("created", it.created).put("code", it.code))
+                .put("nights", it.nights).put("deadlineDays", it.deadlineDays).put("created", it.created).put("code", it.code).put("max", it.maxClients))
         }
         prefs?.edit()?.putString("issued", arr.toString())?.apply()
         issued.value = list
-        AppState.log("Licença gerada para ${item.name}: $nights noites")
+        AppState.log("Licença gerada para ${item.name}: $nights noites, até $maxClients aparelhos")
         return item
     }
 
@@ -217,7 +223,7 @@ object LicenseManager {
         val arr = JSONArray()
         list.forEach {
             arr.put(JSONObject().put("serial", it.serial).put("name", it.name).put("deviceId", it.deviceId)
-                .put("nights", it.nights).put("deadlineDays", it.deadlineDays).put("created", it.created).put("code", it.code))
+                .put("nights", it.nights).put("deadlineDays", it.deadlineDays).put("created", it.created).put("code", it.code).put("max", it.maxClients))
         }
         prefs?.edit()?.putString("issued", arr.toString())?.apply()
         issued.value = list

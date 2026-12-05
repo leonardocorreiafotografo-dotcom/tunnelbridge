@@ -55,6 +55,14 @@ object AccessStore {
     private var prefs: SharedPreferences? = null
     val list = MutableStateFlow<List<Access>>(emptyList())
 
+    /** Quantos aparelhos clientes (B, C, D…) a licença deste aparelho A permite. */
+    @Volatile var limitProvider: () -> Int = { Int.MAX_VALUE }
+    fun limit(): Int = limitProvider()
+
+    /** Códigos em uso: não cancelados e dentro do prazo. */
+    fun slotsUsed(now: Long = System.currentTimeMillis()): Int = list.value.count { !it.revoked && now <= it.end }
+    fun canCreate(): Boolean = slotsUsed() < limit()
+
     @Synchronized
     fun init(ctx: Context) {
         if (prefs != null) return
@@ -84,6 +92,7 @@ object AccessStore {
 
     @Synchronized
     fun create(label: String, start: Long, end: Long): Access {
+        if (!canCreate()) throw IllegalStateException("Limite de ${limit()} aparelhos atingido nesta licença")
         val a = Access(newCode(), label.trim().ifBlank { "Aparelho" }, start, end, null, null, null, false, System.currentTimeMillis())
         save(list.value + a)
         return a
@@ -118,6 +127,8 @@ object AccessStore {
         if (p != null) return null to p
         if (a!!.deviceId == null) {
             val now = System.currentTimeMillis()
+            val bound = list.value.count { it.deviceId != null && !it.revoked && now <= it.end }
+            if (bound >= limit()) return null to "Limite de aparelhos do Aparelho A atingido"
             modify(a.code) { it.copy(deviceId = deviceId, deviceName = deviceName, activatedAt = now) }
             return find(a.code) to null
         }

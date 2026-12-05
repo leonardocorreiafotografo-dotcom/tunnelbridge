@@ -325,7 +325,7 @@ fun HostPanel(onBack: () -> Unit, creator: Boolean) {
             if (creator) StatusPill("Modo criador — sem limite de prazo", Green)
             else lic?.let {
                 StatusPill("Licença ativa até ${LicenseManager.dayTime(it.end)}", Green)
-                Text("${it.nights} noites · início ${LicenseManager.dayTime(it.start)}", fontSize = 13.sp, color = Color.Gray)
+                Text("${it.nights} noites · até ${it.maxClients} aparelhos clientes · início ${LicenseManager.dayTime(it.start)}", fontSize = 13.sp, color = Color.Gray)
                 Text("Ao vencer, o gateway desliga e é preciso um código novo.", fontSize = 13.sp, color = Color.Gray)
             }
         }
@@ -691,7 +691,12 @@ fun AccessSection() {
     Section("Acessos — um código por aparelho") {
         Text("Crie um código para cada pessoa/aparelho, com o período liberado. O código se vincula ao primeiro aparelho que usar e para de funcionar no fim do período.", fontSize = 13.sp, color = Color.Gray)
         Spacer(Modifier.height(8.dp))
-        Button(onClick = { showNew = true }, modifier = Modifier.fillMaxWidth()) { Text("+ Novo acesso") }
+        val lim = AccessStore.limit()
+        if (lim != Int.MAX_VALUE) Text("Aparelhos clientes: ${AccessStore.slotsUsed()} de $lim usados", fontWeight = FontWeight.SemiBold)
+        Button(onClick = {
+            if (AccessStore.canCreate()) showNew = true
+            else Toast.makeText(ctx, "Limite de $lim aparelhos atingido. Cancele um código para liberar uma vaga.", Toast.LENGTH_LONG).show()
+        }, modifier = Modifier.fillMaxWidth()) { Text("+ Novo acesso") }
         Spacer(Modifier.height(8.dp))
         if (accesses.isEmpty()) Text("Nenhum código criado.", color = Color.Gray)
         val now = System.currentTimeMillis()
@@ -860,7 +865,7 @@ fun LicenseScreen(onBack: () -> Unit, onCreator: () -> Unit) {
             if (parsed != null) {
                 val by = LicenseManager.activateBy(parsed)
                 val (s, e) = LicenseManager.periodFor(parsed, startDay)
-                StatusPill("Código válido: ${parsed.nights} noites", Green)
+                StatusPill("Código válido: ${parsed.nights} noites, até ${parsed.maxClients} aparelhos clientes", Green)
                 Text("Escolha a data de início (até ${LicenseManager.day(by)}).", fontSize = 13.sp)
                 Spacer(Modifier.height(6.dp))
                 OutlinedButton(onClick = {
@@ -891,7 +896,7 @@ fun LicenseScreen(onBack: () -> Unit, onCreator: () -> Unit) {
         AlertDialog(
             onDismissRequest = { confirm = false },
             title = { Text("Confirmar ativação") },
-            text = { Text("A ativação é única e não pode ser desfeita.\n\nPeríodo: ${LicenseManager.dayTime(s)} até ${LicenseManager.dayTime(e)} (${parsed.nights} noites).") },
+            text = { Text("A ativação é única e não pode ser desfeita.\n\nPeríodo: ${LicenseManager.dayTime(s)} até ${LicenseManager.dayTime(e)} (${parsed.nights} noites, até ${parsed.maxClients} aparelhos clientes).") },
             confirmButton = {
                 TextButton(onClick = {
                     confirm = false
@@ -919,14 +924,15 @@ fun GeneratorSection() {
     var pwErr by remember { mutableStateOf(false) }
     var name by remember { mutableStateOf("") }
     var friendId by remember { mutableStateOf("") }
-    var nights by remember { mutableStateOf(8) }
+    var nights by remember { mutableStateOf(7) }
+    var maxClients by remember { mutableStateOf(4) }
     var deadline by remember { mutableStateOf(15) }
     var genErr by remember { mutableStateOf<String?>(null) }
     var created by remember { mutableStateOf<IssuedLicense?>(null) }
 
     fun licenseText(it: IssuedLicense) =
         "TunnelBridge — licença do Aparelho A para ${it.name}\n" +
-            "${it.nights} noites. Ative até ${LicenseManager.day(it.created + it.deadlineDays * 86_400_000L)} e escolha a data de início.\n" +
+            "${it.nights} noites, até ${it.maxClients} aparelhos clientes (B, C, D…). Ative até ${LicenseManager.day(it.created + it.deadlineDays * 86_400_000L)} e escolha a data de início.\n" +
             "Funciona só no aparelho ${LicenseCore.prettyDeviceId(it.deviceId)}.\n\nCódigo:\n${it.code}"
 
     Section("Gerar licença para um amigo (Aparelho A)") {
@@ -957,6 +963,12 @@ fun GeneratorSection() {
             OutlinedButton(onClick = { if (nights < 8) nights++ }) { Text("+") }
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("Aparelhos clientes: ", fontWeight = FontWeight.SemiBold)
+            OutlinedButton(onClick = { if (maxClients > 1) maxClients-- }) { Text("−") }
+            Text("  $maxClients  ", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            OutlinedButton(onClick = { if (maxClients < 10) maxClients++ }) { Text("+") }
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) {
             Text("Prazo p/ ativar: ", fontWeight = FontWeight.SemiBold)
             listOf(7, 15, 30).forEach { d ->
                 TextButton(onClick = { deadline = d }) {
@@ -968,7 +980,7 @@ fun GeneratorSection() {
         genErr?.let { Text(it, color = Red, fontSize = 13.sp) }
         Button(onClick = {
             try {
-                created = LicenseManager.generate(name, LicenseManager.extractDeviceId(friendId), nights, deadline)
+                created = LicenseManager.generate(name, LicenseManager.extractDeviceId(friendId), nights, deadline, maxClients)
                 name = ""; friendId = ""
             } catch (e: Exception) { genErr = e.message ?: "Erro ao gerar" }
         }, modifier = Modifier.fillMaxWidth()) { Text("Gerar código de licença") }
@@ -994,7 +1006,7 @@ fun GeneratorSection() {
             title = { Text("Licença gerada") },
             text = {
                 Column {
-                    Text("${c.name} · ${c.nights} noites · ativar em até ${c.deadlineDays} dias")
+                    Text("${c.name} · ${c.nights} noites · até ${c.maxClients} aparelhos · ativar em até ${c.deadlineDays} dias")
                     Spacer(Modifier.height(6.dp))
                     Text(c.code, fontFamily = FontFamily.Monospace, fontSize = 11.sp)
                 }

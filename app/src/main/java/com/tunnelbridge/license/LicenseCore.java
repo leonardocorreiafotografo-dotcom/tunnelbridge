@@ -39,8 +39,8 @@ public final class LicenseCore {
     /** Dia 0 das datas do código: 2026-01-01 00:00 UTC. */
     public static final long EPOCH_MS = 1767225600000L;
     public static final long DAY_MS = 86400000L;
-    public static final String PREFIX = "TBL1";
-    private static final int PAYLOAD_LEN = 15;
+    public static final String PREFIX = "TBL2";
+    private static final int PAYLOAD_LEN = 16;
 
     /** Conteúdo de uma licença válida. */
     public static final class License {
@@ -49,8 +49,10 @@ public final class LicenseCore {
         public final int nights;
         public final int issueDay;
         public final int deadlineDays;
+        public final int maxClients;
 
-        License(int serial, byte[] device, int nights, int issueDay, int deadlineDays) {
+        License(int serial, byte[] device, int nights, int issueDay, int deadlineDays, int maxClients) {
+            this.maxClients = maxClients;
             this.serial = serial;
             this.device = device;
             this.nights = nights;
@@ -102,19 +104,21 @@ public final class LicenseCore {
     }
 
     public static String generate(PrivateKey key, String deviceId, int serial, int nights,
-                                  long issuedAtMillis, int deadlineDays) throws Exception {
+                                  long issuedAtMillis, int deadlineDays, int maxClients) throws Exception {
         byte[] dev = decodeDeviceId(deviceId);
         if (dev == null) throw new IllegalArgumentException("ID do aparelho inválido");
         if (nights < 1 || nights > 255) throw new IllegalArgumentException("Noites inválidas");
         if (deadlineDays < 0 || deadlineDays > 255) throw new IllegalArgumentException("Prazo inválido");
+        if (maxClients < 1 || maxClients > 255) throw new IllegalArgumentException("Limite de aparelhos inválido");
         int issueDay = (int) Math.max(0, (issuedAtMillis - EPOCH_MS) / DAY_MS);
         byte[] p = new byte[PAYLOAD_LEN];
-        p[0] = 1;
+        p[0] = 2;
         p[1] = (byte) (serial >>> 24); p[2] = (byte) (serial >>> 16); p[3] = (byte) (serial >>> 8); p[4] = (byte) serial;
         System.arraycopy(dev, 0, p, 5, 6);
         p[11] = (byte) nights;
         p[12] = (byte) (issueDay >>> 8); p[13] = (byte) issueDay;
         p[14] = (byte) deadlineDays;
+        p[15] = (byte) maxClients;
         Signature s = Signature.getInstance("SHA256withECDSA");
         s.initSign(key);
         s.update(p);
@@ -136,7 +140,7 @@ public final class LicenseCore {
             if (all == null || all.length < PAYLOAD_LEN + 64) return null;
             byte[] p = Arrays.copyOf(all, PAYLOAD_LEN);
             byte[] raw = Arrays.copyOfRange(all, PAYLOAD_LEN, PAYLOAD_LEN + 64);
-            if (p[0] != 1) return null;
+            if (p[0] != 2) return null;
             PublicKey pub = KeyFactory.getInstance("EC")
                 .generatePublic(new X509EncodedKeySpec(Base64.getDecoder().decode(PUBLIC_KEY_B64)));
             Signature s = Signature.getInstance("SHA256withECDSA");
@@ -148,7 +152,9 @@ public final class LicenseCore {
             int nights = p[11] & 0xff;
             int issueDay = ((p[12] & 0xff) << 8) | (p[13] & 0xff);
             int deadline = p[14] & 0xff;
-            return new License(serial, dev, nights, issueDay, deadline);
+            int maxClients = p[15] & 0xff;
+            if (maxClients < 1) return null;
+            return new License(serial, dev, nights, issueDay, deadline, maxClients);
         } catch (Exception e) {
             return null;
         }
