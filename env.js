@@ -26,7 +26,6 @@ module.exports = {
   // --- PixGo (Brasil) --- AJUSTAR conforme a documentação real da PixGo.
   PIXGO_API_BASE: req('PIXGO_API_BASE', 'https://api.pixgo.com.br'),
   PIXGO_API_KEY: req('PIXGO_API_KEY'),
-  PIXGO_WALLET_LIQUID: req('PIXGO_WALLET_LIQUID'),
   PIXGO_WEBHOOK_SECRET: req('PIXGO_WEBHOOK_SECRET'),
 
   // --- Onramp Pay + MoonPay (exterior) --- AJUSTAR conforme a documentação real.

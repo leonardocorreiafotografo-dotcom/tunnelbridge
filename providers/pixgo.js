@@ -1,11 +1,12 @@
 'use strict';
 // Integração com a PixGo (Brasil): cria a cobrança Pix e confere o aviso de pagamento.
+// A conta que recebe já está configurada direto na PixGo — não precisa mandar carteira
+// nem CPF/CNPJ de recebedor aqui, só o valor, o id do pedido e o CPF/CNPJ de quem paga.
 //
-// *** AJUSTAR ***: o endpoint exato, os nomes de campo do corpo/resposta e o jeito de
-// assinar o webhook aqui embaixo são os melhores que dá para montar a partir da descrição
-// ("valor em reais + id do pedido + carteira Liquid -> copia-e-cola + QR Code, cai em
-// DePix"). Assim que tiver a documentação real (ou um exemplo de chamada) da PixGo, é só
-// me mandar que eu ajusto exatamente os nomes — o resto do servidor não muda em nada.
+// *** AJUSTAR ***: o endpoint exato e os nomes de campo do corpo/resposta/webhook abaixo
+// são os melhores que dá para montar sem a documentação real da PixGo. Assim que tiver a
+// documentação (ou um exemplo de chamada), é só me mandar que eu ajusto exatamente os
+// nomes — o resto do servidor não muda em nada.
 
 const crypto = require('crypto');
 const { requestJson } = require('../http');
@@ -27,7 +28,6 @@ async function createCharge({ orderId, amountBRL, payerDocument }) {
     body: {
       amount: amountBRL,
       external_id: orderId,
-      wallet_address: env.PIXGO_WALLET_LIQUID, // carteira Liquid que recebe em DePix
       payer_document: payerDocument, // AJUSTAR: nome real do campo (CPF/CNPJ de quem paga)
     },
   });
