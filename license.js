@@ -16,7 +16,12 @@ const KDF_ITERATIONS = 120000;
 const EPOCH_MS = 1767225600000; // 2026-01-01 00:00 UTC — igual ao app
 const DAY_MS = 86400000;
 const PREFIX = 'TBL2';
-const PAYLOAD_LEN = 16;
+// v2 (16 bytes): sem limite de chat separado (chat = mesma vaga da internet).
+// v3 (17 bytes): acrescenta o byte do limite de chat (aparelhos no grupo/mesh,
+// que pode ser maior que quantos usam internet ao mesmo tempo). O app sabe ler
+// os dois formatos; a partir de agora o servidor só EMITE no formato v3.
+const PAYLOAD_LEN_V2 = 16;
+const PAYLOAD_LEN_V3 = 17;
 const B32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
 
 function base32(buf) {
@@ -75,44 +80,54 @@ function unlock(password) {
   return cachedKey;
 }
 
-/** Gera um código TBL2... pronto para o app ativar — mesmo formato do gerador manual. */
-function generateCode({ password, serial, deviceId, nights, issuedAtMillis, deadlineDays, maxClients }) {
+/** Gera um código TBL2... pronto para o app ativar — formato v3, com limite de chat. */
+function generateCode({ password, serial, deviceId, nights, issuedAtMillis, deadlineDays, maxClients, maxChat }) {
   const key = unlock(password);
   const dev = decodeDeviceId(deviceId);
   if (!dev) throw new Error('ID do aparelho inválido');
   if (!(nights >= 1 && nights <= 255)) throw new Error('noites inválidas');
   if (!(deadlineDays >= 0 && deadlineDays <= 255)) throw new Error('prazo inválido');
   if (!(maxClients >= 1 && maxClients <= 255)) throw new Error('limite de aparelhos inválido');
+  let chat = maxChat > 0 ? maxChat : maxClients;
+  if (chat < maxClients) chat = maxClients;
+  if (chat > 255) chat = 255;
   const issueDay = Math.max(0, Math.floor((issuedAtMillis - EPOCH_MS) / DAY_MS));
-  const p = Buffer.alloc(PAYLOAD_LEN);
-  p[0] = 2;
+  const p = Buffer.alloc(PAYLOAD_LEN_V3);
+  p[0] = 3;
   p.writeInt32BE(serial | 0, 1);
   dev.copy(p, 5);
   p[11] = nights & 0xff;
   p.writeUInt16BE(issueDay & 0xffff, 12);
   p[14] = deadlineDays & 0xff;
   p[15] = maxClients & 0xff;
+  p[16] = chat & 0xff;
   const sig = crypto.sign('sha256', p, { key, dsaEncoding: 'ieee-p1363' }); // 64 bytes r||s, igual ao app
   return PREFIX + base32(Buffer.concat([p, sig]));
 }
 
-/** Confere um código (só para autoteste do servidor; o app confere de verdade). */
+/** Confere um código (só para autoteste do servidor; o app confere de verdade). Lê v2 e v3. */
 function verifyCode(code) {
   const pub = crypto.createPublicKey({ key: Buffer.from(PUBLIC_KEY_B64, 'base64'), format: 'der', type: 'spki' });
   const n = String(code).toUpperCase().replace(/[^A-Z0-9]/g, '');
   if (!n.startsWith(PREFIX)) return null;
   const all = base32Decode(n.slice(PREFIX.length));
-  if (!all || all.length < PAYLOAD_LEN + 64) return null;
-  const p = all.subarray(0, PAYLOAD_LEN);
-  const sig = all.subarray(PAYLOAD_LEN, PAYLOAD_LEN + 64);
+  if (!all) return null;
+  let payloadLen;
+  if (all.length === PAYLOAD_LEN_V3 + 64) payloadLen = PAYLOAD_LEN_V3;
+  else if (all.length === PAYLOAD_LEN_V2 + 64) payloadLen = PAYLOAD_LEN_V2;
+  else return null;
+  const p = all.subarray(0, payloadLen);
+  const sig = all.subarray(payloadLen, payloadLen + 64);
   const ok = crypto.verify('sha256', p, { key: pub, dsaEncoding: 'ieee-p1363' }, sig);
   if (!ok) return null;
+  const maxClients = p[15];
   return {
     serial: p.readInt32BE(1),
     nights: p[11],
     issueDay: p.readUInt16BE(12),
     deadlineDays: p[14],
-    maxClients: p[15],
+    maxClients,
+    maxChat: payloadLen === PAYLOAD_LEN_V3 ? p[16] : maxClients,
   };
 }
 
