@@ -238,6 +238,8 @@ S = {
 "plan.pending": ("Licença ativada: {0} noites, {1} aparelhos", "License activated: {0} nights, {1} devices", "Licencia activada: {0} noches, {1} equipos"),
 "plan.pending.hint": ("A contagem começa quando você tocar em Iniciar Base.", "The countdown starts when you tap Start Base.", "El conteo empieza al tocar Iniciar Base."),
 "plan.active": ("Licença válida até {0}", "License valid until {0}", "Licencia válida hasta {0}"),
+"plan.start": ("Início: {0}", "Started: {0}", "Inicio: {0}"),
+"plan.elapsed": ("Dia {0} de {1}", "Day {0} of {1}", "Día {0} de {1}"),
 "plan.remaining": ("Restam {0} (conta mesmo com a Base desligada)", "{0} left (counts even with the Base off)", "Quedan {0} (cuenta aunque la Base esté apagada)"),
 "plan.devices": ("Até {0} aparelhos conectados", "Up to {0} connected devices", "Hasta {0} equipos conectados"),
 "plan.trial": ("Teste grátis — restam {0}", "Free trial — {0} left", "Prueba gratis — quedan {0}"),

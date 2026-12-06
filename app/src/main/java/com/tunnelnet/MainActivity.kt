@@ -580,7 +580,10 @@ fun HostPanel(onBack: () -> Unit, mode: LicenseManager.Mode, now: Long) {
                                         StatusPill(t("plan.pending", l.nights, l.maxClients), Amber)
                                         Text(t("plan.pending.hint"), fontSize = 13.sp, color = Color.Gray)
                                     } else {
+                                        val elapsedDays = ((now - l.start) / LicenseManager.HOUR / 24).toInt().coerceIn(0, l.nights)
                                         StatusPill(t("plan.active", LicenseManager.dayTime(l.end)), Green)
+                                        Text(t("plan.start", LicenseManager.dayTime(l.start)), fontSize = 13.sp)
+                                        Text(t("plan.elapsed", elapsedDays, l.nights), fontSize = 13.sp)
                                         Text(t("plan.remaining", fmtRemaining(l.end - now)), fontSize = 13.sp)
                                         Text(t("plan.devices", l.maxClients), fontSize = 13.sp, color = Color.Gray)
                                     }
