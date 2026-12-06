@@ -1,7 +1,6 @@
 package com.tunnelnet.license
 
 import android.content.Intent
-import android.graphics.BitmapFactory
 import android.net.Uri
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
@@ -45,9 +44,8 @@ private val PGreen = Color(0xFF2E7D32)
 private val PRed = Color(0xFFC62828)
 private fun toast(ctx: Context, msg: String) = Toast.makeText(ctx, msg, Toast.LENGTH_LONG).show()
 
-private fun decodeQr(b64: String): android.graphics.Bitmap? = try {
-    val bytes = android.util.Base64.decode(b64, android.util.Base64.DEFAULT)
-    BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+private fun pixQrBitmap(copyPaste: String): android.graphics.Bitmap? = try {
+    com.tunnelnet.QrUtils.make(copyPaste)
 } catch (_: Exception) { null }
 
 /** Compra do plano (30 dias / Base+3): Pix no Brasil, cartão (cripto por trás) no exterior. */
@@ -111,7 +109,7 @@ fun PurchaseSection() {
                 if (o.pixCopyPaste != null) {
                     Text(t("buy.pix.hint"))
                     Spacer(Modifier.height(6.dp))
-                    val qrBitmap = o.pixQrBase64?.let { b64 -> decodeQr(b64) }
+                    val qrBitmap = pixQrBitmap(o.pixCopyPaste)
                     if (qrBitmap != null) {
                         Image(qrBitmap.asImageBitmap(), null, Modifier.size(220.dp))
                         Spacer(Modifier.height(6.dp))

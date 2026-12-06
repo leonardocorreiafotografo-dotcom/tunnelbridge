@@ -1,64 +1,90 @@
 'use strict';
 // Integração com a PixGo (Brasil): cria a cobrança Pix e confere o aviso de pagamento.
-// A conta que recebe já está configurada direto na PixGo — não precisa mandar carteira
-// nem CPF/CNPJ de recebedor aqui, só o valor, o id do pedido e o CPF/CNPJ de quem paga.
+// Conforme a documentação oficial (pixgo.org/docs/api, atualizada em 01/12/2026).
 //
-// *** AJUSTAR ***: o endpoint exato e os nomes de campo do corpo/resposta/webhook abaixo
-// são os melhores que dá para montar sem a documentação real da PixGo. Assim que tiver a
-// documentação (ou um exemplo de chamada), é só me mandar que eu ajusto exatamente os
-// nomes — o resto do servidor não muda em nada.
+// A conta que recebe já está configurada direto na PixGo (carteira Liquid validada) —
+// não precisa mandar carteira nem CPF/CNPJ de recebedor aqui. O campo "receiver_cpf" da
+// API, apesar do nome, é o CPF/CNPJ de QUEM VAI PAGAR: é obrigatório desde 25/06/2026 e
+// trava o QR Code para só esse documento poder pagar (pagamento de terceiro é recusado
+// e estornado em até 48h). Por isso no nosso código chamamos esse dado de payerDocument.
 
 const crypto = require('crypto');
 const { requestJson } = require('../http');
 const env = require('../env');
 
 /**
- * Cria a cobrança Pix para um pedido. Devolve o copia-e-cola e o QR Code (base64 ou URL).
- * [payerDocument] = CPF (11 dígitos) ou CNPJ (14 dígitos) de QUEM VAI PAGAR — a PixGo exige
- * esse dado do pagador pra gerar o QR Code/copia-e-cola (o recebedor já está configurado
- * direto na conta PixGo, não precisa mandar aqui).
+ * Cria a cobrança Pix para um pedido. Devolve o copia-e-cola (qr_code) e a URL da imagem
+ * do QR Code hospedada pela PixGo. [payerDocument] = CPF (11 dígitos) ou CNPJ (14 dígitos)
+ * de quem vai pagar — obrigatório pela PixGo.
  */
 async function createCharge({ orderId, amountBRL, payerDocument }) {
   if (!payerDocument) {
     throw new Error('CPF/CNPJ do pagador é obrigatório pra gerar a cobrança Pix');
   }
-  const res = await requestJson(`${env.PIXGO_API_BASE}/v1/charges`, {
+  const res = await requestJson(`${env.PIXGO_API_BASE}/payment/create`, {
     method: 'POST',
-    headers: { Authorization: `Bearer ${env.PIXGO_API_KEY}` },
+    headers: { 'X-API-Key': env.PIXGO_API_KEY },
     body: {
-      amount: amountBRL,
+      amount: Number(amountBRL),
+      description: 'TunnelNet — licença',
+      receiver_cpf: payerDocument, // nome do campo na API da PixGo; é o CPF/CNPJ de quem paga
       external_id: orderId,
-      payer_document: payerDocument, // AJUSTAR: nome real do campo (CPF/CNPJ de quem paga)
+      webhook_url: env.PUBLIC_BASE_URL ? `${env.PUBLIC_BASE_URL}/webhooks/pixgo` : undefined,
     },
   });
-  // AJUSTAR: nomes reais dos campos da resposta da PixGo.
+  const data = res && res.data ? res.data : res;
   return {
-    copyPaste: res.pix_copia_e_cola || res.copy_paste || res.qr_code || null,
-    qrImageBase64: res.qr_code_base64 || res.qr_image || null,
-    providerChargeId: res.id || res.charge_id || null,
+    copyPaste: data.qr_code || null,
+    qrImageUrl: data.qr_image_url || null,
+    providerChargeId: data.payment_id || null,
+    expiresAt: data.expires_at || null,
   };
+}
+
+/** Consulta o status atual de um pagamento diretamente na PixGo (GET .../status). */
+async function fetchStatus(providerChargeId) {
+  const res = await requestJson(`${env.PIXGO_API_BASE}/payment/${encodeURIComponent(providerChargeId)}/status`, {
+    method: 'GET',
+    headers: { 'X-API-Key': env.PIXGO_API_KEY },
+  });
+  const data = res && res.data ? res.data : res;
+  return data.status || null; // "pending" | "completed" | "expired" | "cancelled"
 }
 
 /**
- * Confere a assinatura do webhook. AJUSTAR: nome real do cabeçalho de assinatura da
- * PixGo (aqui assumido HMAC-SHA256 em "X-PixGo-Signature", esquema comum neste tipo de API).
+ * Confere a assinatura do webhook: HMAC-SHA256 de "timestamp.corpoBruto", comparado de
+ * forma timing-safe com o header X-Webhook-Signature (ver seção Webhooks da doc).
  */
 function verifyWebhook(rawBody, headers) {
   if (!env.PIXGO_WEBHOOK_SECRET) return false; // sem segredo configurado: nunca aceitar em produção
-  const sig = headers['x-pixgo-signature'];
-  if (!sig) return false;
-  const expected = crypto.createHmac('sha256', env.PIXGO_WEBHOOK_SECRET).update(rawBody).digest('hex');
-  try { return crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expected)); } catch (_) { return false; }
+  const timestamp = headers['x-webhook-timestamp'];
+  const signature = headers['x-webhook-signature'];
+  if (!timestamp || !signature) return false;
+  // Proteção contra replay attack (5 min), como recomendado na documentação.
+  if (Math.abs(Date.now() / 1000 - parseInt(timestamp, 10)) > 300) return false;
+  const expected = crypto
+    .createHmac('sha256', env.PIXGO_WEBHOOK_SECRET)
+    .update(`${timestamp}.${rawBody}`)
+    .digest('hex');
+  try {
+    return crypto.timingSafeEqual(Buffer.from(expected, 'hex'), Buffer.from(signature, 'hex'));
+  } catch (_) {
+    return false;
+  }
 }
 
-/** Extrai do corpo do webhook (já convertido em objeto) os dados que importam. */
+/** Extrai do corpo do webhook (já convertido em objeto) os dados que importam.
+ * Eventos: payment.completed | payment.expired | payment.refunded. */
 function parseWebhook(body) {
-  // AJUSTAR: nomes reais dos campos que a PixGo manda no aviso de pagamento confirmado.
+  const d = (body && body.data) || {};
+  let status = d.status; // "completed" | "expired" | "cancelled" | "refunded"
+  // Normaliza pro que o resto do servidor espera ("paid"/"confirmed" = pago).
+  if (status === 'completed') status = 'paid';
   return {
-    externalId: body.external_id || body.externalId,
-    status: body.status, // esperado algo como "paid" / "confirmed"
-    amountBRL: body.amount,
+    externalId: d.external_id,
+    status,
+    amountBRL: d.amounts && typeof d.amounts.gross === 'number' ? d.amounts.gross : d.amount,
   };
 }
 
-module.exports = { createCharge, verifyWebhook, parseWebhook };
+module.exports = { createCharge, fetchStatus, verifyWebhook, parseWebhook };
