@@ -106,7 +106,6 @@ class HostService : Service() {
         AppState.hostNotice.value = null
         AppState.chat.value = emptyList()
         lastIps = emptyList(); lastKey = ""; lastNotif = ""
-        if (com.tunnelbridge.vpn.BaseVpn.wanted.value) com.tunnelbridge.vpn.BaseVpn.start(this)
         refreshSession(true)
         AppState.hostRunning.value = true
         AppState.log(t("log.host.ports", socks!!.port, control!!.port))
@@ -125,8 +124,6 @@ class HostService : Service() {
 
         val st = s.stats()
         AppState.hostStats.value = st
-        AppState.blockOutbound = com.tunnelbridge.vpn.BaseVpn.wanted.value &&
-            com.tunnelbridge.vpn.BaseVpn.state.value != com.tunnelbridge.vpn.BaseVpn.State.ON
 
         // derruba quem foi desconectado pela Base, ficou fora do limite ou com QR antigo
         val cut = s.enforce { u -> Pairing.allowed(u, Pairing.key()) }
@@ -219,8 +216,6 @@ class HostService : Service() {
         try { if (wakeLock?.isHeld == true) wakeLock?.release() } catch (_: Exception) { }
         wakeLock = null
         AppState.hostRunning.value = false
-        AppState.blockOutbound = false
-        com.tunnelbridge.vpn.BaseVpn.stop(this)
         AppState.hostInfo.value = null
         AppState.devices.value = emptyMap()
         if (reason != null) {

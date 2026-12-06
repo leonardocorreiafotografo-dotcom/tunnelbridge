@@ -42,8 +42,6 @@ object AppState {
     /** Pedidos de "tocar aparelho" pendentes: deviceId -> true. */
     val ringQueue = java.util.concurrent.ConcurrentHashMap<String, Boolean>()
     val hostNotice = MutableStateFlow<String?>(null)
-    /** Trava de segurança: com a VPN da Base pedida e fora do ar, a Base não repassa tráfego (evita vazar pela rede do local). */
-    @Volatile var blockOutbound = false
 
     // ---- Cliente
     val clientRunning = MutableStateFlow(false)

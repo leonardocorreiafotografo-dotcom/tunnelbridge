@@ -12,8 +12,8 @@ android {
         applicationId = "com.tunnelbridge"
         minSdk = 26          // Android 8.0
         targetSdk = 34
-        versionCode = 10
-        versionName = "4.3.1"
+        versionCode = 11
+        versionName = "4.4.0"
     }
 
     signingConfigs {
@@ -64,8 +64,6 @@ dependencies {
     implementation("com.google.zxing:core:3.5.3")
     implementation("com.journeyapps:zxing-android-embedded:4.3.0")
 
-    // VPN da Base: WireGuard (túnel em Go)
-    implementation("com.wireguard.android:tunnel:1.0.20230706")
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")

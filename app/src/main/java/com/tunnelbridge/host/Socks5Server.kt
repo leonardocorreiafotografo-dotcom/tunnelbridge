@@ -141,8 +141,6 @@ class Socks5Server(
             val dst = readAddress(inp)
             val dstPort = inp.readUnsignedShort()
 
-            if (com.tunnelbridge.AppState.blockOutbound) { reply(out, 2); close(client); return }
-
             when (cmd) {
                 1 -> doConnect(client, inp, out, dst, dstPort, u, us)
                 3 -> doUdp(client, inp, out, u, us)
