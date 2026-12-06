@@ -19,6 +19,7 @@ object Notif {
     const val ID_CLIENT = 102
     const val ID_ALERT = 103
     const val ID_MESH = 104
+    const val ID_SHARE = 105
 
     fun ensureChannel(ctx: Context) {
         val nm = ctx.getSystemService(NotificationManager::class.java)

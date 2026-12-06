@@ -86,6 +86,7 @@ import com.journeyapps.barcodescanner.ScanOptions
 import com.tunnelbridge.client.ClientVpnService
 import com.tunnelbridge.client.ControlClient
 import com.tunnelbridge.host.AppShare
+import com.tunnelbridge.host.AppShareService
 import com.tunnelbridge.host.HostService
 import androidx.core.content.FileProvider
 import java.io.File
@@ -1260,10 +1261,13 @@ fun ShareAppSection() {
 
     Section(t("share.title")) {
         Text(t("share.desc"), fontSize = 13.sp)
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(4.dp))
+        Text(t("share.vpn.warn"), fontSize = 12.sp, color = Color(0xFFB26A00))
+        Spacer(Modifier.height(6.dp))
         if (!running) {
             Button(onClick = {
-                if (!AppShare.start(ctx)) toast(ctx, t("share.fail"))
+                AppShareService.start(ctx)
+                scope.launch { delay(700); if (!AppShare.running.value) toast(ctx, t("share.fail")) }
             }, modifier = Modifier.fillMaxWidth()) { Text(t("share.start")) }
         } else {
             if (qr != null) {
@@ -1278,7 +1282,7 @@ fun ShareAppSection() {
             }
             Text(t("share.downloads", downloads), fontSize = 12.sp, color = Color.Gray)
             Spacer(Modifier.height(6.dp))
-            OutlinedButton(onClick = { AppShare.stop() }, modifier = Modifier.fillMaxWidth()) { Text(t("share.stop")) }
+            OutlinedButton(onClick = { AppShareService.stop(ctx) }, modifier = Modifier.fillMaxWidth()) { Text(t("share.stop")) }
         }
         Spacer(Modifier.height(6.dp))
         TextButton(onClick = {
