@@ -400,5 +400,6 @@ S.update({
 "share.notif.title": ("Enviando o app", "Sharing the app", "Enviando la app"),
 "share.notif.text": ("Downloads: {0} · desliga sozinho em 15 min", "Downloads: {0} · turns off by itself in 15 min", "Descargas: {0} · se apaga solo en 15 min"),
 "share.vpn.warn": ("Se o outro celular tiver uma VPN própria ligada, desligue-a antes: ela impede o download pela rede local.", "If the other phone has its own VPN on, turn it off first: it blocks the download over the local network.", "Si el otro teléfono tiene una VPN propia activa, apágala antes: impide la descarga por la red local."),
+"log.share.req": ("Pedido de {0}: {1}", "Request from {0}: {1}", "Pedido de {0}: {1}"),
 }
 )

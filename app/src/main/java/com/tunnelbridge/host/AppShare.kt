@@ -93,9 +93,16 @@ object AppShare {
             val inp = BufferedInputStream(s.getInputStream())
             val line = readLine(inp) ?: return
             while (true) { val h = readLine(inp) ?: break; if (h.isEmpty()) break }
-            val path = line.split(" ").getOrNull(1)?.substringBefore('?') ?: "/"
+            var path = line.split(" ").getOrNull(1)?.substringBefore('?') ?: "/"
+            // Alguns celulares têm um proxy HTTP manual configurado na rede Wi-Fi (sobra de outro
+            // app de "VPN grátis"), e nesse caso o navegador manda a URL inteira em vez de só o caminho.
+            if (path.startsWith("http://") || path.startsWith("https://")) {
+                val afterScheme = path.substringAfter("://")
+                path = afterScheme.indexOf('/').let { if (it < 0) "/" else afterScheme.substring(it) }
+            }
             val out = s.getOutputStream()
             val f = apk
+            AppState.log(t("log.share.req", s.inetAddress.hostAddress ?: "?", path))
             when {
                 (path == "/$FILE_NAME" || path == "/app.apk") && f != null -> {
                     out.write(("HTTP/1.1 200 OK\r\nContent-Type: application/vnd.android.package-archive\r\n" +
@@ -114,7 +121,10 @@ object AppShare {
                     out.flush()
                 }
                 else -> {
-                    out.write("HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".toByteArray(Charsets.ISO_8859_1))
+                    val bb = ("TunnelBridge: \"" + esc(path) + "\" não encontrado (404). Volte e toque no link mostrado na Base.").toByteArray(Charsets.UTF_8)
+                    out.write(("HTTP/1.1 404 Not Found\r\nContent-Type: text/plain; charset=utf-8\r\n" +
+                        "Content-Length: ${bb.size}\r\nConnection: close\r\n\r\n").toByteArray(Charsets.ISO_8859_1))
+                    out.write(bb)
                     out.flush()
                 }
             }

@@ -279,6 +279,7 @@ object I18n {
         m["log.share.download"] = "App baixado por {0}"
         m["log.share.off"] = "Compartilhamento do app desligado"
         m["log.share.on"] = "Compartilhando o app em {0}"
+        m["log.share.req"] = "Pedido de {0}: {1}"
         m["log.trial.started"] = "Teste grátis iniciado (1 hora)"
         m["log.tunnel"] = "Túnel ativo via {0}:{1}"
         m["log.vpnFail"] = "Falha ao criar a VPN: {0}"
@@ -294,9 +295,9 @@ object I18n {
         m["mesh.choice.normal"] = "Conectar normal"
         m["mesh.choice.note"] = "A internet continua sendo só pela Base: a malha leva chat, chamadas de atenção e localização, não navegação."
         m["mesh.choice.title"] = "Como conectar?"
-        m["mesh.consent.accept"] = "Ligar a malha"
     }
     private fun pt3(m: HashMap<String, String>) {
+        m["mesh.consent.accept"] = "Ligar a malha"
         m["mesh.consent.body"] = "Ao ligar, este aparelho:\n• usa o Bluetooth em segundo plano (gasta um pouco de bateria);\n• repassa pacotes cifrados de outras pessoas com o app, sem ler nada e sem passar internet;\n• mostra uma notificação fixa \"Malha ativa\" com botão de desligar.\n\nVocê pode limitar a quantidade por dia, repassar só carregando, ou desligar a qualquer hora."
         m["mesh.consent.cancel"] = "Agora não"
         m["mesh.consent.title"] = "Ligar a malha?"
@@ -376,9 +377,9 @@ object I18n {
         m["radar.l4"] = "Muito longe, sinal fraco"
         m["radar.nodata"] = "Conectado, sem dado de sinal (cabo ou Bluetooth)"
         m["radar.none"] = "Nenhum aparelho no grupo ainda."
-        m["radar.note"] = "Distâncias aproximadas até a Base (paredes e o corpo alteram o sinal). Não mostra posição exata."
     }
     private fun pt4(m: HashMap<String, String>) {
+        m["radar.note"] = "Distâncias aproximadas até a Base (paredes e o corpo alteram o sinal). Não mostra posição exata."
         m["radar.offline"] = "Desconectado"
         m["radar.ring"] = "🔔 Tocar"
         m["radar.sent"] = "Pedido enviado: {0} vai tocar."
@@ -688,6 +689,7 @@ object I18n {
         m["log.share.download"] = "App downloaded by {0}"
         m["log.share.off"] = "App sharing turned off"
         m["log.share.on"] = "Sharing the app at {0}"
+        m["log.share.req"] = "Request from {0}: {1}"
         m["log.trial.started"] = "Free trial started (1 hour)"
         m["log.tunnel"] = "Tunnel up via {0}:{1}"
         m["log.vpnFail"] = "Failed to create the VPN: {0}"
@@ -703,9 +705,9 @@ object I18n {
         m["mesh.choice.normal"] = "Connect normally"
         m["mesh.choice.note"] = "Internet still goes only through the Base: the mesh carries chat, attention calls and location, not browsing."
         m["mesh.choice.title"] = "How to connect?"
-        m["mesh.consent.accept"] = "Turn on"
     }
     private fun en3(m: HashMap<String, String>) {
+        m["mesh.consent.accept"] = "Turn on"
         m["mesh.consent.body"] = "When on, this device:\n• uses Bluetooth in the background (some battery);\n• relays encrypted packets for other people with the app, reading nothing and carrying no internet;\n• shows a permanent \"Mesh active\" notification with an off button.\n\nYou can limit the daily amount, relay only while charging, or turn it off any time."
         m["mesh.consent.cancel"] = "Not now"
         m["mesh.consent.title"] = "Turn on the mesh?"
@@ -785,9 +787,9 @@ object I18n {
         m["radar.l4"] = "Very far, weak signal"
         m["radar.nodata"] = "Connected, no signal data (cable or Bluetooth)"
         m["radar.none"] = "No devices in the group yet."
-        m["radar.note"] = "Approximate distance to the Base (walls and bodies change the signal). Not an exact position."
     }
     private fun en4(m: HashMap<String, String>) {
+        m["radar.note"] = "Approximate distance to the Base (walls and bodies change the signal). Not an exact position."
         m["radar.offline"] = "Offline"
         m["radar.ring"] = "🔔 Ring"
         m["radar.sent"] = "Request sent: {0} will ring."
@@ -1097,6 +1099,7 @@ object I18n {
         m["log.share.download"] = "App descargada por {0}"
         m["log.share.off"] = "Compartir la app apagado"
         m["log.share.on"] = "Compartiendo la app en {0}"
+        m["log.share.req"] = "Pedido de {0}: {1}"
         m["log.trial.started"] = "Prueba gratis iniciada (1 hora)"
         m["log.tunnel"] = "Túnel activo vía {0}:{1}"
         m["log.vpnFail"] = "Error al crear la VPN: {0}"
@@ -1112,9 +1115,9 @@ object I18n {
         m["mesh.choice.normal"] = "Conectar normal"
         m["mesh.choice.note"] = "Internet sigue yendo solo por la Base: la malla lleva chat, llamadas de atención y ubicación, no navegación."
         m["mesh.choice.title"] = "¿Cómo conectar?"
-        m["mesh.consent.accept"] = "Activar la malla"
     }
     private fun es3(m: HashMap<String, String>) {
+        m["mesh.consent.accept"] = "Activar la malla"
         m["mesh.consent.body"] = "Al activarla, este equipo:\n• usa el Bluetooth en segundo plano (gasta algo de batería);\n• reenvía paquetes cifrados de otras personas con la app, sin leer nada y sin pasar internet;\n• muestra una notificación fija \"Malla activa\" con botón de apagar.\n\nPuedes limitar la cantidad por día, reenviar solo cargando, o apagar cuando quieras."
         m["mesh.consent.cancel"] = "Ahora no"
         m["mesh.consent.title"] = "¿Activar la malla?"
@@ -1194,9 +1197,9 @@ object I18n {
         m["radar.l4"] = "Muy lejos, señal débil"
         m["radar.nodata"] = "Conectado, sin dato de señal (cable o Bluetooth)"
         m["radar.none"] = "Aún no hay equipos en el grupo."
-        m["radar.note"] = "Distancias aproximadas hasta la Base (paredes y cuerpos alteran la señal). No es una posición exacta."
     }
     private fun es4(m: HashMap<String, String>) {
+        m["radar.note"] = "Distancias aproximadas hasta la Base (paredes y cuerpos alteran la señal). No es una posición exacta."
         m["radar.offline"] = "Desconectado"
         m["radar.ring"] = "🔔 Sonar"
         m["radar.sent"] = "Pedido enviado: {0} sonará."

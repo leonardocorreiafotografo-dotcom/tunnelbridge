@@ -12,8 +12,8 @@ android {
         applicationId = "com.tunnelbridge"
         minSdk = 26          // Android 8.0
         targetSdk = 34
-        versionCode = 13
-        versionName = "5.0.2"
+        versionCode = 14
+        versionName = "5.0.3"
     }
 
     signingConfigs {
