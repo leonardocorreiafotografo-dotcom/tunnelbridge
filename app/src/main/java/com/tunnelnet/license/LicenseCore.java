@@ -31,9 +31,10 @@ import javax.crypto.spec.SecretKeySpec;
 public final class LicenseCore {
     private LicenseCore() { }
 
-    // Substituídos pela chave gerada para o criador.
-    public static final String PUBLIC_KEY_B64 = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEvbmSScM9gg65XL6LMVGMOkfFZJKQVqCtgQ4l67SkxetVjn3LqP+RrkJ2E+k1DvMY9ihafOTCqV7+ay9a8VnTrg==";
-    public static final String ENCRYPTED_PRIVATE_KEY_B64 = "Z+GIRpeTBmSEVEhRQY41bsJpGD7nsgrtAYXG4VtwIDr0oyjwC65PIsegO6ESof2acSJLQSxm9z9CSkZAjPF0tsShvZ3lO9CJBMkxaGuUpBMIUH29gGpRovMFtQIdmE7jwOVfT7FAy4iKqVE0zqx6";
+    // Par de chaves regenerado em 06/12/2026: ninguém tinha mais a senha que abria o
+    // anterior. A senha certa agora é a mesma configurada como CREATOR_PASSWORD no servidor.
+    public static final String PUBLIC_KEY_B64 = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEUJxyhNIlh/n9GlFKeRfg2/Ixw7RI8x4n5ir0C+/+tenFBrGvajMJV8dwSp5oAv9oSvd7LO0WaeFaC9h5S6PaAw==";
+    public static final String ENCRYPTED_PRIVATE_KEY_B64 = "UTBUzfXpPPPaq/wUO5ZYaaSijY6VGX7ut8WFEX9MP9F1FUTORMLNFmavLR1Ukli2ADNHrAh/3XW9UqVVI4qOVOv1ecF5bW7eO+X4Qll/LCXosIARsmU0SjOaFUzRqLKU8r3qwS3LHlzcjhUh9Z7oH/LbCpL0H1/4j7QNAaWtP/gT5N8HzRHxOOB3B4uAvltWKhYPlM6waroEsdX4+2C7PsHwmqC6ZoBS/ODIoB00nbS9PlnOFGg=";
     public static final int KDF_ITERATIONS = 120000;
 
     /** Dia 0 das datas do código: 2026-01-01 00:00 UTC. */
