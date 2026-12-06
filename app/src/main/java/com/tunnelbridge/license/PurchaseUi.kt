@@ -44,6 +44,11 @@ private val PGreen = Color(0xFF2E7D32)
 private val PRed = Color(0xFFC62828)
 private fun toast(ctx: Context, msg: String) = Toast.makeText(ctx, msg, Toast.LENGTH_LONG).show()
 
+private fun decodeQr(b64: String): android.graphics.Bitmap? = try {
+    val bytes = android.util.Base64.decode(b64, android.util.Base64.DEFAULT)
+    BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+} catch (_: Exception) { null }
+
 /** Compra do plano (30 dias / Base+3): Pix no Brasil, cartão (cripto por trás) no exterior. */
 @Composable
 fun PurchaseSection() {
@@ -103,15 +108,10 @@ fun PurchaseSection() {
                 if (o.pixCopyPaste != null) {
                     Text(t("buy.pix.hint"))
                     Spacer(Modifier.height(6.dp))
-                    o.pixQrBase64?.let { b64 ->
-                        try {
-                            val bytes = android.util.Base64.decode(b64, android.util.Base64.DEFAULT)
-                            val bmp = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
-                            if (bmp != null) {
-                                Image(bmp.asImageBitmap(), null, Modifier.size(220.dp))
-                                Spacer(Modifier.height(6.dp))
-                            }
-                        } catch (_: Exception) { }
+                    val qrBitmap = o.pixQrBase64?.let { b64 -> decodeQr(b64) }
+                    if (qrBitmap != null) {
+                        Image(qrBitmap.asImageBitmap(), null, Modifier.size(220.dp))
+                        Spacer(Modifier.height(6.dp))
                     }
                     OutlinedButton(onClick = {
                         clip.setText(AnnotatedString(o.pixCopyPaste))
