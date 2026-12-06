@@ -128,8 +128,13 @@ async function handleCreateOrder(req, res, body) {
         note: 'PixGo/Onramp Pay ainda não configuradas — chame POST /test/pay com {"orderId":"' + order.id + '"} para simular o pagamento.',
       });
     }
-    await store.update(order.id, { status: 'error', error: String(e.message || e) });
-    return send(res, 502, { error: 'falha ao criar cobrança: ' + (e.message || e) });
+    const detail = e && e.body ? (typeof e.body === 'string' ? e.body : JSON.stringify(e.body)) : null;
+    console.error('falha ao criar cobrança', {
+      orderId: order.id, region, provider: region === 'br' ? 'pixgo' : 'onramp',
+      status: e && e.status, message: e && e.message, body: detail,
+    });
+    await store.update(order.id, { status: 'error', error: String(e.message || e) + (detail ? ' — ' + detail : '') });
+    return send(res, 502, { error: 'falha ao criar cobrança: ' + (e.message || e) + (detail ? ' — ' + detail : '') });
   }
 }
 
