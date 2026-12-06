@@ -37,6 +37,11 @@ object AppState {
     val devices = MutableStateFlow<Map<String, DeviceView>>(emptyMap())
     val chat = MutableStateFlow<List<ChatMsg>>(emptyList())
     val dataAlert = MutableStateFlow(false)
+    /** Soma de todos os aparelhos conectados hoje (reseta à meia-noite) — pra manter o
+     * consumo parecido com o de um único celular, não de uma rede inteira. */
+    val dailyUsedBytes = MutableStateFlow(0L)
+    /** true quando o limite diário foi atingido e a Base foi parada automaticamente. */
+    val dailyCapHit = MutableStateFlow(false)
     /** Fotos do chat guardadas na Base: id -> bytes JPEG. */
     val photos = java.util.concurrent.ConcurrentHashMap<String, ByteArray>()
     /** Latência (ms) do último /ping por aparelho, para o localizador de aproximação. */

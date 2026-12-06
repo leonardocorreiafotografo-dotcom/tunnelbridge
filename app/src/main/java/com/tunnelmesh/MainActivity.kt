@@ -483,6 +483,7 @@ fun HostPanel(onBack: () -> Unit, mode: LicenseManager.Mode, now: Long) {
     val stats by AppState.hostStats.collectAsState()
     val chat by AppState.chat.collectAsState()
     val alert by AppState.dataAlert.collectAsState()
+    val dailyUsed by AppState.dailyUsedBytes.collectAsState()
     val notice by AppState.hostNotice.collectAsState()
     val lic by LicenseManager.active.collectAsState()
     val trialStart by LicenseManager.trialStart.collectAsState()
@@ -492,6 +493,7 @@ fun HostPanel(onBack: () -> Unit, mode: LicenseManager.Mode, now: Long) {
     var risk by remember { mutableStateOf<(() -> Unit)?>(null) }
     var confirm by remember { mutableStateOf<Pair<String, () -> Unit>?>(null) }
     var alertMb by remember { mutableStateOf(prefs.getInt("alertMb", 1024)) }
+    var dailyCapMb by remember { mutableStateOf(prefs.getInt("dailyCapMb", 2048)) }
     var family by remember { mutableStateOf(prefs.getBoolean("family", false)) }
     var tab by remember { mutableStateOf(MainTab.CONVERSA) }
     var showSettings by remember { mutableStateOf(false) }
@@ -617,6 +619,8 @@ fun HostPanel(onBack: () -> Unit, mode: LicenseManager.Mode, now: Long) {
                     mode = mode,
                     alertMb = alertMb, onAlertMb = { alertMb = it; prefs.edit().putInt("alertMb", it).apply() },
                     alert = alert, statsUsed = stats.bytesUp + stats.bytesDown,
+                    dailyCapMb = dailyCapMb, onDailyCapMb = { dailyCapMb = it; prefs.edit().putInt("dailyCapMb", it).apply() },
+                    dailyUsed = dailyUsed,
                 )
             }
 
@@ -734,10 +738,31 @@ fun HostSettingsScreen(
     mode: LicenseManager.Mode,
     alertMb: Int, onAlertMb: (Int) -> Unit,
     alert: Boolean, statsUsed: Long,
+    dailyCapMb: Int, onDailyCapMb: (Int) -> Unit,
+    dailyUsed: Long,
 ) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         Header(t("settings.title"), t("settings.subtitle"), onBack)
         MeshSection("base", true)
+        Section(t("daily.title")) {
+            Text(t("daily.desc"), fontSize = 13.sp)
+            Spacer(Modifier.height(6.dp))
+            Row {
+                listOf(512, 1024, 2048, 4096, 0).forEach { mb ->
+                    TextButton(onClick = { onDailyCapMb(mb) }) {
+                        Text(
+                            when { mb == 0 -> t("daily.off"); mb < 1024 -> "$mb MB"; else -> "${mb / 1024} GB" },
+                            fontWeight = if (dailyCapMb == mb) FontWeight.Bold else FontWeight.Normal,
+                            color = if (dailyCapMb == mb) Blue else Color.Gray,
+                        )
+                    }
+                }
+            }
+            Text(
+                t("daily.used", NetUtils.human(dailyUsed), if (dailyCapMb == 0) t("daily.off") else NetUtils.human(dailyCapMb * 1024L * 1024L)),
+                fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
+            )
+        }
         Section(t("alert.title")) {
             Text(t("alert.desc"), fontSize = 13.sp)
             Row {
@@ -751,7 +776,7 @@ fun HostSettingsScreen(
                     }
                 }
             }
-            Text(t("alert.used", NetUtils.human(statsUsed)), fontSize = 13.sp)
+            Text(t("alert.used", NetUtils.human(dailyUsed)), fontSize = 13.sp)
             if (alert) Text(t("alert.reached"), Modifier.fillMaxWidth().background(Color(0xFFFFEBEE)).padding(8.dp), color = Red, fontSize = 13.sp)
         }
         ShareAppSection()
@@ -1008,7 +1033,8 @@ fun ClientScreen(onBack: () -> Unit, onBrowser: () -> Unit) {
     var pendingFresh by remember { mutableStateOf(false) }
     var risk by remember { mutableStateOf<(() -> Unit)?>(null) }
     var choice by remember { mutableStateOf<Session?>(null) }
-    var waOnly by remember { mutableStateOf(prefs.getBoolean("waOnly", false)) }
+    var trafficMode by remember { mutableStateOf(prefs.getString("trafficMode", "essential") ?: "essential") }
+    var trafficRisk by remember { mutableStateOf(false) }
     var tab by remember { mutableStateOf(MainTab.CONVERSA) }
     var showSettings by remember { mutableStateOf(false) }
     var meshWanted by remember { mutableStateOf(prefs.getBoolean("meshWanted", false)) }
@@ -1116,7 +1142,9 @@ fun ClientScreen(onBack: () -> Unit, onBrowser: () -> Unit) {
             showSettings -> Box(Modifier.weight(1f)) {
                 ClientSettingsScreen(
                     onBack = { showSettings = false },
-                    waOnly = waOnly, onWaOnly = { waOnly = it; prefs.edit().putBoolean("waOnly", it).apply() },
+                    trafficMode = trafficMode,
+                    onEssential = { trafficMode = "essential"; prefs.edit().putString("trafficMode", "essential").apply() },
+                    onRequestAll = { trafficRisk = true },
                     running = running, meshWanted = meshWanted,
                 )
             }
@@ -1208,26 +1236,42 @@ fun ClientScreen(onBack: () -> Unit, onBrowser: () -> Unit) {
             confirmButton = { TextButton(onClick = { choice = null }) { Text(t("btn.back")) } },
         )
     }
+    if (trafficRisk) {
+        AlertDialog(
+            onDismissRequest = { trafficRisk = false },
+            title = { Text(t("traffic.risk.title")) },
+            text = { Text(t("traffic.risk.text"), fontSize = 14.sp) },
+            confirmButton = {
+                TextButton(onClick = {
+                    trafficRisk = false; trafficMode = "all"; prefs.edit().putString("trafficMode", "all").apply()
+                }) { Text(t("traffic.risk.accept"), color = Red) }
+            },
+            dismissButton = { TextButton(onClick = { trafficRisk = false }) { Text(t("btn.cancel")) } },
+        )
+    }
 }
 
-/** Tela de Configurações do Cliente: malha, modo "só WhatsApp", bateria, logs. */
+/** Tela de Configurações do Cliente: malha, apps permitidos, bateria, logs. */
 @Composable
 fun ClientSettingsScreen(
     onBack: () -> Unit,
-    waOnly: Boolean, onWaOnly: (Boolean) -> Unit,
+    trafficMode: String, onEssential: () -> Unit, onRequestAll: () -> Unit,
     running: Boolean, meshWanted: Boolean,
 ) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         Header(t("settings.title"), t("settings.subtitle"), onBack)
         MeshSection("client", true)
-        Section(t("wa.title")) {
+        Section(t("traffic.title")) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Switch(checked = waOnly, onCheckedChange = onWaOnly)
-                Spacer(Modifier.width(10.dp))
-                Text(t("wa.switch"), Modifier.weight(1f), fontSize = 14.sp)
+                if (trafficMode == "essential") Button(onClick = {}, Modifier.weight(1f)) { Text(t("traffic.essential.name"), fontSize = 13.sp) }
+                else OutlinedButton(onClick = onEssential, Modifier.weight(1f)) { Text(t("traffic.essential.name"), fontSize = 13.sp) }
+                Spacer(Modifier.width(8.dp))
+                if (trafficMode == "all") Button(onClick = {}, Modifier.weight(1f), colors = ButtonDefaults.buttonColors(containerColor = Red)) { Text(t("traffic.all.name"), fontSize = 13.sp) }
+                else OutlinedButton(onClick = onRequestAll, Modifier.weight(1f)) { Text(t("traffic.all.name"), fontSize = 13.sp) }
             }
-            Text(t("wa.desc"), fontSize = 12.sp, color = Color.Gray)
-            if (running) Text(t("wa.reconnect"), fontSize = 12.sp, color = Amber)
+            Spacer(Modifier.height(8.dp))
+            Text(if (trafficMode == "essential") t("traffic.essential.desc") else t("traffic.all.desc"), fontSize = 12.sp, color = Color.Gray)
+            if (running) Text(t("traffic.reconnect"), fontSize = 12.sp, color = Amber)
             Spacer(Modifier.height(8.dp))
             Text(if (meshWanted) t("mesh.status.on") else t("mesh.status.off"), fontSize = 13.sp)
         }

@@ -54,6 +54,12 @@ class HostService : Service() {
     private var trialBase = 0L
     private var alerted = false
 
+    // Limite diário de tráfego: soma TODOS os aparelhos conectados, pra parecer sempre o
+    // consumo de um único celular (e não de uma casa inteira puxando internet o dia todo).
+    private var curDay = 0
+    private var dayBaseBytes = 0L
+    private var dayRolloverTotal = 0L
+
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onCreate() {
@@ -107,7 +113,17 @@ class HostService : Service() {
         alerted = false
         ticks = 0
         AppState.dataAlert.value = false
+        AppState.dailyCapHit.value = false
         AppState.hostNotice.value = null
+
+        val dayPrefs = getSharedPreferences("tb", MODE_PRIVATE)
+        val today = (System.currentTimeMillis() / 86_400_000L).toInt()
+        val storedDay = dayPrefs.getInt("dailyDay", today)
+        dayBaseBytes = if (storedDay == today) dayPrefs.getLong("dailyUsedBytes", 0L) else 0L
+        curDay = today
+        dayRolloverTotal = 0L
+        dayPrefs.edit().putInt("dailyDay", today).putLong("dailyUsedBytes", dayBaseBytes).apply()
+        AppState.dailyUsedBytes.value = dayBaseBytes
         AppState.chat.value = emptyList()
         lastIps = emptyList(); lastKey = ""; lastNotif = ""
         refreshSession(true)
@@ -167,13 +183,32 @@ class HostService : Service() {
             return
         }
 
-        // alerta de consumo
+        // limite diário de tráfego (soma de todos os aparelhos, reseta à meia-noite)
         val total = st.bytesUp + st.bytesDown
-        val limitMb = getSharedPreferences("tb", MODE_PRIVATE).getInt("alertMb", 1024)
-        if (!alerted && total >= limitMb * 1024L * 1024L) {
+        val prefs = getSharedPreferences("tb", MODE_PRIVATE)
+        val today = (System.currentTimeMillis() / 86_400_000L).toInt()
+        if (today != curDay) {
+            curDay = today
+            dayBaseBytes = 0L
+            dayRolloverTotal = total
+            alerted = false
+        }
+        val usedToday = dayBaseBytes + (total - dayRolloverTotal)
+        AppState.dailyUsedBytes.value = usedToday
+        prefs.edit().putInt("dailyDay", curDay).putLong("dailyUsedBytes", usedToday).apply()
+
+        val capMb = prefs.getInt("dailyCapMb", 2048)
+        if (capMb > 0 && usedToday >= capMb * 1024L * 1024L) {
+            AppState.dailyCapHit.value = true
+            shutdown(t("log.host.dailyCap", NetUtils.human(usedToday)))
+            return
+        }
+
+        val limitMb = prefs.getInt("alertMb", 1024)
+        if (!alerted && usedToday >= limitMb * 1024L * 1024L) {
             alerted = true
             AppState.dataAlert.value = true
-            val size = NetUtils.human(total)
+            val size = NetUtils.human(usedToday)
             AppState.log(t("log.alert", size))
             Notif.alert(this, t("notif.alert.title"), t("notif.alert.text", size))
         }

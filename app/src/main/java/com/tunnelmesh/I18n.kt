@@ -53,10 +53,10 @@ object I18n {
     private fun pt0(m: HashMap<String, String>) {
         m["adv.hide"] = "⚙ Ocultar opções avançadas ▲"
         m["adv.show"] = "⚙ Opções avançadas ▼"
-        m["alert.desc"] = "Avisar quando o tráfego total desta sessão passar de:"
+        m["alert.desc"] = "Avisar quando o tráfego de hoje (somando todos os aparelhos) passar de:"
         m["alert.reached"] = "Limite de alerta atingido. Uso alto pode fazer a operadora ou a rede limitar, bloquear ou cobrar. Considere desconectar aparelhos."
         m["alert.title"] = "Alerta de consumo"
-        m["alert.used"] = "Usado nesta sessão: {0}"
+        m["alert.used"] = "Usado hoje: {0}"
         m["battery.btn"] = "Liberar otimização de bateria"
         m["battery.desc"] = "Para não ser encerrado com a tela bloqueada, libere o app da otimização de bateria."
         m["battery.title"] = "Estabilidade"
@@ -169,6 +169,10 @@ object I18n {
         m["cstep.wifi.hint"] = "Nas configurações de Wi-Fi, escolha o hotspot do aparelho Base."
         m["cstep.wifi.no"] = "Conectar ao Wi-Fi (hotspot) da Base"
         m["cstep.wifi.ok"] = "Conectado à rede da Base"
+        m["daily.desc"] = "Soma de TODOS os aparelhos conectados, por dia. Ajuda o consumo a ficar parecido com o de um só celular, em vez de uma rede inteira — reduz a chance de a operadora notar excesso. Reseta à meia-noite."
+        m["daily.off"] = "Sem limite"
+        m["daily.title"] = "Limite diário de tráfego"
+        m["daily.used"] = "Hoje: {0} de {1}"
         m["deny.full"] = "A Base está sem vagas livres"
         m["deny.key"] = "QR Code antigo — leia o QR atual da Base"
         m["deny.other"] = "Acesso recusado pela Base"
@@ -209,12 +213,12 @@ object I18n {
         m["gen.deviceId"] = "ID da Base do cliente (ex.: SQQ7S-DJR2U)"
         m["gen.devices"] = "Aparelhos: "
         m["gen.err.id"] = "ID da Base inválido (10 caracteres)"
+    }
+    private fun pt2(m: HashMap<String, String>) {
         m["gen.err.locked"] = "Gerador bloqueado"
         m["gen.hint"] = "Peça ao comprador o ID da Base que aparece na tela de ativação."
         m["gen.issued"] = "Licenças geradas"
         m["gen.item"] = "{0} · {1} noites · até {2} aparelhos"
-    }
-    private fun pt2(m: HashMap<String, String>) {
         m["gen.item.sub"] = "Base {0} · gerada {1}"
         m["gen.locked"] = "Por segurança, o gerador pede a senha mestra a cada abertura do app."
         m["gen.name"] = "Nome do cliente"
@@ -273,6 +277,7 @@ object I18n {
         m["log.hello.fail"] = "Base não respondeu em {0}"
         m["log.host.bindFail"] = "Não foi possível abrir as portas: {0}"
         m["log.host.cut"] = "Conexões encerradas: {0}"
+        m["log.host.dailyCap"] = "Limite diário atingido ({0}) — Base parada. Volta a funcionar amanhã."
         m["log.host.expired"] = "Licença vencida — Base desligada. Ative um novo código."
         m["log.host.ips"] = "IPs da Base: {0}"
         m["log.host.noIp"] = "Nenhuma rede local — ligue o hotspot, Bluetooth ou cabo"
@@ -290,13 +295,15 @@ object I18n {
         m["log.paired"] = "Conectado: {0} ({1})"
         m["log.qr"] = "QR lido: {0}"
         m["log.removed"] = "Desconectado pela Base: {0}"
+    }
+    private fun pt3(m: HashMap<String, String>) {
         m["log.share.download"] = "App baixado por {0}"
         m["log.share.off"] = "Compartilhamento do app desligado"
         m["log.share.on"] = "Compartilhando o app em {0}"
         m["log.share.req"] = "Pedido de {0}: {1}"
+        m["log.traffic.all"] = "Modo sem limite: todos os apps passam pela Base"
+        m["log.traffic.essential"] = "Modo essencial: {0} apps liberados pela Base"
         m["log.trial.started"] = "Teste grátis iniciado (1 hora)"
-    }
-    private fun pt3(m: HashMap<String, String>) {
         m["log.tunnel"] = "Túnel ativo via {0}:{1}"
         m["log.vpnFail"] = "Falha ao criar a VPN: {0}"
         m["log.wa.none"] = "Modo só WhatsApp: WhatsApp não encontrado; só este app usa a Base"
@@ -370,6 +377,8 @@ object I18n {
         m["notif.host.title"] = "TunnelMesh — Base"
         m["notif.stop"] = "Parar"
         m["plan.active"] = "Licença válida até {0}"
+    }
+    private fun pt4(m: HashMap<String, String>) {
         m["plan.creator"] = "Modo criador — sem prazo, até {0} aparelhos"
         m["plan.devices"] = "Até {0} aparelhos conectados"
         m["plan.none"] = "Sem licença ativa"
@@ -377,8 +386,6 @@ object I18n {
         m["plan.pending.hint"] = "A contagem começa quando você tocar em Iniciar Base."
         m["plan.remaining"] = "Restam {0} (conta mesmo com a Base desligada)"
         m["plan.title"] = "Plano"
-    }
-    private fun pt4(m: HashMap<String, String>) {
         m["plan.trial"] = "Teste grátis — restam {0}"
         m["plan.trial.data"] = "Dados do teste: {0} de {1}"
         m["plan.trial.limits"] = "No teste: 1 aparelho conectado, 50 MB, 1 hora, uma única vez."
@@ -452,15 +459,24 @@ object I18n {
         m["step.start.no"] = "Tocar em \"Iniciar Base\""
         m["step.start.ok"] = "Base iniciada"
         m["step.title"] = "Passo a passo"
+    }
+    private fun pt5(m: HashMap<String, String>) {
         m["tether.title"] = "Hotspot e rede"
         m["time.dhm"] = "{0} d {1} h {2} min"
         m["time.hm"] = "{0} h {1} min"
         m["toast.copied"] = "Copiado"
+        m["traffic.all.desc"] = "Libera TODOS os apps pela Base, inclusive os que mais consomem dados (vídeo, jogos, downloads). Aumenta a chance de a operadora notar o uso."
+        m["traffic.all.name"] = "Todos os apps (sem limite)"
+        m["traffic.essential.desc"] = "Por padrão, só os apps mais comuns passam pela Base: WhatsApp, Instagram e outros apps gerais do dia a dia (navegador, e-mail, mapas). O resto usa a rede normal do aparelho. Deixa o consumo parecido com o uso comum de um celular."
+        m["traffic.essential.name"] = "Essencial (recomendado)"
+        m["traffic.reconnect"] = "Desconecte e conecte de novo para aplicar."
+        m["traffic.risk.accept"] = "Sim, liberar tudo"
+        m["traffic.risk.text"] = "Com todos os apps liberados, qualquer aplicativo do aparelho (inclusive os que gastam muito dado, como vídeo e jogos) vai passar pela conexão da Base. Isso pode fazer o consumo parecer muito maior que o de um celular comum, e a operadora ou a rede pode notar, limitar ou cobrar por excesso. Só libere se tiver certeza do que vai usar."
+        m["traffic.risk.title"] = "Liberar todos os apps?"
+        m["traffic.title"] = "Apps permitidos"
         m["trial.btn"] = "Começar teste de 1 hora"
         m["trial.confirm"] = "A hora começa a contar agora e não pausa, mesmo com a Base desligada. O teste não pode ser repetido neste celular."
         m["trial.desc"] = "Teste a Base por 1 hora, com 1 aparelho conectado e até 50 MB. Só pode ser usado uma vez neste celular."
-    }
-    private fun pt5(m: HashMap<String, String>) {
         m["trial.title"] = "Teste grátis"
         m["trial.used"] = "Teste grátis já usado neste aparelho"
         m["up.ethernet"] = "cabo"
@@ -476,19 +492,15 @@ object I18n {
         m["vpnhelp.s4"] = "Toque em \"Iniciar Base\" e confira se o B navega. Se não navegar, desligue a VPN ou procure outra que permita a rede local."
         m["vpnhelp.s5"] = "Nos aparelhos B não ligue VPN: o Android só aceita uma por aparelho, e o B já usa a Base."
         m["vpnhelp.title"] = "Como usar uma VPN na Base"
-        m["wa.desc"] = "Só o WhatsApp (e este app) passa pela Base. Os outros aplicativos usam a rede normal do aparelho e não gastam a conexão da Base."
-        m["wa.reconnect"] = "Desconecte e conecte de novo para aplicar."
-        m["wa.switch"] = "Usar a Base só para o WhatsApp"
-        m["wa.title"] = "Só WhatsApp"
     }
     private val EN: Map<String, String> = HashMap<String, String>().apply { en0(this); en1(this); en2(this); en3(this); en4(this); en5(this); }
     private fun en0(m: HashMap<String, String>) {
         m["adv.hide"] = "⚙ Hide advanced options ▲"
         m["adv.show"] = "⚙ Advanced options ▼"
-        m["alert.desc"] = "Warn me when this session's total traffic exceeds:"
+        m["alert.desc"] = "Warn me when today's traffic (all devices combined) exceeds:"
         m["alert.reached"] = "Alert limit reached. Heavy use may lead your carrier or network to throttle, block or charge you. Consider disconnecting devices."
         m["alert.title"] = "Data usage alert"
-        m["alert.used"] = "Used this session: {0}"
+        m["alert.used"] = "Used today: {0}"
         m["battery.btn"] = "Disable battery optimization"
         m["battery.desc"] = "To keep running with the screen locked, exempt the app from battery optimization."
         m["battery.title"] = "Stability"
@@ -601,6 +613,10 @@ object I18n {
         m["cstep.wifi.hint"] = "In Wi-Fi settings, pick the Base device's hotspot."
         m["cstep.wifi.no"] = "Connect to the Base's Wi-Fi (hotspot)"
         m["cstep.wifi.ok"] = "Connected to the Base's network"
+        m["daily.desc"] = "Sum of ALL connected devices, per day. Keeps usage looking like a single phone instead of a whole network — reduces the chance your carrier notices excess. Resets at midnight."
+        m["daily.off"] = "No limit"
+        m["daily.title"] = "Daily traffic cap"
+        m["daily.used"] = "Today: {0} of {1}"
         m["deny.full"] = "The Base has no free slots"
         m["deny.key"] = "Old QR code — scan the Base's current QR"
         m["deny.other"] = "Access refused by the Base"
@@ -641,12 +657,12 @@ object I18n {
         m["gen.deviceId"] = "Customer's Base ID (e.g. SQQ7S-DJR2U)"
         m["gen.devices"] = "Devices: "
         m["gen.err.id"] = "Invalid Base ID (10 characters)"
+    }
+    private fun en2(m: HashMap<String, String>) {
         m["gen.err.locked"] = "Generator locked"
         m["gen.hint"] = "Ask the buyer for the Base ID shown on the activation screen."
         m["gen.issued"] = "Issued licenses"
         m["gen.item"] = "{0} · {1} nights · up to {2} devices"
-    }
-    private fun en2(m: HashMap<String, String>) {
         m["gen.item.sub"] = "Base {0} · issued {1}"
         m["gen.locked"] = "For safety, the generator asks for the master password every time the app opens."
         m["gen.name"] = "Customer name"
@@ -705,6 +721,7 @@ object I18n {
         m["log.hello.fail"] = "Base didn't answer at {0}"
         m["log.host.bindFail"] = "Couldn't open the ports: {0}"
         m["log.host.cut"] = "Connections closed: {0}"
+        m["log.host.dailyCap"] = "Daily cap reached ({0}) — Base stopped. Resumes tomorrow."
         m["log.host.expired"] = "License expired — Base stopped. Activate a new code."
         m["log.host.ips"] = "Base IPs: {0}"
         m["log.host.noIp"] = "No local network — turn on hotspot, Bluetooth or cable"
@@ -722,13 +739,15 @@ object I18n {
         m["log.paired"] = "Connected: {0} ({1})"
         m["log.qr"] = "QR scanned: {0}"
         m["log.removed"] = "Disconnected by the Base: {0}"
+    }
+    private fun en3(m: HashMap<String, String>) {
         m["log.share.download"] = "App downloaded by {0}"
         m["log.share.off"] = "App sharing turned off"
         m["log.share.on"] = "Sharing the app at {0}"
         m["log.share.req"] = "Request from {0}: {1}"
+        m["log.traffic.all"] = "No-limit mode: all apps go through the Base"
+        m["log.traffic.essential"] = "Essential mode: {0} apps allowed through the Base"
         m["log.trial.started"] = "Free trial started (1 hour)"
-    }
-    private fun en3(m: HashMap<String, String>) {
         m["log.tunnel"] = "Tunnel up via {0}:{1}"
         m["log.vpnFail"] = "Failed to create the VPN: {0}"
         m["log.wa.none"] = "WhatsApp-only mode: WhatsApp not found; only this app uses the Base"
@@ -802,6 +821,8 @@ object I18n {
         m["notif.host.title"] = "TunnelMesh — Base"
         m["notif.stop"] = "Stop"
         m["plan.active"] = "License valid until {0}"
+    }
+    private fun en4(m: HashMap<String, String>) {
         m["plan.creator"] = "Creator mode — no time limit, up to {0} devices"
         m["plan.devices"] = "Up to {0} connected devices"
         m["plan.none"] = "No active license"
@@ -809,8 +830,6 @@ object I18n {
         m["plan.pending.hint"] = "The countdown starts when you tap Start Base."
         m["plan.remaining"] = "{0} left (counts even with the Base off)"
         m["plan.title"] = "Plan"
-    }
-    private fun en4(m: HashMap<String, String>) {
         m["plan.trial"] = "Free trial — {0} left"
         m["plan.trial.data"] = "Trial data: {0} of {1}"
         m["plan.trial.limits"] = "Trial: 1 connected device, 50 MB, 1 hour, one time only."
@@ -884,15 +903,24 @@ object I18n {
         m["step.start.no"] = "Tap \"Start Base\""
         m["step.start.ok"] = "Base started"
         m["step.title"] = "Step by step"
+    }
+    private fun en5(m: HashMap<String, String>) {
         m["tether.title"] = "Hotspot and network"
         m["time.dhm"] = "{0} d {1} h {2} min"
         m["time.hm"] = "{0} h {1} min"
         m["toast.copied"] = "Copied"
+        m["traffic.all.desc"] = "Opens up ALL apps through the Base, including the ones that use the most data (video, games, downloads). Increases the chance your carrier notices the usage."
+        m["traffic.all.name"] = "All apps (no limit)"
+        m["traffic.essential.desc"] = "By default, only the most common apps go through the Base: WhatsApp, Instagram and other everyday general apps (browser, email, maps). Everything else uses the device's normal network. Keeps usage looking like ordinary phone use."
+        m["traffic.essential.name"] = "Essential (recommended)"
+        m["traffic.reconnect"] = "Disconnect and reconnect to apply."
+        m["traffic.risk.accept"] = "Yes, open it all up"
+        m["traffic.risk.text"] = "With all apps open, every app on the device (including heavy ones like video and games) will go through the Base's connection. This can make usage look much bigger than a normal phone's, and your carrier or network may notice, throttle or charge for the excess. Only open this up if you're sure what you'll be using it for."
+        m["traffic.risk.title"] = "Open up all apps?"
+        m["traffic.title"] = "Allowed apps"
         m["trial.btn"] = "Start 1-hour trial"
         m["trial.confirm"] = "The hour starts now and doesn't pause, even with the Base off. The trial can't be repeated on this phone."
         m["trial.desc"] = "Try the Base for 1 hour, with 1 connected device and up to 50 MB. Can be used only once on this phone."
-    }
-    private fun en5(m: HashMap<String, String>) {
         m["trial.title"] = "Free trial"
         m["trial.used"] = "Free trial already used on this device"
         m["up.ethernet"] = "cable"
@@ -908,19 +936,15 @@ object I18n {
         m["vpnhelp.s4"] = "Tap \"Start Base\" and check that B browses. If not, turn the VPN off or find one that allows the local network."
         m["vpnhelp.s5"] = "Don't turn on a VPN on the B devices: Android allows only one per device, and B already uses the Base."
         m["vpnhelp.title"] = "How to use a VPN on the Base"
-        m["wa.desc"] = "Only WhatsApp (and this app) goes through the Base. Other apps use the device's normal network and don't use the Base's connection."
-        m["wa.reconnect"] = "Disconnect and reconnect to apply."
-        m["wa.switch"] = "Use the Base for WhatsApp only"
-        m["wa.title"] = "WhatsApp only"
     }
     private val ES: Map<String, String> = HashMap<String, String>().apply { es0(this); es1(this); es2(this); es3(this); es4(this); es5(this); }
     private fun es0(m: HashMap<String, String>) {
         m["adv.hide"] = "⚙ Ocultar opciones avanzadas ▲"
         m["adv.show"] = "⚙ Opciones avanzadas ▼"
-        m["alert.desc"] = "Avisar cuando el tráfico total de esta sesión supere:"
+        m["alert.desc"] = "Avisar cuando el tráfico de hoy (sumando todos los equipos) supere:"
         m["alert.reached"] = "Límite de alerta alcanzado. El uso alto puede hacer que la operadora o la red limite, bloquee o cobre. Considera desconectar equipos."
         m["alert.title"] = "Alerta de consumo"
-        m["alert.used"] = "Usado en esta sesión: {0}"
+        m["alert.used"] = "Usado hoy: {0}"
         m["battery.btn"] = "Liberar optimización de batería"
         m["battery.desc"] = "Para que no se cierre con la pantalla bloqueada, libera la app de la optimización de batería."
         m["battery.title"] = "Estabilidad"
@@ -1033,6 +1057,10 @@ object I18n {
         m["cstep.wifi.hint"] = "En ajustes de Wi-Fi, elige el hotspot del equipo Base."
         m["cstep.wifi.no"] = "Conectar al Wi-Fi (hotspot) de la Base"
         m["cstep.wifi.ok"] = "Conectado a la red de la Base"
+        m["daily.desc"] = "Suma de TODOS los equipos conectados, por día. Ayuda a que el consumo se parezca al de un solo celular, no al de toda una red — reduce la chance de que la operadora lo note. Se reinicia a medianoche."
+        m["daily.off"] = "Sin límite"
+        m["daily.title"] = "Límite diario de tráfico"
+        m["daily.used"] = "Hoy: {0} de {1}"
         m["deny.full"] = "La Base no tiene plazas libres"
         m["deny.key"] = "QR antiguo — escanea el QR actual de la Base"
         m["deny.other"] = "Acceso rechazado por la Base"
@@ -1073,12 +1101,12 @@ object I18n {
         m["gen.deviceId"] = "ID de la Base del cliente (ej.: SQQ7S-DJR2U)"
         m["gen.devices"] = "Equipos: "
         m["gen.err.id"] = "ID de Base inválido (10 caracteres)"
+    }
+    private fun es2(m: HashMap<String, String>) {
         m["gen.err.locked"] = "Generador bloqueado"
         m["gen.hint"] = "Pide al comprador el ID de la Base que aparece en la pantalla de activación."
         m["gen.issued"] = "Licencias generadas"
         m["gen.item"] = "{0} · {1} noches · hasta {2} equipos"
-    }
-    private fun es2(m: HashMap<String, String>) {
         m["gen.item.sub"] = "Base {0} · generada {1}"
         m["gen.locked"] = "Por seguridad, el generador pide la contraseña maestra cada vez que se abre la app."
         m["gen.name"] = "Nombre del cliente"
@@ -1137,6 +1165,7 @@ object I18n {
         m["log.hello.fail"] = "La Base no respondió en {0}"
         m["log.host.bindFail"] = "No se pudieron abrir los puertos: {0}"
         m["log.host.cut"] = "Conexiones cerradas: {0}"
+        m["log.host.dailyCap"] = "Límite diario alcanzado ({0}) — Base detenida. Vuelve a funcionar mañana."
         m["log.host.expired"] = "Licencia vencida — Base detenida. Activa un código nuevo."
         m["log.host.ips"] = "IPs de la Base: {0}"
         m["log.host.noIp"] = "Sin red local — activa hotspot, Bluetooth o cable"
@@ -1154,13 +1183,15 @@ object I18n {
         m["log.paired"] = "Conectado: {0} ({1})"
         m["log.qr"] = "QR escaneado: {0}"
         m["log.removed"] = "Desconectado por la Base: {0}"
+    }
+    private fun es3(m: HashMap<String, String>) {
         m["log.share.download"] = "App descargada por {0}"
         m["log.share.off"] = "Compartir la app apagado"
         m["log.share.on"] = "Compartiendo la app en {0}"
         m["log.share.req"] = "Pedido de {0}: {1}"
+        m["log.traffic.all"] = "Modo sin límite: todas las apps pasan por la Base"
+        m["log.traffic.essential"] = "Modo esencial: {0} apps permitidas por la Base"
         m["log.trial.started"] = "Prueba gratis iniciada (1 hora)"
-    }
-    private fun es3(m: HashMap<String, String>) {
         m["log.tunnel"] = "Túnel activo vía {0}:{1}"
         m["log.vpnFail"] = "Error al crear la VPN: {0}"
         m["log.wa.none"] = "Modo solo WhatsApp: no se encontró WhatsApp; solo esta app usa la Base"
@@ -1234,6 +1265,8 @@ object I18n {
         m["notif.host.title"] = "TunnelMesh — Base"
         m["notif.stop"] = "Detener"
         m["plan.active"] = "Licencia válida hasta {0}"
+    }
+    private fun es4(m: HashMap<String, String>) {
         m["plan.creator"] = "Modo creador — sin plazo, hasta {0} equipos"
         m["plan.devices"] = "Hasta {0} equipos conectados"
         m["plan.none"] = "Sin licencia activa"
@@ -1241,8 +1274,6 @@ object I18n {
         m["plan.pending.hint"] = "El conteo empieza al tocar Iniciar Base."
         m["plan.remaining"] = "Quedan {0} (cuenta aunque la Base esté apagada)"
         m["plan.title"] = "Plan"
-    }
-    private fun es4(m: HashMap<String, String>) {
         m["plan.trial"] = "Prueba gratis — quedan {0}"
         m["plan.trial.data"] = "Datos de la prueba: {0} de {1}"
         m["plan.trial.limits"] = "En la prueba: 1 equipo conectado, 50 MB, 1 hora, una sola vez."
@@ -1316,15 +1347,24 @@ object I18n {
         m["step.start.no"] = "Tocar en \"Iniciar Base\""
         m["step.start.ok"] = "Base iniciada"
         m["step.title"] = "Paso a paso"
+    }
+    private fun es5(m: HashMap<String, String>) {
         m["tether.title"] = "Hotspot y red"
         m["time.dhm"] = "{0} d {1} h {2} min"
         m["time.hm"] = "{0} h {1} min"
         m["toast.copied"] = "Copiado"
+        m["traffic.all.desc"] = "Libera TODAS las apps por la Base, incluidas las que más consumen datos (video, juegos, descargas). Aumenta la chance de que la operadora note el uso."
+        m["traffic.all.name"] = "Todas las apps (sin límite)"
+        m["traffic.essential.desc"] = "Por defecto, solo las apps más comunes pasan por la Base: WhatsApp, Instagram y otras apps generales del día a día (navegador, correo, mapas). El resto usa la red normal del equipo. Mantiene el consumo parecido al uso común de un celular."
+        m["traffic.essential.name"] = "Esencial (recomendado)"
+        m["traffic.reconnect"] = "Desconecta y conecta de nuevo para aplicar."
+        m["traffic.risk.accept"] = "Sí, liberar todo"
+        m["traffic.risk.text"] = "Con todas las apps liberadas, cualquier app del equipo (incluidas las que más gastan datos, como video y juegos) pasará por la conexión de la Base. Esto puede hacer que el consumo parezca mucho mayor que el de un celular común, y la operadora o la red puede notarlo, limitarlo o cobrar por el exceso. Libera esto solo si estás seguro de lo que vas a usar."
+        m["traffic.risk.title"] = "¿Liberar todas las apps?"
+        m["traffic.title"] = "Apps permitidas"
         m["trial.btn"] = "Empezar prueba de 1 hora"
         m["trial.confirm"] = "La hora empieza ahora y no se pausa, aunque la Base esté apagada. La prueba no se puede repetir en este teléfono."
         m["trial.desc"] = "Prueba la Base durante 1 hora, con 1 equipo conectado y hasta 50 MB. Solo se puede usar una vez en este teléfono."
-    }
-    private fun es5(m: HashMap<String, String>) {
         m["trial.title"] = "Prueba gratis"
         m["trial.used"] = "Prueba gratis ya usada en este equipo"
         m["up.ethernet"] = "cable"
@@ -1340,10 +1380,6 @@ object I18n {
         m["vpnhelp.s4"] = "Toca \"Iniciar Base\" y comprueba que B navega. Si no, apaga la VPN o busca otra que permita la red local."
         m["vpnhelp.s5"] = "En los equipos B no actives VPN: Android solo acepta una por equipo y B ya usa la Base."
         m["vpnhelp.title"] = "Cómo usar una VPN en la Base"
-        m["wa.desc"] = "Solo WhatsApp (y esta app) pasa por la Base. Las otras apps usan la red normal del equipo y no gastan la conexión de la Base."
-        m["wa.reconnect"] = "Desconecta y conecta de nuevo para aplicar."
-        m["wa.switch"] = "Usar la Base solo para WhatsApp"
-        m["wa.title"] = "Solo WhatsApp"
     }
 }
 

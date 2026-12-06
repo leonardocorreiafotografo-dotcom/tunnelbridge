@@ -31,6 +31,18 @@ class ClientVpnService : VpnService() {
         const val EXTRA_FRESH = "fresh"
         const val MTU = 8500
 
+        /** Modo "essencial" (padrão): grupo pequeno e comum de apps que a maioria das
+         * pessoas usa todo dia — mensagem, foto/vídeo curto, navegador, e-mail, mapa.
+         * Qualquer outro app do aparelho fica de fora até o usuário liberar "todos os apps". */
+        val ESSENTIAL_APPS = listOf(
+            "com.whatsapp", "com.whatsapp.w4b",           // WhatsApp / Business
+            "com.instagram.android",                       // Instagram
+            "com.facebook.katana", "com.facebook.orca",     // Facebook / Messenger
+            "com.android.chrome", "org.mozilla.firefox",    // navegador
+            "com.google.android.gm",                        // e-mail (Gmail)
+            "com.google.android.apps.maps",                 // mapas
+        )
+
         fun start(ctx: Context, s: Session, fresh: Boolean) {
             if (!com.tunnelmesh.IntegrityGuard.check(ctx)) {
                 AppState.log("Cliente bloqueado: " + com.tunnelmesh.IntegrityGuard.reason)
@@ -166,14 +178,18 @@ class ClientVpnService : VpnService() {
         // Toda a internet, exceto o IP da Base (evita loop do próprio túnel)
         for ((net, prefix) in NetUtils.routesExcluding(hostIp)) b.addRoute(net, prefix)
         if (Build.VERSION.SDK_INT >= 29) b.setMetered(false)
-        // Modo "só WhatsApp": só o WhatsApp (e este app, para chat e mini navegador) passa pela Base
-        if (getSharedPreferences("tb", MODE_PRIVATE).getBoolean("waOnly", false)) {
+        // Padrão (modo "essencial"): só um grupo pequeno de apps comuns passa pela Base —
+        // deixa o consumo parecido com o de um celular normal. "Todos os apps" é escolha
+        // explícita do usuário, com aviso de risco antes de ligar.
+        if (getSharedPreferences("tb", MODE_PRIVATE).getString("trafficMode", "essential") != "all") {
             var n = 0
-            for (pkg in listOf("com.whatsapp", "com.whatsapp.w4b")) {
+            for (pkg in ESSENTIAL_APPS) {
                 try { b.addAllowedApplication(pkg); n++ } catch (_: Exception) { }
             }
             try { b.addAllowedApplication(packageName) } catch (_: Exception) { }
-            AppState.log(if (n > 0) t("log.wa.on", n) else t("log.wa.none"))
+            AppState.log(t("log.traffic.essential", n))
+        } else {
+            AppState.log(t("log.traffic.all"))
         }
 
         val fd = try { b.establish() } catch (e: Exception) {
