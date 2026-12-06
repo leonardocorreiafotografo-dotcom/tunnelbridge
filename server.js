@@ -89,7 +89,7 @@ async function handleCreateOrder(req, res, body) {
     if (region === 'br') {
       const charge = await pixgo.createCharge({ orderId: order.id, amountBRL: env.PRICE_BRL, payerDocument });
       await store.update(order.id, { providerChargeId: charge.providerChargeId });
-      return send(res, 200, { orderId: order.id, pix: { copyPaste: charge.copyPaste, qrImageBase64: charge.qrImageBase64 } });
+      return send(res, 200, { orderId: order.id, pix: { copyPaste: charge.copyPaste, qrImageUrl: charge.qrImageUrl } });
     } else {
       const chk = await onramp.createCheckout({ orderId: order.id, amountUSD: env.PRICE_USD, email });
       await store.update(order.id, { controlToken: chk.controlToken, tempAddress: chk.tempAddress });
@@ -128,7 +128,7 @@ async function handlePixgoWebhook(req, res, rawBody) {
   const order = store.get(externalId);
   if (!order) return send(res, 404, { error: 'pedido não encontrado' });
   if (status !== 'paid' && status !== 'confirmed') return send(res, 200, { ok: true, ignored: status });
-  if (String(amountBRL) !== String(env.PRICE_BRL)) {
+  if (Math.abs(Number(amountBRL) - Number(env.PRICE_BRL)) > 0.01) {
     await store.update(order.id, { status: 'error', error: 'valor não confere' });
     return send(res, 400, { error: 'valor não confere' });
   }

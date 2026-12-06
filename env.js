@@ -23,8 +23,8 @@ module.exports = {
   // Fica só aqui, como variável de ambiente do servidor; nunca no código.
   CREATOR_PASSWORD: req('CREATOR_PASSWORD'),
 
-  // --- PixGo (Brasil) --- AJUSTAR conforme a documentação real da PixGo.
-  PIXGO_API_BASE: req('PIXGO_API_BASE', 'https://api.pixgo.com.br'),
+  // --- PixGo (Brasil) --- conforme a documentação oficial em pixgo.org/docs/api.
+  PIXGO_API_BASE: req('PIXGO_API_BASE', 'https://pixgo.org/api/v1'),
   PIXGO_API_KEY: req('PIXGO_API_KEY'),
   PIXGO_WEBHOOK_SECRET: req('PIXGO_WEBHOOK_SECRET'),
 
