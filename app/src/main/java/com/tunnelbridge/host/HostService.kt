@@ -43,6 +43,7 @@ class HostService : Service() {
     private var ticker: ScheduledExecutorService? = null
     private var lastIps: List<String> = emptyList()
     private var lastKey = ""
+    private var lastFam = false
     private var lastNotif = ""
     private var ticks = 0
     private var trialMode = false
@@ -105,6 +106,7 @@ class HostService : Service() {
         AppState.hostNotice.value = null
         AppState.chat.value = emptyList()
         lastIps = emptyList(); lastKey = ""; lastNotif = ""
+        if (com.tunnelbridge.vpn.BaseVpn.wanted.value) com.tunnelbridge.vpn.BaseVpn.start(this)
         refreshSession(true)
         AppState.hostRunning.value = true
         AppState.log(t("log.host.ports", socks!!.port, control!!.port))
@@ -123,6 +125,8 @@ class HostService : Service() {
 
         val st = s.stats()
         AppState.hostStats.value = st
+        AppState.blockOutbound = com.tunnelbridge.vpn.BaseVpn.wanted.value &&
+            com.tunnelbridge.vpn.BaseVpn.state.value != com.tunnelbridge.vpn.BaseVpn.State.ON
 
         // derruba quem foi desconectado pela Base, ficou fora do limite ou com QR antigo
         val cut = s.enforce { u -> Pairing.allowed(u, Pairing.key()) }
@@ -182,10 +186,12 @@ class HostService : Service() {
         val c = control ?: return
         val ips = NetUtils.hostCandidateIps()
         val key = Pairing.key()
-        if (force || ips != lastIps || key != lastKey) {
+        val fam = getSharedPreferences("tb", MODE_PRIVATE).getBoolean("family", false)
+        if (force || ips != lastIps || key != lastKey || fam != lastFam) {
             lastIps = ips
             lastKey = key
-            val ses = Session(Pairing.baseId(), key, ips, s.port, c.port, Build.MODEL)
+            lastFam = fam
+            val ses = Session(Pairing.baseId(), key, ips, s.port, c.port, Build.MODEL, fam)
             AppState.hostInfo.value = HostInfo(ses, ses.toJson())
             if (ips.isEmpty()) AppState.log(t("log.host.noIp")) else AppState.log(t("log.host.ips", ips.joinToString()))
         }
@@ -213,6 +219,8 @@ class HostService : Service() {
         try { if (wakeLock?.isHeld == true) wakeLock?.release() } catch (_: Exception) { }
         wakeLock = null
         AppState.hostRunning.value = false
+        AppState.blockOutbound = false
+        com.tunnelbridge.vpn.BaseVpn.stop(this)
         AppState.hostInfo.value = null
         AppState.devices.value = emptyMap()
         if (reason != null) {

@@ -162,6 +162,15 @@ class ClientVpnService : VpnService() {
         // Toda a internet, exceto o IP da Base (evita loop do próprio túnel)
         for ((net, prefix) in NetUtils.routesExcluding(hostIp)) b.addRoute(net, prefix)
         if (Build.VERSION.SDK_INT >= 29) b.setMetered(false)
+        // Modo "só WhatsApp": só o WhatsApp (e este app, para chat e mini navegador) passa pela Base
+        if (getSharedPreferences("tb", MODE_PRIVATE).getBoolean("waOnly", false)) {
+            var n = 0
+            for (pkg in listOf("com.whatsapp", "com.whatsapp.w4b")) {
+                try { b.addAllowedApplication(pkg); n++ } catch (_: Exception) { }
+            }
+            try { b.addAllowedApplication(packageName) } catch (_: Exception) { }
+            AppState.log(if (n > 0) t("log.wa.on", n) else t("log.wa.none"))
+        }
 
         val fd = try { b.establish() } catch (e: Exception) {
             AppState.log(t("log.vpnFail", e.message ?: "")); null

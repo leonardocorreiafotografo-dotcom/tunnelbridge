@@ -14,6 +14,8 @@ data class Session(
     val socksPort: Int,
     val ctlPort: Int,
     val hostName: String,
+    /** Modo família: o dono da Base dispensa o aviso de risco a cada conexão (o aparelho aceita uma vez por Base). */
+    val family: Boolean = false,
 ) {
     fun toJson(): String = JSONObject()
         .put("app", "TunnelBridge")
@@ -24,6 +26,7 @@ data class Session(
         .put("s", socksPort)
         .put("c", ctlPort)
         .put("n", hostName)
+        .apply { if (family) put("f", true) }
         .toString()
 
     companion object {
@@ -38,6 +41,7 @@ data class Session(
                     socksPort = o.getInt("s"),
                     ctlPort = o.getInt("c"),
                     hostName = o.optString("n", "Base"),
+                    family = o.optBoolean("f", false),
                 )
             }
         } catch (e: Exception) {

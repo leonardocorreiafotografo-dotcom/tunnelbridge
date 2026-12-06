@@ -12,8 +12,8 @@ android {
         applicationId = "com.tunnelbridge"
         minSdk = 26          // Android 8.0
         targetSdk = 34
-        versionCode = 8
-        versionName = "4.2.0"
+        versionCode = 9
+        versionName = "4.3.0"
     }
 
     signingConfigs {
@@ -63,4 +63,7 @@ dependencies {
     // QR Code: geração (core) + leitura pela câmera (embedded)
     implementation("com.google.zxing:core:3.5.3")
     implementation("com.journeyapps:zxing-android-embedded:4.3.0")
+
+    // VPN da Base: WireGuard (túnel em Go)
+    implementation("com.wireguard.android:tunnel:1.0.20230706")
 }
