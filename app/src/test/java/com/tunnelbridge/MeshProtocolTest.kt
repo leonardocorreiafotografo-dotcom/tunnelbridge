@@ -52,6 +52,26 @@ class MeshProtocolTest {
         assertNull(c.open(Packet.decode(b2)!!))
     }
 
+    @Test fun strangerFromAnotherGroupStillCarriesPacket() {
+        // Rede X manda uma mensagem. Um aparelho da rede H (chave diferente) recebe pelo Bluetooth:
+        // não consegue ler o conteúdo, mas ainda assim guarda e repassa adiante (como o MeshManager faz).
+        val cX = MeshCrypto("chave-da-rede-X")
+        val cH = MeshCrypto("chave-da-rede-H")
+        val original = cX.seal(Mesh.T_CHAT, MeshMsgs.chat("d", "n", "mensagem da rede X", "text"))
+        val bytes = original.encode()
+
+        // é o que MeshManager.handle() faz com todo pacote recebido, de qualquer rede:
+        val received = Packet.decode(bytes)!!
+        assertNull(cH.open(received)) // rede H não lê o conteúdo
+        val forwarded = received.nextHop()
+        assertNotNull(forwarded) // mas ainda repassa, com um salto a mais
+        val storeH = PacketStore()
+        storeH.keep(forwarded!!, mine = false)
+        assertEquals(1, storeH.size()) // guardado para entregar ao próximo vizinho, mesmo sem a chave
+        // quando finalmente chega perto de outro aparelho da rede X (ou da própria Base X), ele lê normalmente
+        assertNotNull(cX.open(forwarded))
+    }
+
     @Test fun relayChangesOnlyTtlAndHops() {
         val p = c.seal(Mesh.T_CHAT, MeshMsgs.chat("d", "n", "oi", "text"))
         val n = p.nextHop()!!
