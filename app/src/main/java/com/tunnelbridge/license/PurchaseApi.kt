@@ -15,7 +15,7 @@ import java.net.URL
  */
 object PurchaseApi {
     /** Endereço do servidor de licenças (Hostinger). */
-    var baseUrl: String = "https://licencas.tunnelbridge.app"
+    var baseUrl: String = "https://tranquil-darkblue-gnu-48.hostingersite.com"
 
     class ApiException(message: String) : Exception(message)
 
