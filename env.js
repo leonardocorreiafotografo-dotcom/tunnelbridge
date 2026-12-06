@@ -14,17 +14,18 @@ module.exports = {
   PORT: parseInt(req('PORT', '3000'), 10),
   PUBLIC_BASE_URL: req('PUBLIC_BASE_URL', 'http://localhost:3000'),
 
-  // Modo teste: liga a rota /test/pay, que marca um pedido como pago na hora (sem precisar
-  // de PixGo/Onramp Pay configurados) — só pra testar o fluxo de compra de ponta a ponta.
-  // NUNCA deixar "true" depois que o app for vendido de verdade.
-  TEST_MODE: req('TEST_MODE', 'false') === 'true',
+  // Modo teste DESLIGADO de vez: agora é fixo no código (não lê mais variável de
+  // ambiente), pra nenhum valor antigo salvo no painel da hospedagem religar sem querer.
+  // Toda compra passa a depender só da PixGo/Onramp Pay de verdade.
+  TEST_MODE: false,
 
   // Senha do criador — a MESMA senha usada no gerador de licença dentro do app.
   // Fica só aqui, como variável de ambiente do servidor; nunca no código.
   CREATOR_PASSWORD: req('CREATOR_PASSWORD'),
 
   // --- PixGo (Brasil) --- conforme a documentação oficial em pixgo.org/docs/api.
-  PIXGO_API_BASE: req('PIXGO_API_BASE', 'https://pixgo.org/api/v1'),
+  // O endereço da API é fixo (ver pixgo.js) — não dá mais pra sobrescrever por engano
+  // com uma variável de ambiente desatualizada aqui no servidor.
   PIXGO_API_KEY: req('PIXGO_API_KEY'),
   PIXGO_WEBHOOK_SECRET: req('PIXGO_WEBHOOK_SECRET'),
 
