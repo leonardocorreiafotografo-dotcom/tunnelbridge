@@ -66,4 +66,7 @@ dependencies {
 
     // VPN da Base: WireGuard (túnel em Go)
     implementation("com.wireguard.android:tunnel:1.0.20230706")
+
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.json:json:20240303")
 }

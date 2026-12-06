@@ -26,6 +26,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
+      - name: Testes automáticos (JVM)
+        run: gradle --no-daemon --stacktrace :app:testDebugUnitTest
       - name: Compilar APK
         run: gradle --no-daemon --stacktrace :app:assembleDebug :app:assembleRelease
       - name: Renomear
