@@ -986,6 +986,13 @@ fun ClientScreen(onBack: () -> Unit, onBrowser: () -> Unit) {
         }
     }
 
+    fun connect(s: Session, fresh: Boolean) {
+        askNotif()
+        pendingFresh = fresh
+        val i = VpnService.prepare(ctx)
+        if (i != null) vpnLauncher.launch(i) else ClientVpnService.start(ctx, s, fresh)
+    }
+
     fun proceed(s: Session, fresh: Boolean) {
         val acc = HashSet(prefs.getStringSet("famAcc", emptySet()) ?: emptySet())
         if (s.family && s.baseId in acc) connect(s, fresh)
@@ -993,13 +1000,6 @@ fun ClientScreen(onBack: () -> Unit, onBrowser: () -> Unit) {
             if (s.family) prefs.edit().putStringSet("famAcc", acc + s.baseId).apply()
             connect(s, fresh)
         }
-    }
-
-    fun connect(s: Session, fresh: Boolean) {
-        askNotif()
-        pendingFresh = fresh
-        val i = VpnService.prepare(ctx)
-        if (i != null) vpnLauncher.launch(i) else ClientVpnService.start(ctx, s, fresh)
     }
 
     val scanLauncher = rememberLauncherForActivityResult(ScanContract()) { result ->
