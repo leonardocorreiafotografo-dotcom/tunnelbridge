@@ -159,6 +159,8 @@ S = {
 "nav.settings": ("Config.", "Settings", "Ajustes"),
 "settings.title": ("Configurações", "Settings", "Ajustes"),
 "settings.subtitle": ("Malha, bateria, avançado e logs", "Mesh, battery, advanced options and logs", "Malla, batería, opciones avanzadas y registros"),
+"tab.notRunning": ("Ligue a rede primeiro.", "Turn on the network first.", "Enciende la red primero."),
+"tab.goNetwork": ("Ir para {0}", "Go to {0}", "Ir a {0}"),
 "host.title": ("Base", "Base", "Base"),
 "host.subtitle": ("Compartilha a conexão e controla os aparelhos", "Shares the connection and manages devices", "Comparte la conexión y gestiona los equipos"),
 "host.status": ("Status", "Status", "Estado"),

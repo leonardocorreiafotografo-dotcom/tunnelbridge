@@ -461,6 +461,8 @@ object I18n {
         m["step.title"] = "Passo a passo"
     }
     private fun pt5(m: HashMap<String, String>) {
+        m["tab.goNetwork"] = "Ir para {0}"
+        m["tab.notRunning"] = "Ligue a rede primeiro."
         m["tether.title"] = "Hotspot e rede"
         m["time.dhm"] = "{0} d {1} h {2} min"
         m["time.hm"] = "{0} h {1} min"
@@ -905,6 +907,8 @@ object I18n {
         m["step.title"] = "Step by step"
     }
     private fun en5(m: HashMap<String, String>) {
+        m["tab.goNetwork"] = "Go to {0}"
+        m["tab.notRunning"] = "Turn on the network first."
         m["tether.title"] = "Hotspot and network"
         m["time.dhm"] = "{0} d {1} h {2} min"
         m["time.hm"] = "{0} h {1} min"
@@ -1349,6 +1353,8 @@ object I18n {
         m["step.title"] = "Paso a paso"
     }
     private fun es5(m: HashMap<String, String>) {
+        m["tab.goNetwork"] = "Ir a {0}"
+        m["tab.notRunning"] = "Enciende la red primero."
         m["tether.title"] = "Hotspot y red"
         m["time.dhm"] = "{0} d {1} h {2} min"
         m["time.hm"] = "{0} h {1} min"
