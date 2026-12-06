@@ -49,6 +49,9 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
@@ -109,6 +112,9 @@ private val Amber = Color(0xFFF9A825)
 private val Grey = Color(0xFF9E9E9E)
 
 enum class Screen { HOME, HOST, CLIENT, BROWSER }
+
+/** As 3 abas principais depois que a rede já está no ar (conversa, achar, rede). */
+enum class MainTab { CONVERSA, ACHAR, REDE }
 
 class MainActivity : ComponentActivity() {
     override fun onStart() { super.onStart(); AppState.appVisible = true }
@@ -212,6 +218,42 @@ fun Section(title: String, content: @Composable () -> Unit) {
             Spacer(Modifier.height(8.dp))
             content()
         }
+    }
+}
+
+/** Barra de 3 abas (teto pedido pela reorganização de interface): Conversa, Achar, Rede.
+ * Cada aba mostra só o essencial do dia a dia — o resto fica em "Configurações" (⚙). */
+@Composable
+fun BottomNavBar(tab: MainTab, onTab: (MainTab) -> Unit, onSettings: () -> Unit) {
+    NavigationBar(containerColor = Color.White) {
+        NavigationBarItem(
+            selected = tab == MainTab.CONVERSA,
+            onClick = { onTab(MainTab.CONVERSA) },
+            icon = { Box(Modifier.size(10.dp).background(if (tab == MainTab.CONVERSA) Blue else Grey, CircleShape)) },
+            label = { Text(t("nav.chat")) },
+            colors = NavigationBarItemDefaults.colors(selectedTextColor = Blue, unselectedTextColor = Grey),
+        )
+        NavigationBarItem(
+            selected = tab == MainTab.ACHAR,
+            onClick = { onTab(MainTab.ACHAR) },
+            icon = { Box(Modifier.size(10.dp).background(if (tab == MainTab.ACHAR) Blue else Grey, CircleShape)) },
+            label = { Text(t("nav.find")) },
+            colors = NavigationBarItemDefaults.colors(selectedTextColor = Blue, unselectedTextColor = Grey),
+        )
+        NavigationBarItem(
+            selected = tab == MainTab.REDE,
+            onClick = { onTab(MainTab.REDE) },
+            icon = { Box(Modifier.size(10.dp).background(if (tab == MainTab.REDE) Blue else Grey, CircleShape)) },
+            label = { Text(t("nav.network")) },
+            colors = NavigationBarItemDefaults.colors(selectedTextColor = Blue, unselectedTextColor = Grey),
+        )
+        NavigationBarItem(
+            selected = false,
+            onClick = onSettings,
+            icon = { Box(Modifier.size(10.dp).background(Grey, CircleShape)) },
+            label = { Text(t("nav.settings")) },
+            colors = NavigationBarItemDefaults.colors(selectedTextColor = Blue, unselectedTextColor = Grey),
+        )
     }
 }
 
@@ -451,7 +493,8 @@ fun HostPanel(onBack: () -> Unit, mode: LicenseManager.Mode, now: Long) {
     var confirm by remember { mutableStateOf<Pair<String, () -> Unit>?>(null) }
     var alertMb by remember { mutableStateOf(prefs.getInt("alertMb", 1024)) }
     var family by remember { mutableStateOf(prefs.getBoolean("family", false)) }
-    var adv by remember { mutableStateOf(false) }
+    var tab by remember { mutableStateOf(MainTab.CONVERSA) }
+    var showSettings by remember { mutableStateOf(false) }
     val ifaces = remember(now) { NetUtils.localIfaces() }
     val internet = remember(now) { NetUtils.hasInternet(ctx) }
     val upstream = remember(now) { NetUtils.upstream(ctx) }
@@ -467,224 +510,256 @@ fun HostPanel(onBack: () -> Unit, mode: LicenseManager.Mode, now: Long) {
         prefs.getString("hsPass", null) ?: NetUtils.randomToken(10).also { prefs.edit().putString("hsPass", it).apply() }
     }
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+    Column(Modifier.fillMaxSize()) {
         Header(t("host.title"), t("host.subtitle"), onBack)
 
         notice?.let {
             if (!running) Text(it, Modifier.fillMaxWidth().background(Color(0xFFFFEBEE)).padding(12.dp), color = Red, fontSize = 13.sp)
         }
 
-        Section(t("plan.title")) {
-            when (mode) {
-                LicenseManager.Mode.CREATOR -> StatusPill(t("plan.creator", limit), Green)
-                LicenseManager.Mode.LICENSE -> lic?.let { l ->
-                    if (l.start == 0L) {
-                        StatusPill(t("plan.pending", l.nights, l.maxClients), Amber)
-                        Text(t("plan.pending.hint"), fontSize = 13.sp, color = Color.Gray)
-                    } else {
-                        StatusPill(t("plan.active", LicenseManager.dayTime(l.end)), Green)
-                        Text(t("plan.remaining", fmtRemaining(l.end - now)), fontSize = 13.sp)
-                        Text(t("plan.devices", l.maxClients), fontSize = 13.sp, color = Color.Gray)
-                    }
-                }
-                LicenseManager.Mode.TRIAL -> {
-                    StatusPill(t("plan.trial", fmtRemaining(trialStart + LicenseManager.TRIAL_MS - now)), Amber)
-                    Text(t("plan.trial.data", NetUtils.human(trialBytes), NetUtils.human(LicenseManager.TRIAL_BYTES)), fontSize = 13.sp)
-                    Text(t("plan.trial.limits"), fontSize = 12.sp, color = Color.Gray)
-                }
-                LicenseManager.Mode.NONE -> StatusPill(t("plan.none"), Red)
-            }
-        }
-
-        val hs = ifaces.filter { it.kind == NetUtils.Kind.HOTSPOT }
-        val bt = ifaces.filter { it.kind == NetUtils.Kind.BLUETOOTH }
-        val usb = ifaces.filter { it.kind == NetUtils.Kind.USB }
-        val batOk = remember(now) {
-            try { (ctx.getSystemService(Context.POWER_SERVICE) as PowerManager).isIgnoringBatteryOptimizations(ctx.packageName) } catch (_: Exception) { false }
-        }
-        val ok = StepState.DONE
-        val steps = listOf(
-            Step(if (mode != LicenseManager.Mode.NONE) t("step.plan.ok") else t("step.plan.no"),
-                if (mode != LicenseManager.Mode.NONE) ok else StepState.REQUIRED, t("step.plan.hint")),
-            Step(if (internet) t("check.internet.ok", upstreamLabel(upstream)) else t("check.internet.no"),
-                if (internet) ok else StepState.REQUIRED, t("step.internet.hint")),
-            Step(if (hs.isNotEmpty()) t("check.hotspot.ok", hs.joinToString { it.ip }) else t("check.hotspot.no"),
-                if (hs.isNotEmpty()) ok else StepState.REQUIRED, t("step.hotspot.hint")),
-            Step(when { bt.isNotEmpty() -> t("check.bt.ok", bt.joinToString { it.ip }); usb.isNotEmpty() -> t("check.usb.ok", usb.joinToString { it.ip }); else -> t("step.btusb.no") },
-                if (bt.isNotEmpty() || usb.isNotEmpty()) ok else StepState.OPTIONAL, t("step.btusb.hint")),
-            Step(when (conc) { true -> t("check.conc.yes"); false -> t("check.conc.no"); null -> t("check.conc.unknown") },
-                if (conc == true) ok else StepState.OPTIONAL, t("step.conc.hint")),
-            Step(if (batOk) t("step.battery.ok") else t("step.battery.no"),
-                if (batOk) ok else StepState.OPTIONAL, t("battery.desc")),
-            Step(if (running) t("step.start.ok") else t("step.start.no"),
-                if (running) ok else StepState.REQUIRED, t("host.start.hint")),
-            Step(if (paired.isNotEmpty()) t("step.clients.ok", paired.size) else t("step.clients.no"),
-                if (paired.isNotEmpty()) ok else StepState.REQUIRED, t("step.clients.hint")),
-            Step(if (paired.isNotEmpty()) t("step.share.ok") else t("step.share.no"),
-                if (paired.isNotEmpty()) ok else StepState.OPTIONAL, t("step.share.hint")),
-            Step(if (meshOn) t("step.mesh.ok") else t("step.mesh.no"),
-                if (meshOn) ok else StepState.OPTIONAL, t("step.mesh.hint")),
-        )
-        StepsSection(t("step.title"), steps)
-
-        if (adv) {
-            Section(t("vpnhelp.title")) {
-                Text(t("vpnhelp.intro"), fontSize = 13.sp)
-                Spacer(Modifier.height(8.dp))
-                listOf("vpnhelp.s1", "vpnhelp.s2", "vpnhelp.s3", "vpnhelp.s4", "vpnhelp.s5").forEachIndexed { i, k ->
-                    Row(Modifier.padding(vertical = 3.dp)) {
-                        Text("${i + 1}.", fontWeight = FontWeight.Bold, fontSize = 13.sp, modifier = Modifier.width(22.dp))
-                        Text(t(k), fontSize = 13.sp)
-                    }
-                }
-                Spacer(Modifier.height(6.dp))
-                Text(t("vpnhelp.limits"), fontSize = 12.sp, color = Color.Gray)
-                OutlinedButton(onClick = { startActivityVpn(ctx) }, modifier = Modifier.fillMaxWidth()) { Text(t("vpnhelp.open")) }
-            }
-
-            Section(t("family.title")) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Switch(checked = family, onCheckedChange = { family = it; prefs.edit().putBoolean("family", it).apply() })
-                    Spacer(Modifier.width(10.dp))
-                    Text(t("family.switch"), Modifier.weight(1f), fontSize = 14.sp)
-                }
-                Text(t("family.desc"), fontSize = 12.sp, color = Color.Gray)
-            }
-
-        }
-
-        Section(t("tether.title")) {
-            OutlinedButton(onClick = { openTether(ctx) }, modifier = Modifier.fillMaxWidth()) { Text(t("btn.openTether")) }
-            Spacer(Modifier.height(8.dp))
-            Text(t("check.suggest"), fontSize = 13.sp)
-            Text(t("check.suggest.name", hsName), fontSize = 13.sp, fontFamily = FontFamily.Monospace)
-            Text(t("check.suggest.pass", hsPass), fontSize = 13.sp, fontFamily = FontFamily.Monospace)
-            TextButton(onClick = { clip.setText(AnnotatedString(hsPass)); toast(ctx, t("toast.copied")) }) { Text(t("btn.copyPass")) }
-        }
-
-        Section(t("host.status")) {
-            StatusPill(if (running) t("host.running") else t("host.stopped"), if (running) Green else Red)
-            Spacer(Modifier.height(10.dp))
-            if (!running) {
-                Button(
-                    onClick = { risk = { askNotif(); HostService.start(ctx) } },
-                    enabled = mode != LicenseManager.Mode.NONE,
-                    modifier = Modifier.fillMaxWidth(),
-                ) { Text(t("btn.start")) }
-                Spacer(Modifier.height(6.dp))
-                Text(t("host.start.hint"), fontSize = 13.sp, color = Color.Gray)
-            } else {
-                Button(
-                    onClick = { HostService.stop(ctx) },
-                    colors = ButtonDefaults.buttonColors(containerColor = Red),
-                    modifier = Modifier.fillMaxWidth(),
-                ) { Text(t("btn.stop")) }
-            }
-        }
-
-        if (running) {
-            Section(t("qr.title")) {
-                if (qr != null) {
-                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                        Image(qr.asImageBitmap(), contentDescription = "QR", modifier = Modifier.size(260.dp))
-                    }
-                    Text(t("qr.hint"), fontSize = 13.sp, color = Color.Gray)
-                    Spacer(Modifier.height(6.dp))
-                    Text(t("qr.baseIp"), fontWeight = FontWeight.SemiBold)
-                    ifaces.forEach { Text("${kindLabel(it.kind)}: ${it.ip}", fontSize = 13.sp) }
-                } else {
-                    StatusPill(t("qr.waiting"), Amber)
-                }
-                Spacer(Modifier.height(6.dp))
-                Text(t("qr.slots", paired.size, limit), fontWeight = FontWeight.SemiBold)
-                OutlinedButton(onClick = {
-                    confirm = t("qr.new.confirm") to {
-                        risk = { Pairing.resetQr(); AppState.log(t("log.newQr")) }
-                    }
-                }) { Text(t("btn.newQr")) }
-            }
-
-            Section(t("dev.title", paired.size, limit)) {
-                if (paired.isEmpty()) Text(t("dev.none"), color = Color.Gray)
-                paired.forEachIndexed { i, p ->
-                    val v = views[p.deviceId]
-                    val name = v?.name ?: p.name
-                    val online = v != null && now - v.lastSeen < 15_000
-                    if (i > 0) HorizontalDivider(Modifier.padding(vertical = 6.dp))
-                    Text(name, fontWeight = FontWeight.Bold)
-                    StatusPill(if (online) t("dev.online") else t("dev.offline"), if (online) Green else Grey)
-                    if (v != null && v.ip.isNotBlank()) Text(t("dev.ip", v.ip), fontSize = 13.sp)
-                    if (v != null && v.since > 0L) Text(t("dev.since", AppState.hhmm(v.since)), fontSize = 13.sp)
-                    Text(t("dev.traffic", NetUtils.human(v?.up ?: 0L), NetUtils.human(v?.down ?: 0L)), fontSize = 13.sp)
-                    if (i >= limit) Text(t("dev.overLimit"), color = Red, fontSize = 12.sp)
-                    TextButton(onClick = {
-                        confirm = t("dev.disconnect.confirm", name) to {
-                            Pairing.remove(p.deviceId)
-                            AppState.log(t("log.removed", name))
-                        }
-                    }) { Text(t("btn.disconnect"), color = Red) }
-                }
-                HorizontalDivider(Modifier.padding(vertical = 8.dp))
-                Text(t("dev.total", NetUtils.human(stats.bytesUp), NetUtils.human(stats.bytesDown)), fontSize = 13.sp)
-                Text(t("dev.conns", stats.activeTcp, stats.activeUdp), fontSize = 12.sp, color = Color.Gray)
-            }
-
-            val rssiMap by AppState.rssi.collectAsState()
-            val hostPeers = paired.map { p ->
-                val v = views[p.deviceId]
-                Peer(p.deviceId, v?.name ?: p.name, rssiMap[p.deviceId], v != null && now - v.lastSeen < 15_000)
-            }
-            RadarSection(hostPeers, onRing = { p ->
-                AppState.ringQueue[p.id] = true
-                toast(ctx, t("radar.sent", p.name))
-            })
-
-            if (adv) {
-                Section(t("alert.title")) {
-                    Text(t("alert.desc"), fontSize = 13.sp)
-                    Row {
-                        listOf(500, 1024, 2048, 5120).forEach { mb ->
-                            TextButton(onClick = { alertMb = mb; prefs.edit().putInt("alertMb", mb).apply() }) {
-                                Text(
-                                    if (mb < 1024) "$mb MB" else "${mb / 1024} GB",
-                                    fontWeight = if (alertMb == mb) FontWeight.Bold else FontWeight.Normal,
-                                    color = if (alertMb == mb) Blue else Color.Gray,
-                                )
+        when {
+            !running -> Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+                Section(t("plan.title")) {
+                    when (mode) {
+                        LicenseManager.Mode.CREATOR -> StatusPill(t("plan.creator", limit), Green)
+                        LicenseManager.Mode.LICENSE -> lic?.let { l ->
+                            if (l.start == 0L) {
+                                StatusPill(t("plan.pending", l.nights, l.maxClients), Amber)
+                                Text(t("plan.pending.hint"), fontSize = 13.sp, color = Color.Gray)
+                            } else {
+                                StatusPill(t("plan.active", LicenseManager.dayTime(l.end)), Green)
+                                Text(t("plan.remaining", fmtRemaining(l.end - now)), fontSize = 13.sp)
+                                Text(t("plan.devices", l.maxClients), fontSize = 13.sp, color = Color.Gray)
                             }
                         }
+                        LicenseManager.Mode.TRIAL -> {
+                            StatusPill(t("plan.trial", fmtRemaining(trialStart + LicenseManager.TRIAL_MS - now)), Amber)
+                            Text(t("plan.trial.data", NetUtils.human(trialBytes), NetUtils.human(LicenseManager.TRIAL_BYTES)), fontSize = 13.sp)
+                            Text(t("plan.trial.limits"), fontSize = 12.sp, color = Color.Gray)
+                        }
+                        LicenseManager.Mode.NONE -> StatusPill(t("plan.none"), Red)
                     }
-                    Text(t("alert.used", NetUtils.human(stats.bytesUp + stats.bytesDown)), fontSize = 13.sp)
-                    if (alert) Text(t("alert.reached"), Modifier.fillMaxWidth().background(Color(0xFFFFEBEE)).padding(8.dp), color = Red, fontSize = 13.sp)
                 }
 
+                val hs = ifaces.filter { it.kind == NetUtils.Kind.HOTSPOT }
+                val bt = ifaces.filter { it.kind == NetUtils.Kind.BLUETOOTH }
+                val usb = ifaces.filter { it.kind == NetUtils.Kind.USB }
+                val batOk = remember(now) {
+                    try { (ctx.getSystemService(Context.POWER_SERVICE) as PowerManager).isIgnoringBatteryOptimizations(ctx.packageName) } catch (_: Exception) { false }
+                }
+                val ok = StepState.DONE
+                val steps = listOf(
+                    Step(if (mode != LicenseManager.Mode.NONE) t("step.plan.ok") else t("step.plan.no"),
+                        if (mode != LicenseManager.Mode.NONE) ok else StepState.REQUIRED, t("step.plan.hint")),
+                    Step(if (internet) t("check.internet.ok", upstreamLabel(upstream)) else t("check.internet.no"),
+                        if (internet) ok else StepState.REQUIRED, t("step.internet.hint")),
+                    Step(if (hs.isNotEmpty()) t("check.hotspot.ok", hs.joinToString { it.ip }) else t("check.hotspot.no"),
+                        if (hs.isNotEmpty()) ok else StepState.REQUIRED, t("step.hotspot.hint")),
+                    Step(when { bt.isNotEmpty() -> t("check.bt.ok", bt.joinToString { it.ip }); usb.isNotEmpty() -> t("check.usb.ok", usb.joinToString { it.ip }); else -> t("step.btusb.no") },
+                        if (bt.isNotEmpty() || usb.isNotEmpty()) ok else StepState.OPTIONAL, t("step.btusb.hint")),
+                    Step(when (conc) { true -> t("check.conc.yes"); false -> t("check.conc.no"); null -> t("check.conc.unknown") },
+                        if (conc == true) ok else StepState.OPTIONAL, t("step.conc.hint")),
+                    Step(if (batOk) t("step.battery.ok") else t("step.battery.no"),
+                        if (batOk) ok else StepState.OPTIONAL, t("battery.desc")),
+                    Step(t("step.start.no"), StepState.REQUIRED, t("host.start.hint")),
+                )
+                StepsSection(t("step.title"), steps)
+
+                Section(t("vpnhelp.title")) {
+                    Text(t("vpnhelp.intro"), fontSize = 13.sp)
+                    Spacer(Modifier.height(8.dp))
+                    listOf("vpnhelp.s1", "vpnhelp.s2", "vpnhelp.s3", "vpnhelp.s4", "vpnhelp.s5").forEachIndexed { i, k ->
+                        Row(Modifier.padding(vertical = 3.dp)) {
+                            Text("${i + 1}.", fontWeight = FontWeight.Bold, fontSize = 13.sp, modifier = Modifier.width(22.dp))
+                            Text(t(k), fontSize = 13.sp)
+                        }
+                    }
+                    Spacer(Modifier.height(6.dp))
+                    Text(t("vpnhelp.limits"), fontSize = 12.sp, color = Color.Gray)
+                    OutlinedButton(onClick = { startActivityVpn(ctx) }, modifier = Modifier.fillMaxWidth()) { Text(t("vpnhelp.open")) }
+                }
+
+                Section(t("family.title")) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Switch(checked = family, onCheckedChange = { family = it; prefs.edit().putBoolean("family", it).apply() })
+                        Spacer(Modifier.width(10.dp))
+                        Text(t("family.switch"), Modifier.weight(1f), fontSize = 14.sp)
+                    }
+                    Text(t("family.desc"), fontSize = 12.sp, color = Color.Gray)
+                }
+
+                Section(t("tether.title")) {
+                    OutlinedButton(onClick = { openTether(ctx) }, modifier = Modifier.fillMaxWidth()) { Text(t("btn.openTether")) }
+                    Spacer(Modifier.height(8.dp))
+                    Text(t("check.suggest"), fontSize = 13.sp)
+                    Text(t("check.suggest.name", hsName), fontSize = 13.sp, fontFamily = FontFamily.Monospace)
+                    Text(t("check.suggest.pass", hsPass), fontSize = 13.sp, fontFamily = FontFamily.Monospace)
+                    TextButton(onClick = { clip.setText(AnnotatedString(hsPass)); toast(ctx, t("toast.copied")) }) { Text(t("btn.copyPass")) }
+                }
+
+                Section(t("host.status")) {
+                    StatusPill(t("host.stopped"), Red)
+                    Spacer(Modifier.height(10.dp))
+                    Button(
+                        onClick = { risk = { askNotif(); HostService.start(ctx) } },
+                        enabled = mode != LicenseManager.Mode.NONE,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) { Text(t("btn.start")) }
+                    Spacer(Modifier.height(6.dp))
+                    Text(t("host.start.hint"), fontSize = 13.sp, color = Color.Gray)
+                }
+                Spacer(Modifier.height(24.dp))
             }
 
-            ChatSection(
-                chat, true, t("chat.base"),
-                onSend = { AppState.addChat(t("chat.base"), it) },
-                onBuzz = { AppState.addChat(t("chat.base"), t("chat.buzz.text"), kind = "buzz") },
-                onPhoto = { b, cap ->
-                    val pid = "p" + System.nanoTime().toString(36)
-                    AppState.photos[pid] = b
-                    AppState.addChat(t("chat.base"), cap, pid)
-                },
-                loadPhoto = { AppState.photos[it] },
-            )
-        }
+            showSettings -> Box(Modifier.weight(1f)) {
+                HostSettingsScreen(
+                    onBack = { showSettings = false },
+                    mode = mode,
+                    alertMb = alertMb, onAlertMb = { alertMb = it; prefs.edit().putInt("alertMb", it).apply() },
+                    alert = alert, statsUsed = stats.bytesUp + stats.bytesDown,
+                )
+            }
 
-        MeshSection("base", adv)
-        ShareAppSection()
-        TextButton(onClick = { adv = !adv }, modifier = Modifier.padding(horizontal = 8.dp)) {
-            Text(if (adv) t("adv.hide") else t("adv.show"))
+            else -> {
+                Box(Modifier.weight(1f)) {
+                    when (tab) {
+                        MainTab.CONVERSA -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+                            ChatSection(
+                                chat, true, t("chat.base"),
+                                onSend = { AppState.addChat(t("chat.base"), it) },
+                                onBuzz = { AppState.addChat(t("chat.base"), t("chat.buzz.text"), kind = "buzz") },
+                                onPhoto = { b, cap ->
+                                    val pid = "p" + System.nanoTime().toString(36)
+                                    AppState.photos[pid] = b
+                                    AppState.addChat(t("chat.base"), cap, pid)
+                                },
+                                loadPhoto = { AppState.photos[it] },
+                            )
+                        }
+
+                        MainTab.ACHAR -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+                            val rssiMap by AppState.rssi.collectAsState()
+                            val hostPeers = paired.map { p ->
+                                val v = views[p.deviceId]
+                                Peer(p.deviceId, v?.name ?: p.name, rssiMap[p.deviceId], v != null && now - v.lastSeen < 15_000)
+                            }
+                            RadarSection(hostPeers, onRing = { p ->
+                                AppState.ringQueue[p.id] = true
+                                toast(ctx, t("radar.sent", p.name))
+                            })
+                        }
+
+                        MainTab.REDE -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+                            Section(t("host.status")) {
+                                StatusPill(t("host.running"), Green)
+                                Spacer(Modifier.height(10.dp))
+                                Button(
+                                    onClick = { HostService.stop(ctx) },
+                                    colors = ButtonDefaults.buttonColors(containerColor = Red),
+                                    modifier = Modifier.fillMaxWidth(),
+                                ) { Text(t("btn.stop")) }
+                            }
+
+                            Section(t("qr.title")) {
+                                if (qr != null) {
+                                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                                        Image(qr.asImageBitmap(), contentDescription = "QR", modifier = Modifier.size(260.dp))
+                                    }
+                                    Text(t("qr.hint"), fontSize = 13.sp, color = Color.Gray)
+                                    Spacer(Modifier.height(6.dp))
+                                    Text(t("qr.baseIp"), fontWeight = FontWeight.SemiBold)
+                                    ifaces.forEach { Text("${kindLabel(it.kind)}: ${it.ip}", fontSize = 13.sp) }
+                                } else {
+                                    StatusPill(t("qr.waiting"), Amber)
+                                }
+                                Spacer(Modifier.height(6.dp))
+                                Text(t("qr.slots", paired.size, limit), fontWeight = FontWeight.SemiBold)
+                                OutlinedButton(onClick = {
+                                    confirm = t("qr.new.confirm") to {
+                                        risk = { Pairing.resetQr(); AppState.log(t("log.newQr")) }
+                                    }
+                                }) { Text(t("btn.newQr")) }
+                            }
+
+                            Section(t("dev.title", paired.size, limit)) {
+                                if (paired.isEmpty()) Text(t("dev.none"), color = Color.Gray)
+                                paired.forEachIndexed { i, p ->
+                                    val v = views[p.deviceId]
+                                    val name = v?.name ?: p.name
+                                    val online = v != null && now - v.lastSeen < 15_000
+                                    if (i > 0) HorizontalDivider(Modifier.padding(vertical = 6.dp))
+                                    Text(name, fontWeight = FontWeight.Bold)
+                                    StatusPill(if (online) t("dev.online") else t("dev.offline"), if (online) Green else Grey)
+                                    if (v != null && v.ip.isNotBlank()) Text(t("dev.ip", v.ip), fontSize = 13.sp)
+                                    if (v != null && v.since > 0L) Text(t("dev.since", AppState.hhmm(v.since)), fontSize = 13.sp)
+                                    Text(t("dev.traffic", NetUtils.human(v?.up ?: 0L), NetUtils.human(v?.down ?: 0L)), fontSize = 13.sp)
+                                    if (i >= limit) Text(t("dev.overLimit"), color = Red, fontSize = 12.sp)
+                                    TextButton(onClick = {
+                                        confirm = t("dev.disconnect.confirm", name) to {
+                                            Pairing.remove(p.deviceId)
+                                            AppState.log(t("log.removed", name))
+                                        }
+                                    }) { Text(t("btn.disconnect"), color = Red) }
+                                }
+                                HorizontalDivider(Modifier.padding(vertical = 8.dp))
+                                Text(t("dev.total", NetUtils.human(stats.bytesUp), NetUtils.human(stats.bytesDown)), fontSize = 13.sp)
+                                Text(t("dev.conns", stats.activeTcp, stats.activeUdp), fontSize = 12.sp, color = Color.Gray)
+                            }
+
+                            Section(t("tether.title")) {
+                                OutlinedButton(onClick = { openTether(ctx) }, modifier = Modifier.fillMaxWidth()) { Text(t("btn.openTether")) }
+                                Spacer(Modifier.height(8.dp))
+                                Text(t("check.suggest.name", hsName), fontSize = 13.sp, fontFamily = FontFamily.Monospace)
+                                Text(t("check.suggest.pass", hsPass), fontSize = 13.sp, fontFamily = FontFamily.Monospace)
+                                TextButton(onClick = { clip.setText(AnnotatedString(hsPass)); toast(ctx, t("toast.copied")) }) { Text(t("btn.copyPass")) }
+                            }
+                            Spacer(Modifier.height(24.dp))
+                        }
+                    }
+                }
+                BottomNavBar(tab, onTab = { tab = it }, onSettings = { showSettings = true })
+            }
         }
-        if (adv && mode == LicenseManager.Mode.CREATOR) GeneratorSection()
-        BatterySection()
-        LogsSection()
-        Spacer(Modifier.height(24.dp))
     }
 
     risk?.let { a -> RiskDialog(onAccept = { risk = null; a() }, onCancel = { risk = null }) }
     confirm?.let { (msg, a) -> ConfirmDialog(msg, onOk = { confirm = null; a() }, onCancel = { confirm = null }) }
+}
+
+/** Tela de Configurações da Base: tudo que não é uso do dia a dia (malha, enviar o app,
+ * alerta de consumo, gerador de licença, bateria, logs). */
+@Composable
+fun HostSettingsScreen(
+    onBack: () -> Unit,
+    mode: LicenseManager.Mode,
+    alertMb: Int, onAlertMb: (Int) -> Unit,
+    alert: Boolean, statsUsed: Long,
+) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+        Header(t("settings.title"), t("settings.subtitle"), onBack)
+        MeshSection("base", true)
+        Section(t("alert.title")) {
+            Text(t("alert.desc"), fontSize = 13.sp)
+            Row {
+                listOf(500, 1024, 2048, 5120).forEach { mb ->
+                    TextButton(onClick = { onAlertMb(mb) }) {
+                        Text(
+                            if (mb < 1024) "$mb MB" else "${mb / 1024} GB",
+                            fontWeight = if (alertMb == mb) FontWeight.Bold else FontWeight.Normal,
+                            color = if (alertMb == mb) Blue else Color.Gray,
+                        )
+                    }
+                }
+            }
+            Text(t("alert.used", NetUtils.human(statsUsed)), fontSize = 13.sp)
+            if (alert) Text(t("alert.reached"), Modifier.fillMaxWidth().background(Color(0xFFFFEBEE)).padding(8.dp), color = Red, fontSize = 13.sp)
+        }
+        ShareAppSection()
+        if (mode == LicenseManager.Mode.CREATOR) GeneratorSection()
+        BatterySection()
+        LogsSection()
+        Spacer(Modifier.height(24.dp))
+    }
 }
 
 // ------------------------------------------------------------------ licença / teste (Base sem plano)
@@ -934,7 +1009,8 @@ fun ClientScreen(onBack: () -> Unit, onBrowser: () -> Unit) {
     var risk by remember { mutableStateOf<(() -> Unit)?>(null) }
     var choice by remember { mutableStateOf<Session?>(null) }
     var waOnly by remember { mutableStateOf(prefs.getBoolean("waOnly", false)) }
-    var adv by remember { mutableStateOf(false) }
+    var tab by remember { mutableStateOf(MainTab.CONVERSA) }
+    var showSettings by remember { mutableStateOf(false) }
     var meshWanted by remember { mutableStateOf(prefs.getBoolean("meshWanted", false)) }
 
     val vpnLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
@@ -1003,99 +1079,108 @@ fun ClientScreen(onBack: () -> Unit, onBrowser: () -> Unit) {
         }
     }
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+    val active = running || meshOn
+
+    Column(Modifier.fillMaxSize()) {
         Header(t("client.title"), t("client.subtitle"), onBack)
 
-        StepsSection(t("step.title"), listOf(
-            Step(if (onWifi || connected) t("cstep.wifi.ok") else t("cstep.wifi.no"),
-                if (onWifi || connected) StepState.DONE else StepState.REQUIRED, t("cstep.wifi.hint")),
-            Step(if (session != null) t("cstep.qr.ok") else t("cstep.qr.no"),
-                if (session != null) StepState.DONE else StepState.REQUIRED, t("cstep.qr.hint")),
-            Step(if (connected) t("cstep.conn.ok") else t("cstep.conn.no"),
-                if (connected) StepState.DONE else StepState.REQUIRED, t("cstep.conn.hint")),
-            Step(if (batOkC) t("step.battery.ok") else t("step.battery.no"),
-                if (batOkC) StepState.DONE else StepState.OPTIONAL, t("battery.desc")),
-            Step(if (meshOn) t("step.mesh.ok") else t("step.mesh.no"),
-                if (meshOn) StepState.DONE else StepState.OPTIONAL, t("step.mesh.hint")),
-        ))
+        when {
+            !active -> Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+                StepsSection(t("step.title"), listOf(
+                    Step(if (onWifi || connected) t("cstep.wifi.ok") else t("cstep.wifi.no"),
+                        if (onWifi || connected) StepState.DONE else StepState.REQUIRED, t("cstep.wifi.hint")),
+                    Step(if (session != null) t("cstep.qr.ok") else t("cstep.qr.no"),
+                        if (session != null) StepState.DONE else StepState.REQUIRED, t("cstep.qr.hint")),
+                    Step(t("cstep.conn.no"), StepState.REQUIRED, t("cstep.conn.hint")),
+                    Step(if (batOkC) t("step.battery.ok") else t("step.battery.no"),
+                        if (batOkC) StepState.DONE else StepState.OPTIONAL, t("battery.desc")),
+                ))
 
-        Section(t("host.status")) {
-            StatusPill(status.ifBlank { t("client.idle") }, when { connected -> Green; running -> Amber; else -> Red })
-            hostIp?.let { Text(t("client.base", it), fontSize = 13.sp) }
-            since?.let { if (connected) Text(t("dev.since", AppState.hhmm(it)), fontSize = 13.sp) }
-            Spacer(Modifier.height(10.dp))
-            if (!running) {
-                Button(onClick = { scan() }, modifier = Modifier.fillMaxWidth()) { Text(t("client.scan")) }
-                session?.let { s ->
+                Section(t("host.status")) {
+                    StatusPill(status.ifBlank { t("client.idle") }, Red)
+                    Spacer(Modifier.height(10.dp))
+                    Button(onClick = { scan() }, modifier = Modifier.fillMaxWidth()) { Text(t("client.scan")) }
+                    session?.let { s ->
+                        Spacer(Modifier.height(6.dp))
+                        OutlinedButton(
+                            onClick = { proceed(s, prefs.getBoolean("fresh", false)) },
+                            modifier = Modifier.fillMaxWidth(),
+                        ) { Text(t("client.reconnect", s.hostName)) }
+                    }
                     Spacer(Modifier.height(6.dp))
-                    OutlinedButton(
-                        onClick = { proceed(s, prefs.getBoolean("fresh", false)) },
-                        modifier = Modifier.fillMaxWidth(),
-                    ) { Text(t("client.reconnect", s.hostName)) }
+                    Text(t("client.before"), fontSize = 13.sp, color = Color.Gray)
                 }
-                Spacer(Modifier.height(6.dp))
-                Text(t("client.before"), fontSize = 13.sp, color = Color.Gray)
-            } else {
-                Button(
-                    onClick = { ClientVpnService.stop(ctx) },
-                    colors = ButtonDefaults.buttonColors(containerColor = Red),
-                    modifier = Modifier.fillMaxWidth(),
-                ) { Text(t("client.disconnect")) }
-                Spacer(Modifier.height(6.dp))
-                OutlinedButton(onClick = { scan() }, modifier = Modifier.fillMaxWidth()) { Text(t("client.scanOther")) }
+                Spacer(Modifier.height(24.dp))
             }
-        }
 
-        if (running) {
-            Section(t("client.traffic")) {
-                Text(t("client.allApps"), fontSize = 13.sp)
-                Text(t("client.sent", NetUtils.human(stats.txBytes)), fontSize = 13.sp)
-                Text(t("client.recv", NetUtils.human(stats.rxBytes)), fontSize = 13.sp)
+            showSettings -> Box(Modifier.weight(1f)) {
+                ClientSettingsScreen(
+                    onBack = { showSettings = false },
+                    waOnly = waOnly, onWaOnly = { waOnly = it; prefs.edit().putBoolean("waOnly", it).apply() },
+                    running = running, meshWanted = meshWanted,
+                )
             }
-        }
 
-        if (adv) {
-            Section(t("wa.title")) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Switch(checked = waOnly, onCheckedChange = { waOnly = it; prefs.edit().putBoolean("waOnly", it).apply() })
-                    Spacer(Modifier.width(10.dp))
-                    Text(t("wa.switch"), Modifier.weight(1f), fontSize = 14.sp)
+            else -> {
+                Box(Modifier.weight(1f)) {
+                    when (tab) {
+                        MainTab.CONVERSA -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+                            ChatSection(
+                                chat, connected || meshOn, ControlClient.deviceName,
+                                onSend = { txt -> bg { MeshManager.clientSend(txt) } },
+                                onBuzz = { bg { MeshManager.clientSend(t("chat.buzz.text"), "buzz") } },
+                                onPhoto = { b, cap -> bg { MeshManager.clientSendPhoto(b, cap) } },
+                                loadPhoto = { AppState.meshPhotos[it] ?: ControlClient.fetchPhoto(it) },
+                            )
+                        }
+
+                        MainTab.ACHAR -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+                            if (connected) RadarSection(
+                                peers,
+                                onRing = { p -> bg { ControlClient.sendRing(p.id) }; toast(ctx, t("radar.sent", p.name)) },
+                                onRingBase = { bg { ControlClient.sendRing("base") }; toast(ctx, t("radar.sent", t("radar.base"))) },
+                            ) else Text(t("client.before"), Modifier.padding(16.dp), fontSize = 13.sp, color = Color.Gray)
+                        }
+
+                        MainTab.REDE -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+                            Section(t("host.status")) {
+                                StatusPill(status.ifBlank { t("client.idle") }, when { connected -> Green; running -> Amber; else -> Red })
+                                hostIp?.let { Text(t("client.base", it), fontSize = 13.sp) }
+                                since?.let { if (connected) Text(t("dev.since", AppState.hhmm(it)), fontSize = 13.sp) }
+                                Spacer(Modifier.height(10.dp))
+                                if (!running) {
+                                    Button(onClick = { scan() }, modifier = Modifier.fillMaxWidth()) { Text(t("client.scan")) }
+                                } else {
+                                    Button(
+                                        onClick = { ClientVpnService.stop(ctx) },
+                                        colors = ButtonDefaults.buttonColors(containerColor = Red),
+                                        modifier = Modifier.fillMaxWidth(),
+                                    ) { Text(t("client.disconnect")) }
+                                    Spacer(Modifier.height(6.dp))
+                                    OutlinedButton(onClick = { scan() }, modifier = Modifier.fillMaxWidth()) { Text(t("client.scanOther")) }
+                                }
+                            }
+
+                            if (running) {
+                                Section(t("client.traffic")) {
+                                    Text(t("client.allApps"), fontSize = 13.sp)
+                                    Text(t("client.sent", NetUtils.human(stats.txBytes)), fontSize = 13.sp)
+                                    Text(t("client.recv", NetUtils.human(stats.rxBytes)), fontSize = 13.sp)
+                                }
+                            }
+
+                            Section(t("browser.title")) {
+                                Text(t("browser.desc"), fontSize = 13.sp)
+                                Spacer(Modifier.height(6.dp))
+                                Button(onClick = onBrowser, modifier = Modifier.fillMaxWidth()) { Text(t("browser.open")) }
+                            }
+                            Spacer(Modifier.height(24.dp))
+                        }
+                    }
                 }
-                Text(t("wa.desc"), fontSize = 12.sp, color = Color.Gray)
-                if (running) Text(t("wa.reconnect"), fontSize = 12.sp, color = Amber)
-                Spacer(Modifier.height(8.dp))
-                Text(if (meshWanted) t("mesh.status.on") else t("mesh.status.off"), fontSize = 13.sp)
+                BottomNavBar(tab, onTab = { tab = it }, onSettings = { showSettings = true })
             }
-
         }
-
-        Section(t("browser.title")) {
-            Text(t("browser.desc"), fontSize = 13.sp)
-            Spacer(Modifier.height(6.dp))
-            Button(onClick = onBrowser, modifier = Modifier.fillMaxWidth()) { Text(t("browser.open")) }
-        }
-
-        if (connected) RadarSection(
-            peers,
-            onRing = { p -> bg { ControlClient.sendRing(p.id) }; toast(ctx, t("radar.sent", p.name)) },
-            onRingBase = { bg { ControlClient.sendRing("base") }; toast(ctx, t("radar.sent", t("radar.base"))) },
-        )
-
-        MeshSection("client", adv)
-
-        ChatSection(
-            chat, connected || meshOn, ControlClient.deviceName,
-            onSend = { txt -> bg { MeshManager.clientSend(txt) } },
-            onBuzz = { bg { MeshManager.clientSend(t("chat.buzz.text"), "buzz") } },
-            onPhoto = { b, cap -> bg { MeshManager.clientSendPhoto(b, cap) } },
-            loadPhoto = { AppState.meshPhotos[it] ?: ControlClient.fetchPhoto(it) },
-        )
-        TextButton(onClick = { adv = !adv }, modifier = Modifier.padding(horizontal = 8.dp)) {
-            Text(if (adv) t("adv.hide") else t("adv.show"))
-        }
-        BatterySection()
-        LogsSection()
-        Spacer(Modifier.height(24.dp))
     }
 
     risk?.let { a -> RiskDialog(onAccept = { risk = null; a() }, onCancel = { risk = null }) }
@@ -1122,6 +1207,33 @@ fun ClientScreen(onBack: () -> Unit, onBrowser: () -> Unit) {
             },
             confirmButton = { TextButton(onClick = { choice = null }) { Text(t("btn.back")) } },
         )
+    }
+}
+
+/** Tela de Configurações do Cliente: malha, modo "só WhatsApp", bateria, logs. */
+@Composable
+fun ClientSettingsScreen(
+    onBack: () -> Unit,
+    waOnly: Boolean, onWaOnly: (Boolean) -> Unit,
+    running: Boolean, meshWanted: Boolean,
+) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+        Header(t("settings.title"), t("settings.subtitle"), onBack)
+        MeshSection("client", true)
+        Section(t("wa.title")) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Switch(checked = waOnly, onCheckedChange = onWaOnly)
+                Spacer(Modifier.width(10.dp))
+                Text(t("wa.switch"), Modifier.weight(1f), fontSize = 14.sp)
+            }
+            Text(t("wa.desc"), fontSize = 12.sp, color = Color.Gray)
+            if (running) Text(t("wa.reconnect"), fontSize = 12.sp, color = Amber)
+            Spacer(Modifier.height(8.dp))
+            Text(if (meshWanted) t("mesh.status.on") else t("mesh.status.off"), fontSize = 13.sp)
+        }
+        BatterySection()
+        LogsSection()
+        Spacer(Modifier.height(24.dp))
     }
 }
 

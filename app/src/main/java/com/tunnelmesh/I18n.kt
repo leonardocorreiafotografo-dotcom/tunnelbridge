@@ -357,6 +357,10 @@ object I18n {
         m["mesh.status.off"] = "Malha: desligada"
         m["mesh.status.on"] = "Malha: ligada (veja a seção Malha abaixo)"
         m["mesh.title"] = "Malha Bluetooth (alcance maior)"
+        m["nav.chat"] = "Conversa"
+        m["nav.find"] = "Achar"
+        m["nav.network"] = "Rede"
+        m["nav.settings"] = "Config."
         m["notif.alert.text"] = "Já foram {0} nesta sessão. Uso alto pode levar a operadora ou a rede a limitar, bloquear ou cobrar."
         m["notif.alert.title"] = "TunnelMesh — consumo alto"
         m["notif.client.title"] = "TunnelMesh — aparelho conectado"
@@ -373,12 +377,12 @@ object I18n {
         m["plan.pending.hint"] = "A contagem começa quando você tocar em Iniciar Base."
         m["plan.remaining"] = "Restam {0} (conta mesmo com a Base desligada)"
         m["plan.title"] = "Plano"
+    }
+    private fun pt4(m: HashMap<String, String>) {
         m["plan.trial"] = "Teste grátis — restam {0}"
         m["plan.trial.data"] = "Dados do teste: {0} de {1}"
         m["plan.trial.limits"] = "No teste: 1 aparelho conectado, 50 MB, 1 hora, uma única vez."
         m["qr.baseIp"] = "IP da Base:"
-    }
-    private fun pt4(m: HashMap<String, String>) {
         m["qr.hint"] = "Nos outros aparelhos: abra o app, toque em Conectar a uma Base e leia este QR. Depois do primeiro pareamento, eles reconectam sozinhos."
         m["qr.new.confirm"] = "Gerar um novo QR? Todos os aparelhos serão desconectados e terão que ler o novo QR."
         m["qr.slots"] = "Vagas usadas: {0} de {1}"
@@ -402,6 +406,8 @@ object I18n {
         m["risk.text"] = "Ao continuar, você declara que entende e aceita que:\n\n• Compartilhar internet pode violar o contrato da sua operadora ou as regras da rede (hotel, cruzeiro, empresa etc.).\n• A operadora ou a rede pode limitar a velocidade, bloquear o acesso, suspender o plano ou cobrar valores extras e multas.\n• Uso alto de dados pode gerar cobranças.\n• Você é o único responsável por respeitar os termos da rede que usa.\n• O app é fornecido como está, sem garantia de funcionamento em todas as redes."
         m["risk.title"] = "Riscos de uso"
         m["scan.prompt"] = "Aponte para o QR Code mostrado na Base"
+        m["settings.subtitle"] = "Malha, bateria, avançado e logs"
+        m["settings.title"] = "Configurações"
         m["share.desc"] = "Envie o TunnelMesh pela conexão entre os aparelhos (hotspot, Bluetooth ou cabo), sem internet e sem loja."
         m["share.downloads"] = "Downloads nesta sessão: {0} · desliga sozinho em 15 min"
         m["share.fail"] = "Não foi possível compartilhar o app"
@@ -453,14 +459,14 @@ object I18n {
         m["trial.btn"] = "Começar teste de 1 hora"
         m["trial.confirm"] = "A hora começa a contar agora e não pausa, mesmo com a Base desligada. O teste não pode ser repetido neste celular."
         m["trial.desc"] = "Teste a Base por 1 hora, com 1 aparelho conectado e até 50 MB. Só pode ser usado uma vez neste celular."
+    }
+    private fun pt5(m: HashMap<String, String>) {
         m["trial.title"] = "Teste grátis"
         m["trial.used"] = "Teste grátis já usado neste aparelho"
         m["up.ethernet"] = "cabo"
         m["up.mobile"] = "dados móveis"
         m["up.other"] = "outra"
         m["up.wifi"] = "Wi‑Fi"
-    }
-    private fun pt5(m: HashMap<String, String>) {
         m["vpnhelp.intro"] = "Uma VPN esconde da rede do local (hotel, cruzeiro) o que os aparelhos acessam. O app não traz VPN própria: use a de sua confiança, instalada na Base."
         m["vpnhelp.limits"] = "A rede do local ainda vê que existe uma VPN e o volume; o dono do servidor de VPN vê os destinos; o dono da Base vê o que os aparelhos acessam. Use só onde as regras do local permitirem."
         m["vpnhelp.open"] = "Abrir configurações de VPN do Android"
@@ -783,6 +789,10 @@ object I18n {
         m["mesh.status.off"] = "Mesh: off"
         m["mesh.status.on"] = "Mesh: on (see the Mesh section below)"
         m["mesh.title"] = "Bluetooth mesh (longer reach)"
+        m["nav.chat"] = "Chat"
+        m["nav.find"] = "Find"
+        m["nav.network"] = "Network"
+        m["nav.settings"] = "Settings"
         m["notif.alert.text"] = "{0} used this session. Heavy use may lead your carrier or network to throttle, block or charge you."
         m["notif.alert.title"] = "TunnelMesh — high usage"
         m["notif.client.title"] = "TunnelMesh — connected device"
@@ -799,12 +809,12 @@ object I18n {
         m["plan.pending.hint"] = "The countdown starts when you tap Start Base."
         m["plan.remaining"] = "{0} left (counts even with the Base off)"
         m["plan.title"] = "Plan"
+    }
+    private fun en4(m: HashMap<String, String>) {
         m["plan.trial"] = "Free trial — {0} left"
         m["plan.trial.data"] = "Trial data: {0} of {1}"
         m["plan.trial.limits"] = "Trial: 1 connected device, 50 MB, 1 hour, one time only."
         m["qr.baseIp"] = "Base IP:"
-    }
-    private fun en4(m: HashMap<String, String>) {
         m["qr.hint"] = "On the other devices: open the app, tap Connect to a Base and scan this QR. After the first pairing, they reconnect on their own."
         m["qr.new.confirm"] = "Generate a new QR? All devices will be disconnected and must scan the new QR."
         m["qr.slots"] = "Slots used: {0} of {1}"
@@ -828,6 +838,8 @@ object I18n {
         m["risk.text"] = "By continuing, you confirm you understand and accept that:\n\n• Sharing internet may violate your carrier contract or the network's rules (hotel, cruise, company, etc.).\n• The carrier or network may throttle, block access, suspend your plan or charge extra fees and fines.\n• Heavy data use may result in charges.\n• You alone are responsible for following the terms of the network you use.\n• The app is provided as is, with no guarantee it works on every network."
         m["risk.title"] = "Usage risks"
         m["scan.prompt"] = "Point at the QR code shown on the Base"
+        m["settings.subtitle"] = "Mesh, battery, advanced options and logs"
+        m["settings.title"] = "Settings"
         m["share.desc"] = "Send TunnelMesh over the connection between the devices (hotspot, Bluetooth or cable), with no internet or store."
         m["share.downloads"] = "Downloads this session: {0} · turns off by itself in 15 min"
         m["share.fail"] = "Couldn't share the app"
@@ -879,14 +891,14 @@ object I18n {
         m["trial.btn"] = "Start 1-hour trial"
         m["trial.confirm"] = "The hour starts now and doesn't pause, even with the Base off. The trial can't be repeated on this phone."
         m["trial.desc"] = "Try the Base for 1 hour, with 1 connected device and up to 50 MB. Can be used only once on this phone."
+    }
+    private fun en5(m: HashMap<String, String>) {
         m["trial.title"] = "Free trial"
         m["trial.used"] = "Free trial already used on this device"
         m["up.ethernet"] = "cable"
         m["up.mobile"] = "mobile data"
         m["up.other"] = "other"
         m["up.wifi"] = "Wi‑Fi"
-    }
-    private fun en5(m: HashMap<String, String>) {
         m["vpnhelp.intro"] = "A VPN hides what the devices access from the venue's network (hotel, cruise). The app has no VPN of its own: use one you trust, installed on the Base."
         m["vpnhelp.limits"] = "The venue's network still sees that a VPN exists and its volume; the VPN server's owner sees the destinations; the Base owner sees what devices access. Use only where the venue's rules allow it."
         m["vpnhelp.open"] = "Open Android VPN settings"
@@ -1209,6 +1221,10 @@ object I18n {
         m["mesh.status.off"] = "Malla: apagada"
         m["mesh.status.on"] = "Malla: activa (mira la sección Malla abajo)"
         m["mesh.title"] = "Malla Bluetooth (más alcance)"
+        m["nav.chat"] = "Chat"
+        m["nav.find"] = "Buscar"
+        m["nav.network"] = "Red"
+        m["nav.settings"] = "Ajustes"
         m["notif.alert.text"] = "Ya van {0} en esta sesión. El uso alto puede hacer que la operadora o la red limite, bloquee o cobre."
         m["notif.alert.title"] = "TunnelMesh — consumo alto"
         m["notif.client.title"] = "TunnelMesh — equipo conectado"
@@ -1225,12 +1241,12 @@ object I18n {
         m["plan.pending.hint"] = "El conteo empieza al tocar Iniciar Base."
         m["plan.remaining"] = "Quedan {0} (cuenta aunque la Base esté apagada)"
         m["plan.title"] = "Plan"
+    }
+    private fun es4(m: HashMap<String, String>) {
         m["plan.trial"] = "Prueba gratis — quedan {0}"
         m["plan.trial.data"] = "Datos de la prueba: {0} de {1}"
         m["plan.trial.limits"] = "En la prueba: 1 equipo conectado, 50 MB, 1 hora, una sola vez."
         m["qr.baseIp"] = "IP de la Base:"
-    }
-    private fun es4(m: HashMap<String, String>) {
         m["qr.hint"] = "En los otros equipos: abre la app, toca Conectar a una Base y escanea este QR. Tras el primer emparejamiento, se reconectan solos."
         m["qr.new.confirm"] = "¿Generar un QR nuevo? Todos los equipos se desconectarán y tendrán que escanear el nuevo QR."
         m["qr.slots"] = "Plazas usadas: {0} de {1}"
@@ -1254,6 +1270,8 @@ object I18n {
         m["risk.text"] = "Al continuar, declaras que entiendes y aceptas que:\n\n• Compartir internet puede violar el contrato de tu operadora o las reglas de la red (hotel, crucero, empresa, etc.).\n• La operadora o la red puede limitar la velocidad, bloquear el acceso, suspender el plan o cobrar cargos extra y multas.\n• El uso alto de datos puede generar cobros.\n• Eres el único responsable de respetar los términos de la red que usas.\n• La app se ofrece tal cual, sin garantía de funcionar en todas las redes."
         m["risk.title"] = "Riesgos de uso"
         m["scan.prompt"] = "Apunta al QR que muestra la Base"
+        m["settings.subtitle"] = "Malla, batería, opciones avanzadas y registros"
+        m["settings.title"] = "Ajustes"
         m["share.desc"] = "Envía TunnelMesh por la conexión entre los equipos (hotspot, Bluetooth o cable), sin internet ni tienda."
         m["share.downloads"] = "Descargas en esta sesión: {0} · se apaga solo en 15 min"
         m["share.fail"] = "No se pudo compartir la app"
@@ -1305,14 +1323,14 @@ object I18n {
         m["trial.btn"] = "Empezar prueba de 1 hora"
         m["trial.confirm"] = "La hora empieza ahora y no se pausa, aunque la Base esté apagada. La prueba no se puede repetir en este teléfono."
         m["trial.desc"] = "Prueba la Base durante 1 hora, con 1 equipo conectado y hasta 50 MB. Solo se puede usar una vez en este teléfono."
+    }
+    private fun es5(m: HashMap<String, String>) {
         m["trial.title"] = "Prueba gratis"
         m["trial.used"] = "Prueba gratis ya usada en este equipo"
         m["up.ethernet"] = "cable"
         m["up.mobile"] = "datos móviles"
         m["up.other"] = "otra"
         m["up.wifi"] = "Wi‑Fi"
-    }
-    private fun es5(m: HashMap<String, String>) {
         m["vpnhelp.intro"] = "Una VPN oculta a la red del lugar (hotel, crucero) lo que acceden los equipos. La app no trae VPN propia: usa una de tu confianza, instalada en la Base."
         m["vpnhelp.limits"] = "La red del lugar aún ve que hay una VPN y su volumen; el dueño del servidor VPN ve los destinos; el dueño de la Base ve lo que acceden los equipos. Úsala solo donde lo permitan las reglas del lugar."
         m["vpnhelp.open"] = "Abrir ajustes de VPN de Android"
