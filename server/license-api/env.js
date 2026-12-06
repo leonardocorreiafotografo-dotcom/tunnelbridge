@@ -29,12 +29,14 @@ module.exports = {
   PIXGO_API_KEY: req('PIXGO_API_KEY'),
   PIXGO_WEBHOOK_SECRET: req('PIXGO_WEBHOOK_SECRET'),
 
-  // --- Onramp Pay + MoonPay (exterior) --- AJUSTAR conforme a documentação real.
-  ONRAMP_API_BASE: req('ONRAMP_API_BASE', 'https://api.onramppay.com'),
-  ONRAMP_API_KEY: req('ONRAMP_API_KEY'),
-  ONRAMP_WALLET_POLYGON: req('ONRAMP_WALLET_POLYGON'),
-  ONRAMP_WEBHOOK_SECRET: req('ONRAMP_WEBHOOK_SECRET'),
-  ONRAMP_CHECKOUT_BASE: req('ONRAMP_CHECKOUT_BASE', 'https://checkout.onramppay.com'),
+  // --- MoonPay (cartão no exterior, recebido em USDC na rede Polygon) ---
+  // Conforme a documentação oficial: dev.moonpay.com. Use as chaves "test" (sandbox)
+  // até a conta "Ramps" ser aprovada; depois troque pelas "live" sem mudar código nenhum.
+  MOONPAY_PUBLISHABLE_KEY: req('MOONPAY_PUBLISHABLE_KEY'),
+  MOONPAY_SECRET_KEY: req('MOONPAY_SECRET_KEY'),
+  MOONPAY_WEBHOOK_KEY: req('MOONPAY_WEBHOOK_KEY'),
+  MOONPAY_WALLET_POLYGON: req('MOONPAY_WALLET_POLYGON'),
+  MOONPAY_CURRENCY_CODE: req('MOONPAY_CURRENCY_CODE', 'usdc_polygon'),
 
   // Plano único por enquanto: 30 dias, Base+3 (4 aparelhos).
   PLAN_NIGHTS: parseInt(req('PLAN_NIGHTS', '30'), 10),

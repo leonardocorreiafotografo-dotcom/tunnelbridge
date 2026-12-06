@@ -1,58 +1,68 @@
 'use strict';
-// Integração com a Onramp Pay + MoonPay (exterior): cria o endereço temporário e monta
-// o link de checkout pro cliente pagar com cartão e cair em USDC/USDT na carteira Polygon.
+// Integração real com a MoonPay (pagamento com cartão no exterior, recebido como
+// USDC na rede Polygon): monta o link assinado do "Buy Widget" pro cliente pagar, e
+// confere o webhook que avisa quando o pagamento é concluído.
 //
-// *** AJUSTAR ***: igual ao pixgo.js — os nomes de campo exatos dependem da documentação
-// real da Onramp Pay, que ainda não temos. A forma geral (criar carteira -> endereço
-// temporário + token -> montar link de checkout com valor/e-mail/provedor) já está pronta.
+// Documentação oficial usada:
+//   - Assinatura da URL do widget: https://dev.moonpay.com/widget/on-ramp/customization/url-signing
+//   - Verificação do webhook:      https://dev.moonpay.com/api-reference/widget/webhooks/signature
 
 const crypto = require('crypto');
-const { requestJson } = require('../http');
 const env = require('../env');
 
-/** Cria o endereço temporário e devolve o link de checkout (MoonPay) pro cliente pagar. */
-async function createCheckout({ orderId, amountUSD, email }) {
-  const webhookUrl = `${env.PUBLIC_BASE_URL}/webhooks/onramp`;
-  const w = await requestJson(`${env.ONRAMP_API_BASE}/v1/wallets`, {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${env.ONRAMP_API_KEY}` },
-    body: {
-      destination_wallet: env.ONRAMP_WALLET_POLYGON,
-      network: 'polygon',
-      webhook_url: webhookUrl,
-      external_id: orderId,
-    },
+/** Monta e assina o link do Buy Widget da MoonPay pro cliente pagar com cartão. */
+function createCheckout({ orderId, amountUSD, email }) {
+  const isLive = env.MOONPAY_PUBLISHABLE_KEY.startsWith('pk_live_');
+  const base = isLive ? 'https://buy.moonpay.com' : 'https://buy-sandbox.moonpay.com';
+
+  const params = new URLSearchParams({
+    apiKey: env.MOONPAY_PUBLISHABLE_KEY,
+    currencyCode: env.MOONPAY_CURRENCY_CODE,
+    baseCurrencyCode: 'usd',
+    baseCurrencyAmount: String(amountUSD),
+    walletAddress: env.MOONPAY_WALLET_POLYGON,
+    externalTransactionId: orderId,
+    email: email || '',
   });
-  // AJUSTAR: nomes reais de "endereço temporário" e "token de controle" na resposta.
-  const tempAddress = w.address || w.temp_address;
-  const controlToken = w.token || w.control_token;
-  if (!tempAddress || !controlToken) throw new Error('Onramp Pay: resposta sem endereço/token');
 
-  const checkoutUrl =
-    `${env.ONRAMP_CHECKOUT_BASE}?address=${encodeURIComponent(tempAddress)}` +
-    `&amount=${encodeURIComponent(amountUSD)}&currency=usd` +
-    `&email=${encodeURIComponent(email)}&provider=moonpay` +
-    `&token=${encodeURIComponent(controlToken)}`;
+  const url = new URL(`${base}/?${params.toString()}`);
+  const signature = crypto
+    .createHmac('sha256', env.MOONPAY_SECRET_KEY)
+    .update(url.search)
+    .digest('base64');
+  url.searchParams.append('signature', signature);
 
-  return { checkoutUrl, tempAddress, controlToken };
+  return { checkoutUrl: url.toString() };
 }
 
-/** Confere a assinatura do webhook. AJUSTAR: nome real do cabeçalho/esquema da Onramp Pay. */
+/**
+ * Confere a assinatura do webhook (cabeçalho Moonpay-Signature-V2: t=<unix>,s=<hex>).
+ * O hash é feito sobre "<timestamp>.<corpo cru>", com a Webhook key da MoonPay.
+ */
 function verifyWebhook(rawBody, headers) {
-  if (!env.ONRAMP_WEBHOOK_SECRET) return false;
-  const sig = headers['x-onramp-signature'];
-  if (!sig) return false;
-  const expected = crypto.createHmac('sha256', env.ONRAMP_WEBHOOK_SECRET).update(rawBody).digest('hex');
-  try { return crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expected)); } catch (_) { return false; }
+  if (!env.MOONPAY_WEBHOOK_KEY) return false;
+  const header = headers['moonpay-signature-v2'];
+  if (!header) return false;
+  const parts = Object.fromEntries(
+    header.split(',').map((p) => { const i = p.indexOf('='); return [p.slice(0, i), p.slice(i + 1)]; })
+  );
+  const timestamp = parts.t;
+  const signature = parts.s;
+  if (!timestamp || !signature) return false;
+  const expected = crypto
+    .createHmac('sha256', env.MOONPAY_WEBHOOK_KEY)
+    .update(`${timestamp}.${rawBody}`)
+    .digest('hex');
+  try { return crypto.timingSafeEqual(Buffer.from(signature, 'hex'), Buffer.from(expected, 'hex')); } catch (_) { return false; }
 }
 
-/** Extrai do corpo do webhook os dados que importam, usando o token de controle para achar o pedido. */
+/** Extrai do corpo do webhook (evento transaction_updated) os dados que importam. */
 function parseWebhook(body) {
-  // AJUSTAR: nomes reais dos campos que a Onramp Pay manda no aviso de crédito recebido.
+  const data = body.data || body;
   return {
-    controlToken: body.token || body.control_token,
-    status: body.status, // esperado algo como "completed" / "credited"
-    amountUSD: body.amount,
+    controlToken: data.externalTransactionId, // é o nosso orderId, passado na criação do link
+    status: data.status, // waitingPayment | pending | waitingAuthorization | completed | failed
+    amountUSD: data.baseCurrencyAmount,
   };
 }
 

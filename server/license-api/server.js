@@ -103,8 +103,7 @@ async function handleCreateOrder(req, res, body) {
       await store.update(order.id, { providerChargeId: charge.providerChargeId });
       return send(res, 200, { orderId: order.id, pix: { copyPaste: charge.copyPaste, qrImageUrl: charge.qrImageUrl } });
     } else {
-      const chk = await onramp.createCheckout({ orderId: order.id, amountUSD: env.PRICE_USD, email });
-      await store.update(order.id, { controlToken: chk.controlToken, tempAddress: chk.tempAddress });
+      const chk = onramp.createCheckout({ orderId: order.id, amountUSD: env.PRICE_USD, email });
       return send(res, 200, { orderId: order.id, checkoutUrl: chk.checkoutUrl });
     }
   } catch (e) {
@@ -170,10 +169,10 @@ async function handleOnrampWebhook(req, res, rawBody) {
   let body;
   try { body = JSON.parse(rawBody); } catch (_) { return send(res, 400, { error: 'json inválido' }); }
   const { controlToken, status, amountUSD } = onramp.parseWebhook(body);
-  const order = store.findByProviderField('controlToken', controlToken);
+  const order = store.get(controlToken); // controlToken é o nosso próprio orderId (externalTransactionId)
   if (!order) return send(res, 404, { error: 'pedido não encontrado' });
-  if (status !== 'completed' && status !== 'credited') return send(res, 200, { ok: true, ignored: status });
-  if (String(amountUSD) !== String(env.PRICE_USD)) {
+  if (status !== 'completed') return send(res, 200, { ok: true, ignored: status });
+  if (Math.abs(Number(amountUSD) - Number(env.PRICE_USD)) > 0.01) {
     await store.update(order.id, { status: 'error', error: 'valor não confere' });
     return send(res, 400, { error: 'valor não confere' });
   }
