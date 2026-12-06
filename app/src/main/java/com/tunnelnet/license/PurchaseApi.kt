@@ -24,6 +24,7 @@ object PurchaseApi {
         val pixCopyPaste: String?,
         val pixQrBase64: String?,
         val checkoutUrl: String?,
+        val testMode: Boolean = false,
     )
 
     data class StatusResult(val status: String, val licenseCode: String?)
@@ -72,6 +73,7 @@ object PurchaseApi {
             pixCopyPaste = pix?.optString("copyPaste")?.takeIf { it.isNotBlank() },
             pixQrBase64 = pix?.optString("qrImageBase64")?.takeIf { it.isNotBlank() },
             checkoutUrl = r.optString("checkoutUrl").takeIf { it.isNotBlank() },
+            testMode = r.optBoolean("testMode", false),
         )
     }
 
@@ -79,5 +81,10 @@ object PurchaseApi {
     fun pollStatus(orderId: String): StatusResult {
         val r = get("/orders/$orderId")
         return StatusResult(r.optString("status", "pending"), r.optString("licenseCode").takeIf { it.isNotBlank() })
+    }
+
+    /** Só existe enquanto o servidor estiver em modo teste (TEST_MODE=true): simula o pagamento. */
+    fun testPay(orderId: String) {
+        post("/test/pay", JSONObject().put("orderId", orderId))
     }
 }

@@ -104,6 +104,9 @@ object I18n {
         m["buy.err.payment"] = "Houve um problema com o pagamento. Tente de novo ou fale com o suporte."
         m["buy.intl.hint"] = "Toque para pagar com cartão numa página segura."
         m["buy.pix.hint"] = "Escaneie o QR Code ou copie o código Pix:"
+        m["buy.testMode"] = "Modo teste"
+        m["buy.testMode.btn"] = "Simular pagamento"
+        m["buy.testMode.desc"] = "A PixGo/Onramp Pay ainda não está configurada de verdade neste servidor — ninguém vai ser cobrado. Toque abaixo para simular o pagamento e liberar a licença de teste."
         m["buy.title"] = "Comprar licença (30 dias, Base+3)"
         m["buy.waiting"] = "Aguardando confirmação do pagamento…"
         m["chat.base"] = "Base"
@@ -128,11 +131,11 @@ object I18n {
         m["check.suggest"] = "Configure o hotspot uma vez no Android com:"
         m["check.suggest.name"] = "Nome: {0}"
         m["check.suggest.pass"] = "Senha: {0}"
+    }
+    private fun pt1(m: HashMap<String, String>) {
         m["check.title"] = "Preparação da Base"
         m["check.usb.off"] = "Cabo USB: desligado (opcional)"
         m["check.usb.ok"] = "Compartilhamento por cabo USB ligado ({0})"
-    }
-    private fun pt1(m: HashMap<String, String>) {
         m["client.allApps"] = "Todo o tráfego deste aparelho passa pela Base."
         m["client.base"] = "Base: {0}"
         m["client.before"] = "Antes: conecte este aparelho ao Wi‑Fi (hotspot), Bluetooth ou cabo da Base. Depois do primeiro pareamento, a reconexão é automática."
@@ -210,11 +213,11 @@ object I18n {
         m["find.walk"] = "Ande devagar: em alguns segundos mostro se está mais quente ou mais frio."
         m["gen.btn"] = "Gerar código de licença"
         m["gen.checking"] = "Verificando…"
+    }
+    private fun pt2(m: HashMap<String, String>) {
         m["gen.created"] = "Licença gerada"
         m["gen.days"] = "{0} dias"
         m["gen.deadline"] = "Prazo p/ ativar: "
-    }
-    private fun pt2(m: HashMap<String, String>) {
         m["gen.deviceId"] = "ID da Base do cliente (ex.: SQQ7S-DJR2U)"
         m["gen.devices"] = "Aparelhos: "
         m["gen.err.id"] = "ID da Base inválido (10 caracteres)"
@@ -292,11 +295,11 @@ object I18n {
         m["log.lic.activated"] = "Licença ativada: {0} noites, até {1} aparelhos"
         m["log.lic.started"] = "Licença iniciada — válida até {0}"
         m["log.mesh.nokey"] = "Malha sem grupo: leia o QR da Base (ou inicie a Base) para conversar. Ainda assim este aparelho repassa pacotes."
+    }
+    private fun pt3(m: HashMap<String, String>) {
         m["log.mesh.off"] = "Malha Bluetooth desligada"
         m["log.mesh.on"] = "Malha Bluetooth ligada"
         m["log.newQr"] = "Novo QR gerado — todos os aparelhos foram desconectados"
-    }
-    private fun pt3(m: HashMap<String, String>) {
         m["log.paired"] = "Conectado: {0} ({1})"
         m["log.qr"] = "QR lido: {0}"
         m["log.removed"] = "Desconectado pela Base: {0}"
@@ -374,11 +377,11 @@ object I18n {
         m["notif.alert.text"] = "Já foram {0} nesta sessão. Uso alto pode levar a operadora ou a rede a limitar, bloquear ou cobrar."
         m["notif.alert.title"] = "TunnelNet — consumo alto"
         m["notif.client.title"] = "TunnelNet — aparelho conectado"
+    }
+    private fun pt4(m: HashMap<String, String>) {
         m["notif.host.active"] = "Ativa em {0} · {1} de {2} aparelhos"
         m["notif.host.noIp"] = "Ligue o hotspot, Bluetooth ou cabo para mostrar o QR"
         m["notif.host.starting"] = "Iniciando a Base…"
-    }
-    private fun pt4(m: HashMap<String, String>) {
         m["notif.host.title"] = "TunnelNet — Base"
         m["notif.stop"] = "Parar"
         m["plan.active"] = "Licença válida até {0}"
@@ -456,11 +459,11 @@ object I18n {
         m["step.plan.ok"] = "Plano ativo (licença ou teste)"
         m["step.ready"] = "✔ Tudo o que é necessário está pronto."
         m["step.req"] = "Necessário"
+    }
+    private fun pt5(m: HashMap<String, String>) {
         m["step.share.hint"] = "Use a seção \"Enviar o app\" mais abaixo."
         m["step.share.no"] = "Enviar o app para os outros aparelhos"
         m["step.share.ok"] = "App já instalado nos outros aparelhos"
-    }
-    private fun pt5(m: HashMap<String, String>) {
         m["step.start.no"] = "Tocar em \"Iniciar Base\""
         m["step.start.ok"] = "Base iniciada"
         m["step.title"] = "Passo a passo"
@@ -553,6 +556,9 @@ object I18n {
         m["buy.err.payment"] = "There was a problem with the payment. Try again or contact support."
         m["buy.intl.hint"] = "Tap to pay by card on a secure page."
         m["buy.pix.hint"] = "Scan the QR Code or copy the Pix code:"
+        m["buy.testMode"] = "Test mode"
+        m["buy.testMode.btn"] = "Simulate payment"
+        m["buy.testMode.desc"] = "PixGo/Onramp Pay is not really configured on this server yet — no one will be charged. Tap below to simulate the payment and unlock the test license."
         m["buy.title"] = "Buy a license (30 days, Base+3)"
         m["buy.waiting"] = "Waiting for payment confirmation…"
         m["chat.base"] = "Base"
@@ -577,11 +583,11 @@ object I18n {
         m["check.suggest"] = "Set up the hotspot once in Android with:"
         m["check.suggest.name"] = "Name: {0}"
         m["check.suggest.pass"] = "Password: {0}"
+    }
+    private fun en1(m: HashMap<String, String>) {
         m["check.title"] = "Base setup"
         m["check.usb.off"] = "USB cable: off (optional)"
         m["check.usb.ok"] = "USB tethering on ({0})"
-    }
-    private fun en1(m: HashMap<String, String>) {
         m["client.allApps"] = "All of this device's traffic goes through the Base."
         m["client.base"] = "Base: {0}"
         m["client.before"] = "First connect this device to the Base's Wi‑Fi (hotspot), Bluetooth or cable. After the first pairing, it reconnects automatically."
@@ -659,11 +665,11 @@ object I18n {
         m["find.walk"] = "Walk slowly: in a few seconds I'll show if it's warmer or colder."
         m["gen.btn"] = "Generate license code"
         m["gen.checking"] = "Checking…"
+    }
+    private fun en2(m: HashMap<String, String>) {
         m["gen.created"] = "License generated"
         m["gen.days"] = "{0} days"
         m["gen.deadline"] = "Activate within: "
-    }
-    private fun en2(m: HashMap<String, String>) {
         m["gen.deviceId"] = "Customer's Base ID (e.g. SQQ7S-DJR2U)"
         m["gen.devices"] = "Devices: "
         m["gen.err.id"] = "Invalid Base ID (10 characters)"
@@ -741,11 +747,11 @@ object I18n {
         m["log.lic.activated"] = "License activated: {0} nights, up to {1} devices"
         m["log.lic.started"] = "License started — valid until {0}"
         m["log.mesh.nokey"] = "Mesh without a group: scan the Base QR (or start the Base) to chat. This device still relays packets."
+    }
+    private fun en3(m: HashMap<String, String>) {
         m["log.mesh.off"] = "Bluetooth mesh off"
         m["log.mesh.on"] = "Bluetooth mesh on"
         m["log.newQr"] = "New QR generated — all devices were disconnected"
-    }
-    private fun en3(m: HashMap<String, String>) {
         m["log.paired"] = "Connected: {0} ({1})"
         m["log.qr"] = "QR scanned: {0}"
         m["log.removed"] = "Disconnected by the Base: {0}"
@@ -823,11 +829,11 @@ object I18n {
         m["notif.alert.text"] = "{0} used this session. Heavy use may lead your carrier or network to throttle, block or charge you."
         m["notif.alert.title"] = "TunnelNet — high usage"
         m["notif.client.title"] = "TunnelNet — connected device"
+    }
+    private fun en4(m: HashMap<String, String>) {
         m["notif.host.active"] = "Running on {0} · {1} of {2} devices"
         m["notif.host.noIp"] = "Turn on hotspot, Bluetooth or cable to show the QR"
         m["notif.host.starting"] = "Starting the Base…"
-    }
-    private fun en4(m: HashMap<String, String>) {
         m["notif.host.title"] = "TunnelNet — Base"
         m["notif.stop"] = "Stop"
         m["plan.active"] = "License valid until {0}"
@@ -905,11 +911,11 @@ object I18n {
         m["step.plan.ok"] = "Plan active (license or trial)"
         m["step.ready"] = "✔ Everything required is ready."
         m["step.req"] = "Required"
+    }
+    private fun en5(m: HashMap<String, String>) {
         m["step.share.hint"] = "Use the \"Share the app\" section below."
         m["step.share.no"] = "Send the app to the other devices"
         m["step.share.ok"] = "App already installed on the other devices"
-    }
-    private fun en5(m: HashMap<String, String>) {
         m["step.start.no"] = "Tap \"Start Base\""
         m["step.start.ok"] = "Base started"
         m["step.title"] = "Step by step"
@@ -1002,6 +1008,9 @@ object I18n {
         m["buy.err.payment"] = "Hubo un problema con el pago. Intenta de nuevo o contacta soporte."
         m["buy.intl.hint"] = "Toca para pagar con tarjeta en una página segura."
         m["buy.pix.hint"] = "Escanea el código QR o copia el código Pix:"
+        m["buy.testMode"] = "Modo de prueba"
+        m["buy.testMode.btn"] = "Simular el pago"
+        m["buy.testMode.desc"] = "PixGo/Onramp Pay todavía no está configurada de verdad en este servidor — nadie será cobrado. Toca abajo para simular el pago y liberar la licencia de prueba."
         m["buy.title"] = "Comprar licencia (30 días, Base+3)"
         m["buy.waiting"] = "Esperando la confirmación del pago…"
         m["chat.base"] = "Base"
@@ -1026,11 +1035,11 @@ object I18n {
         m["check.suggest"] = "Configura el hotspot una vez en Android con:"
         m["check.suggest.name"] = "Nombre: {0}"
         m["check.suggest.pass"] = "Contraseña: {0}"
+    }
+    private fun es1(m: HashMap<String, String>) {
         m["check.title"] = "Preparación de la Base"
         m["check.usb.off"] = "Cable USB: apagado (opcional)"
         m["check.usb.ok"] = "Compartir por cable USB activo ({0})"
-    }
-    private fun es1(m: HashMap<String, String>) {
         m["client.allApps"] = "Todo el tráfico de este equipo pasa por la Base."
         m["client.base"] = "Base: {0}"
         m["client.before"] = "Antes: conecta este equipo al Wi‑Fi (hotspot), Bluetooth o cable de la Base. Tras el primer emparejamiento, la reconexión es automática."
@@ -1108,11 +1117,11 @@ object I18n {
         m["find.walk"] = "Camina despacio: en unos segundos muestro si está más caliente o más frío."
         m["gen.btn"] = "Generar código de licencia"
         m["gen.checking"] = "Verificando…"
+    }
+    private fun es2(m: HashMap<String, String>) {
         m["gen.created"] = "Licencia generada"
         m["gen.days"] = "{0} días"
         m["gen.deadline"] = "Plazo para activar: "
-    }
-    private fun es2(m: HashMap<String, String>) {
         m["gen.deviceId"] = "ID de la Base del cliente (ej.: SQQ7S-DJR2U)"
         m["gen.devices"] = "Equipos: "
         m["gen.err.id"] = "ID de Base inválido (10 caracteres)"
@@ -1190,11 +1199,11 @@ object I18n {
         m["log.lic.activated"] = "Licencia activada: {0} noches, hasta {1} equipos"
         m["log.lic.started"] = "Licencia iniciada — válida hasta {0}"
         m["log.mesh.nokey"] = "Malla sin grupo: lee el QR de la Base (o inicia la Base) para conversar. Aun así este equipo reenvía paquetes."
+    }
+    private fun es3(m: HashMap<String, String>) {
         m["log.mesh.off"] = "Malla Bluetooth apagada"
         m["log.mesh.on"] = "Malla Bluetooth activa"
         m["log.newQr"] = "Nuevo QR generado — todos los equipos fueron desconectados"
-    }
-    private fun es3(m: HashMap<String, String>) {
         m["log.paired"] = "Conectado: {0} ({1})"
         m["log.qr"] = "QR escaneado: {0}"
         m["log.removed"] = "Desconectado por la Base: {0}"
@@ -1272,11 +1281,11 @@ object I18n {
         m["notif.alert.text"] = "Ya van {0} en esta sesión. El uso alto puede hacer que la operadora o la red limite, bloquee o cobre."
         m["notif.alert.title"] = "TunnelNet — consumo alto"
         m["notif.client.title"] = "TunnelNet — equipo conectado"
+    }
+    private fun es4(m: HashMap<String, String>) {
         m["notif.host.active"] = "Activa en {0} · {1} de {2} equipos"
         m["notif.host.noIp"] = "Activa hotspot, Bluetooth o cable para mostrar el QR"
         m["notif.host.starting"] = "Iniciando la Base…"
-    }
-    private fun es4(m: HashMap<String, String>) {
         m["notif.host.title"] = "TunnelNet — Base"
         m["notif.stop"] = "Detener"
         m["plan.active"] = "Licencia válida hasta {0}"
@@ -1354,11 +1363,11 @@ object I18n {
         m["step.plan.ok"] = "Plan activo (licencia o prueba)"
         m["step.ready"] = "✔ Todo lo necesario está listo."
         m["step.req"] = "Necesario"
+    }
+    private fun es5(m: HashMap<String, String>) {
         m["step.share.hint"] = "Usa la sección \"Enviar la app\" más abajo."
         m["step.share.no"] = "Enviar la app a los otros equipos"
         m["step.share.ok"] = "App ya instalada en los otros equipos"
-    }
-    private fun es5(m: HashMap<String, String>) {
         m["step.start.no"] = "Tocar en \"Iniciar Base\""
         m["step.start.ok"] = "Base iniciada"
         m["step.title"] = "Paso a paso"

@@ -30,6 +30,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import android.content.Context
 import android.widget.Toast
 import com.tunnelnet.Section
@@ -125,6 +126,20 @@ fun PurchaseSection() {
                     Button(onClick = { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(o.checkoutUrl))) }) {
                         Text(t("buy.btn.openCheckout"))
                     }
+                } else if (o.testMode) {
+                    StatusPill(t("buy.testMode"), Color(0xFFEF6C00))
+                    Spacer(Modifier.height(6.dp))
+                    Text(t("buy.testMode.desc"), fontSize = 13.sp)
+                    Spacer(Modifier.height(8.dp))
+                    Button(onClick = {
+                        scope.launch {
+                            try {
+                                withContext(Dispatchers.IO) { PurchaseApi.testPay(o.orderId) }
+                            } catch (e: Exception) {
+                                error = e.message ?: t("buy.err.generic")
+                            }
+                        }
+                    }) { Text(t("buy.testMode.btn")) }
                 }
                 Spacer(Modifier.height(8.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
