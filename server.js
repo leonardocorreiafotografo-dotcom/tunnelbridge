@@ -13,6 +13,9 @@ const store = require('./store');
 const license = require('./license');
 const pixgo = require('./providers/pixgo');
 const onramp = require('./providers/onramp');
+const plans = require('./plans');
+const devices = require('./devices');
+const admin = require('./admin');
 
 function send(res, status, obj) {
   const body = JSON.stringify(obj);
@@ -79,19 +82,26 @@ function validDoc(doc) {
 async function handleCreateOrder(req, res, body) {
   let input;
   try { input = JSON.parse(body); } catch (_) { return send(res, 400, { error: 'json inválido' }); }
-  const { deviceId, region, email, cpfCnpj } = input;
+  const { deviceId, region, email, cpfCnpj, planId } = input;
   if (!deviceId || !license.decodeDeviceId(deviceId)) return send(res, 400, { error: 'deviceId inválido' });
   if (region !== 'br' && region !== 'intl') return send(res, 400, { error: 'region deve ser "br" ou "intl"' });
   if (region === 'intl' && !email) return send(res, 400, { error: 'email obrigatório no exterior' });
   const payerDocument = region === 'br' ? validDoc(cpfCnpj) : null;
   if (region === 'br' && !payerDocument) return send(res, 400, { error: 'cpfCnpj obrigatório e deve ter 11 (CPF) ou 14 (CNPJ) dígitos' });
 
+  const chosenPlan = planId ? plans.get(planId) : plans.listActive()[0];
+  if (!chosenPlan || chosenPlan.active === false) return send(res, 400, { error: 'plano inválido ou indisponível' });
+
   const order = {
     id: newOrderId(),
     deviceId,
     region,
-    nights: env.PLAN_NIGHTS,
-    maxClients: env.PLAN_MAX_CLIENTS,
+    planId: chosenPlan.id,
+    planName: chosenPlan.name,
+    nights: chosenPlan.nights,
+    maxClients: chosenPlan.maxClients,
+    priceBRL: chosenPlan.priceBRL,
+    priceUSD: chosenPlan.priceUSD,
     status: 'pending',
     createdAt: Date.now(),
   };
@@ -99,11 +109,11 @@ async function handleCreateOrder(req, res, body) {
 
   try {
     if (region === 'br') {
-      const charge = await pixgo.createCharge({ orderId: order.id, amountBRL: env.PRICE_BRL, payerDocument });
+      const charge = await pixgo.createCharge({ orderId: order.id, amountBRL: order.priceBRL, payerDocument });
       await store.update(order.id, { providerChargeId: charge.providerChargeId });
       return send(res, 200, { orderId: order.id, pix: { copyPaste: charge.copyPaste, qrImageUrl: charge.qrImageUrl } });
     } else {
-      const chk = onramp.createCheckout({ orderId: order.id, amountUSD: env.PRICE_USD, email });
+      const chk = onramp.createCheckout({ orderId: order.id, amountUSD: order.priceUSD, email });
       return send(res, 200, { orderId: order.id, checkoutUrl: chk.checkoutUrl });
     }
   } catch (e) {
@@ -139,7 +149,7 @@ async function handlePixgoWebhook(req, res, rawBody) {
   const order = store.get(externalId);
   if (!order) return send(res, 404, { error: 'pedido não encontrado' });
   if (status !== 'paid' && status !== 'confirmed') return send(res, 200, { ok: true, ignored: status });
-  if (Math.abs(Number(amountBRL) - Number(env.PRICE_BRL)) > 0.01) {
+  if (Math.abs(Number(amountBRL) - Number(order.priceBRL)) > 0.01) {
     await store.update(order.id, { status: 'error', error: 'valor não confere' });
     return send(res, 400, { error: 'valor não confere' });
   }
@@ -172,12 +182,30 @@ async function handleOnrampWebhook(req, res, rawBody) {
   const order = store.get(controlToken); // controlToken é o nosso próprio orderId (externalTransactionId)
   if (!order) return send(res, 404, { error: 'pedido não encontrado' });
   if (status !== 'completed') return send(res, 200, { ok: true, ignored: status });
-  if (Math.abs(Number(amountUSD) - Number(env.PRICE_USD)) > 0.01) {
+  if (Math.abs(Number(amountUSD) - Number(order.priceUSD)) > 0.01) {
     await store.update(order.id, { status: 'error', error: 'valor não confere' });
     return send(res, 400, { error: 'valor não confere' });
   }
   await issueLicense(order.id);
   return send(res, 200, { ok: true });
+}
+
+function handlePlansPublic(req, res) {
+  const list = plans.listActive().map((p) => ({
+    id: p.id, name: p.name, nights: p.nights, maxClients: p.maxClients, priceBRL: p.priceBRL, priceUSD: p.priceUSD,
+  }));
+  return send(res, 200, list);
+}
+
+async function handleTelemetry(req, res, rawBody) {
+  let body;
+  try { body = JSON.parse(rawBody); } catch (_) { return send(res, 400, { error: 'json inválido' }); }
+  try {
+    await devices.recordEvent({ deviceId: body.deviceId, event: body.event });
+    return send(res, 200, { ok: true });
+  } catch (e) {
+    return send(res, 400, { error: String(e.message || e) });
+  }
 }
 
 const server = http.createServer(async (req, res) => {
@@ -186,6 +214,10 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'GET' && url.pathname === '/health') return send(res, 200, { ok: true });
     if (req.method === 'GET' && url.pathname === '/privacy') return sendHtmlFile(res, 'privacy.html');
     if (req.method === 'GET' && url.pathname === '/terms') return sendHtmlFile(res, 'terms.html');
+    if (req.method === 'GET' && url.pathname === '/plans') return handlePlansPublic(req, res);
+    if (req.method === 'POST' && url.pathname === '/telemetry') return await handleTelemetry(req, res, await readBody(req));
+
+    if (await admin.route(req, res, url, readBody)) return;
 
     if (req.method === 'POST' && url.pathname === '/orders') {
       const body = await readBody(req);
