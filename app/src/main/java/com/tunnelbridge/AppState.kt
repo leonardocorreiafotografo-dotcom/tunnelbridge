@@ -13,7 +13,11 @@ data class HostStats(val activeTcp: Int = 0, val activeUdp: Int = 0, val totalCo
 data class DeviceView(val deviceId: String, val name: String, val ip: String, val since: Long,
                       val lastSeen: Long, val up: Long, val down: Long)
 data class ClientStats(val txPackets: Long = 0, val txBytes: Long = 0, val rxPackets: Long = 0, val rxBytes: Long = 0)
-data class ChatMsg(val id: Int, val from: String, val text: String, val time: Long)
+data class ChatMsg(val id: Int, val from: String, val text: String, val time: Long,
+                   val photoId: String? = null, val kind: String = "text")
+/** Aparelho do grupo no radar: rssi = sinal Wi-Fi até a Base (dBm) ou null se não há dado. */
+data class Peer(val id: String, val name: String, val rssi: Int?, val online: Boolean)
+data class PhotoReq(val id: String, val bytes: ByteArray)
 
 /** Estado compartilhado entre serviços e interface (mesmo processo). */
 object AppState {
@@ -29,6 +33,14 @@ object AppState {
     val devices = MutableStateFlow<Map<String, DeviceView>>(emptyMap())
     val chat = MutableStateFlow<List<ChatMsg>>(emptyList())
     val dataAlert = MutableStateFlow(false)
+    /** Fotos do chat guardadas na Base: id -> bytes JPEG. */
+    val photos = java.util.concurrent.ConcurrentHashMap<String, ByteArray>()
+    /** Latência (ms) do último /ping por aparelho, para o localizador de aproximação. */
+    val pingMs = MutableStateFlow<Map<String, Long>>(emptyMap())
+    /** Sinal Wi-Fi (dBm) que cada aparelho reporta até a Base. */
+    val rssi = MutableStateFlow<Map<String, Int>>(emptyMap())
+    /** Pedidos de "tocar aparelho" pendentes: deviceId -> true. */
+    val ringQueue = java.util.concurrent.ConcurrentHashMap<String, Boolean>()
     val hostNotice = MutableStateFlow<String?>(null)
 
     // ---- Cliente
@@ -40,6 +52,9 @@ object AppState {
     val clientSession = MutableStateFlow<Session?>(null)
     val clientStats = MutableStateFlow(ClientStats())
     val clientChat = MutableStateFlow<List<ChatMsg>>(emptyList())
+    val clientRtt = MutableStateFlow(-1L)
+    val clientPeers = MutableStateFlow<List<Peer>>(emptyList())
+    @Volatile var deviceName: String = ""
     @Volatile var clientLastChat = 0
     @Volatile var clientEpoch = 0L
     @Volatile var deviceId: String = ""
@@ -54,8 +69,8 @@ object AppState {
     }
 
     @Synchronized
-    fun addChat(from: String, text: String): ChatMsg {
-        val m = ChatMsg((chat.value.lastOrNull()?.id ?: 0) + 1, from.take(60), text.take(2000), System.currentTimeMillis())
+    fun addChat(from: String, text: String, photoId: String? = null, kind: String = "text"): ChatMsg {
+        val m = ChatMsg((chat.value.lastOrNull()?.id ?: 0) + 1, from.take(60), text.take(2000), System.currentTimeMillis(), photoId, kind)
         chat.value = (chat.value + m).takeLast(200)
         return m
     }
@@ -74,6 +89,8 @@ object AppState {
         }
         val fresh = msgs.filter { it.id > clientLastChat }.sortedBy { it.id }
         if (fresh.isEmpty()) return
+        val nowMs = System.currentTimeMillis()
+        if (fresh.any { it.kind == "buzz" && it.from != deviceName && nowMs - it.time < 15_000 }) Alerts.buzz()
         clientChat.value = (clientChat.value + fresh).takeLast(200)
         clientLastChat = fresh.last().id
     }

@@ -4,7 +4,9 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.os.Build
 import android.provider.Settings
+import com.tunnelbridge.Alerts
 import com.tunnelbridge.AppState
+import com.tunnelbridge.Peer
 import com.tunnelbridge.ChatMsg
 import com.tunnelbridge.ClientStats
 import com.tunnelbridge.Session
@@ -19,11 +21,24 @@ class AccessDenied(val code: String) : Exception(code)
 /** Cliente do canal de controle (cliente -> Base). */
 object ControlClient {
 
+    private var appCtx: Context? = null
+
+    /** Sinal Wi-Fi atual em dBm (null se não estiver em Wi-Fi ou sem dado). */
+    @Suppress("DEPRECATION")
+    private fun wifiRssi(): Int? = try {
+        val wm = appCtx?.getSystemService(Context.WIFI_SERVICE) as? android.net.wifi.WifiManager
+        val r = wm?.connectionInfo?.rssi
+        if (r != null && r in -120..-1) r else null
+    } catch (_: Exception) { null }
+
     val deviceName: String get() = "${Build.MANUFACTURER} ${Build.MODEL}"
 
     /** Identificação estável do aparelho (vincula a vaga a este celular). */
     @SuppressLint("HardwareIds")
     fun initDeviceId(ctx: Context) {
+        Alerts.init(ctx)
+        appCtx = ctx.applicationContext
+        AppState.deviceName = deviceName
         if (AppState.deviceId.isNotBlank()) return
         val p = ctx.getSharedPreferences("tb", Context.MODE_PRIVATE)
         var id = p.getString("deviceId", null)
@@ -65,9 +80,17 @@ object ControlClient {
         val a = j.optJSONArray("messages")
         val list = if (a == null) emptyList() else (0 until a.length()).map {
             val o = a.getJSONObject(it)
-            ChatMsg(o.getInt("id"), o.optString("from"), o.optString("text"), o.optLong("time"))
+            ChatMsg(o.getInt("id"), o.optString("from"), o.optString("text"), o.optLong("time"),
+                o.optString("photo").ifBlank { null }, o.optString("kind", "text"))
         }
         AppState.mergeClientChat(epoch, list)
+        j.optJSONArray("peers")?.let { pa ->
+            AppState.clientPeers.value = (0 until pa.length()).map {
+                val o = pa.getJSONObject(it)
+                Peer(o.getString("id"), o.optString("name"), if (o.has("rssi")) o.optInt("rssi") else null, o.optBoolean("online"))
+            }
+        }
+        if (j.optBoolean("ring")) Alerts.ring()
     }
 
     /** Procura a Base nos IPs do QR e nos gateways das redes locais. */
@@ -86,8 +109,44 @@ object ControlClient {
         return null
     }
 
+    @Volatile var lastRtt: Long = -1
     fun ping(ip: String, s: Session, st: ClientStats) {
-        post(ip, s, "/ping", JSONObject().put("stats", JSONObject().put("txBytes", st.txBytes).put("rxBytes", st.rxBytes)))
+        val t0 = System.currentTimeMillis()
+        val body = JSONObject().put("rtt", lastRtt)
+        wifiRssi()?.let { body.put("rssi", it) }
+        post(ip, s, "/ping", body.put("stats", JSONObject().put("txBytes", st.txBytes).put("rxBytes", st.rxBytes)))
+        lastRtt = System.currentTimeMillis() - t0
+        AppState.clientRtt.value = lastRtt
+    }
+
+    /** Envia foto (JPEG já reduzido) ao grupo via Base. */
+    fun sendPhoto(b64: String, caption: String) {
+        val (ip, s) = target()
+        post(ip, s, "/send", JSONObject().put("type", "photo").put("photo", b64).put("text", caption), timeoutMs = 20000)
+    }
+
+    /** Baixa uma foto do grupo na Base (chamar fora da thread principal). */
+    fun fetchPhoto(photoId: String): ByteArray? = try {
+        val (ip, s) = target()
+        val q = "id=" + java.net.URLEncoder.encode(photoId, "UTF-8") +
+            "&d=" + java.net.URLEncoder.encode(AppState.deviceId, "UTF-8") +
+            "&k=" + java.net.URLEncoder.encode(s.key, "UTF-8")
+        val c = URL("http://$ip:${s.ctlPort}/photo?$q").openConnection() as HttpURLConnection
+        try {
+            c.connectTimeout = 4000; c.readTimeout = 15000
+            if (c.responseCode == 200) c.inputStream.use { it.readBytes() } else null
+        } finally { c.disconnect() }
+    } catch (_: Exception) { null }
+
+    fun sendBuzz(text: String) {
+        val (ip, s) = target()
+        post(ip, s, "/send", JSONObject().put("type", "buzz").put("text", text))
+    }
+
+    /** Faz outro aparelho (ou a Base, target = "base") tocar e vibrar. */
+    fun sendRing(target: String) {
+        val (ip, s) = target()
+        post(ip, s, "/send", JSONObject().put("type", "ring").put("target", target))
     }
 
     private fun target(): Pair<String, Session> {

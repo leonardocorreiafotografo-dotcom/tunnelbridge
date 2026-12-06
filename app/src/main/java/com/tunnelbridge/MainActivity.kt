@@ -108,6 +108,7 @@ enum class Screen { HOME, HOST, CLIENT, BROWSER }
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        Alerts.init(this)
         I18n.init(this)
         Pairing.init(this)
         LicenseManager.init(this)
@@ -204,9 +205,20 @@ fun Section(title: String, content: @Composable () -> Unit) {
 @Composable
 fun LogsSection() {
     val logs by AppState.logs.collectAsState()
+    var open by remember { mutableStateOf(false) }
     Section(t("logs.title")) {
-        if (logs.isEmpty()) Text(t("logs.empty"), color = Color.Gray)
-        logs.take(60).forEach { Text(it, fontFamily = FontFamily.Monospace, fontSize = 11.sp) }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(t("logs.count", logs.size), fontSize = 12.sp, color = Color.Gray)
+            Spacer(Modifier.weight(1f))
+            TextButton(
+                onClick = { open = !open },
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp, vertical = 0.dp),
+            ) { Text(if (open) t("logs.hide") else t("logs.show"), fontSize = 12.sp) }
+        }
+        if (open) {
+            if (logs.isEmpty()) Text(t("logs.empty"), color = Color.Gray)
+            logs.take(60).forEach { Text(it, fontFamily = FontFamily.Monospace, fontSize = 11.sp) }
+        }
     }
 }
 
@@ -263,26 +275,6 @@ fun ConfirmDialog(msg: String, onOk: () -> Unit, onCancel: () -> Unit) {
         confirmButton = { TextButton(onClick = onOk) { Text(t("btn.confirm")) } },
         dismissButton = { TextButton(onClick = onCancel) { Text(t("btn.back")) } },
     )
-}
-
-@Composable
-fun ChatSection(msgs: List<ChatMsg>, enabled: Boolean, onSend: (String) -> Unit) {
-    var text by remember { mutableStateOf("") }
-    Section(t("chat.title")) {
-        if (msgs.isEmpty()) Text(t("chat.empty"), color = Color.Gray)
-        msgs.takeLast(30).forEach { m ->
-            Text("${AppState.hhmm(m.time)} · ${m.from}", fontSize = 11.sp, color = Color.Gray)
-            Text(m.text, fontSize = 14.sp)
-            Spacer(Modifier.height(4.dp))
-        }
-        OutlinedTextField(
-            text, { text = it }, Modifier.fillMaxWidth(), enabled = enabled, maxLines = 4,
-            label = { Text(t("chat.input")) },
-        )
-        Spacer(Modifier.height(6.dp))
-        Button(enabled = enabled && text.isNotBlank(), onClick = { onSend(text.trim()); text = "" }) { Text(t("chat.send")) }
-        if (!enabled) Text(t("chat.offline"), fontSize = 12.sp, color = Color.Gray)
-    }
 }
 
 private fun toast(ctx: Context, msg: String) = Toast.makeText(ctx, msg, Toast.LENGTH_LONG).show()
@@ -482,22 +474,36 @@ fun HostPanel(onBack: () -> Unit, mode: LicenseManager.Mode, now: Long) {
             }
         }
 
-        Section(t("check.title")) {
-            CheckRow(if (internet) Green else Red, if (internet) t("check.internet.ok", upstreamLabel(upstream)) else t("check.internet.no"))
-            val hs = ifaces.filter { it.kind == NetUtils.Kind.HOTSPOT }
-            CheckRow(if (hs.isNotEmpty()) Green else Red,
-                if (hs.isNotEmpty()) t("check.hotspot.ok", hs.joinToString { it.ip }) else t("check.hotspot.no"))
-            val bt = ifaces.filter { it.kind == NetUtils.Kind.BLUETOOTH }
-            CheckRow(if (bt.isNotEmpty()) Green else Grey,
-                if (bt.isNotEmpty()) t("check.bt.ok", bt.joinToString { it.ip }) else t("check.bt.off"))
-            val usb = ifaces.filter { it.kind == NetUtils.Kind.USB }
-            CheckRow(if (usb.isNotEmpty()) Green else Grey,
-                if (usb.isNotEmpty()) t("check.usb.ok", usb.joinToString { it.ip }) else t("check.usb.off"))
-            CheckRow(
-                when (conc) { true -> Green; false -> Amber; null -> Grey },
-                when (conc) { true -> t("check.conc.yes"); false -> t("check.conc.no"); null -> t("check.conc.unknown") },
-            )
-            Spacer(Modifier.height(8.dp))
+        val hs = ifaces.filter { it.kind == NetUtils.Kind.HOTSPOT }
+        val bt = ifaces.filter { it.kind == NetUtils.Kind.BLUETOOTH }
+        val usb = ifaces.filter { it.kind == NetUtils.Kind.USB }
+        val batOk = remember(now) {
+            try { (ctx.getSystemService(Context.POWER_SERVICE) as PowerManager).isIgnoringBatteryOptimizations(ctx.packageName) } catch (_: Exception) { false }
+        }
+        val ok = StepState.DONE
+        val steps = listOf(
+            Step(if (mode != LicenseManager.Mode.NONE) t("step.plan.ok") else t("step.plan.no"),
+                if (mode != LicenseManager.Mode.NONE) ok else StepState.REQUIRED, t("step.plan.hint")),
+            Step(if (internet) t("check.internet.ok", upstreamLabel(upstream)) else t("check.internet.no"),
+                if (internet) ok else StepState.REQUIRED, t("step.internet.hint")),
+            Step(if (hs.isNotEmpty()) t("check.hotspot.ok", hs.joinToString { it.ip }) else t("check.hotspot.no"),
+                if (hs.isNotEmpty()) ok else StepState.REQUIRED, t("step.hotspot.hint")),
+            Step(when { bt.isNotEmpty() -> t("check.bt.ok", bt.joinToString { it.ip }); usb.isNotEmpty() -> t("check.usb.ok", usb.joinToString { it.ip }); else -> t("step.btusb.no") },
+                if (bt.isNotEmpty() || usb.isNotEmpty()) ok else StepState.OPTIONAL, t("step.btusb.hint")),
+            Step(when (conc) { true -> t("check.conc.yes"); false -> t("check.conc.no"); null -> t("check.conc.unknown") },
+                if (conc == true) ok else StepState.OPTIONAL, t("step.conc.hint")),
+            Step(if (batOk) t("step.battery.ok") else t("step.battery.no"),
+                if (batOk) ok else StepState.OPTIONAL, t("battery.desc")),
+            Step(if (running) t("step.start.ok") else t("step.start.no"),
+                if (running) ok else StepState.REQUIRED, t("host.start.hint")),
+            Step(if (paired.isNotEmpty()) t("step.clients.ok", paired.size) else t("step.clients.no"),
+                if (paired.isNotEmpty()) ok else StepState.REQUIRED, t("step.clients.hint")),
+            Step(if (paired.isNotEmpty()) t("step.share.ok") else t("step.share.no"),
+                if (paired.isNotEmpty()) ok else StepState.OPTIONAL, t("step.share.hint")),
+        )
+        StepsSection(t("step.title"), steps)
+
+        Section(t("tether.title")) {
             OutlinedButton(onClick = { openTether(ctx) }, modifier = Modifier.fillMaxWidth()) { Text(t("btn.openTether")) }
             Spacer(Modifier.height(8.dp))
             Text(t("check.suggest"), fontSize = 13.sp)
@@ -573,6 +579,16 @@ fun HostPanel(onBack: () -> Unit, mode: LicenseManager.Mode, now: Long) {
                 Text(t("dev.conns", stats.activeTcp, stats.activeUdp), fontSize = 12.sp, color = Color.Gray)
             }
 
+            val rssiMap by AppState.rssi.collectAsState()
+            val hostPeers = paired.map { p ->
+                val v = views[p.deviceId]
+                Peer(p.deviceId, v?.name ?: p.name, rssiMap[p.deviceId], v != null && now - v.lastSeen < 15_000)
+            }
+            RadarSection(hostPeers, onRing = { p ->
+                AppState.ringQueue[p.id] = true
+                toast(ctx, t("radar.sent", p.name))
+            })
+
             Section(t("alert.title")) {
                 Text(t("alert.desc"), fontSize = 13.sp)
                 Row {
@@ -590,7 +606,17 @@ fun HostPanel(onBack: () -> Unit, mode: LicenseManager.Mode, now: Long) {
                 if (alert) Text(t("alert.reached"), Modifier.fillMaxWidth().background(Color(0xFFFFEBEE)).padding(8.dp), color = Red, fontSize = 13.sp)
             }
 
-            ChatSection(chat, true) { AppState.addChat(t("chat.base"), it) }
+            ChatSection(
+                chat, true, t("chat.base"),
+                onSend = { AppState.addChat(t("chat.base"), it) },
+                onBuzz = { AppState.addChat(t("chat.base"), t("chat.buzz.text"), kind = "buzz") },
+                onPhoto = { b, cap ->
+                    val pid = "p" + System.nanoTime().toString(36)
+                    AppState.photos[pid] = b
+                    AppState.addChat(t("chat.base"), cap, pid)
+                },
+                loadPhoto = { AppState.photos[it] },
+            )
         }
 
         ShareAppSection()
@@ -835,6 +861,7 @@ fun ClientScreen(onBack: () -> Unit, onBrowser: () -> Unit) {
     val since by AppState.clientSince.collectAsState()
     val stats by AppState.clientStats.collectAsState()
     val chat by AppState.clientChat.collectAsState()
+    val peers by AppState.clientPeers.collectAsState()
     val askNotif = rememberNotifPermission()
     val prefs = ctx.getSharedPreferences("tb", Context.MODE_PRIVATE)
     var pendingFresh by remember { mutableStateOf(false) }
@@ -881,8 +908,35 @@ fun ClientScreen(onBack: () -> Unit, onBrowser: () -> Unit) {
         )
     }
 
+    val onWifi = remember(status, connected, running) {
+        try {
+            val cm = ctx.getSystemService(Context.CONNECTIVITY_SERVICE) as android.net.ConnectivityManager
+            cm.allNetworks.any { cm.getNetworkCapabilities(it)?.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI) == true }
+        } catch (_: Exception) { false }
+    }
+    val batOkC = remember(status, connected) {
+        try { (ctx.getSystemService(Context.POWER_SERVICE) as PowerManager).isIgnoringBatteryOptimizations(ctx.packageName) } catch (_: Exception) { false }
+    }
+    fun bg(block: () -> Unit) {
+        scope.launch {
+            val e = withContext(Dispatchers.IO) { try { block(); null } catch (ex: Exception) { ex.message ?: "erro" } }
+            if (e != null) toast(ctx, t("chat.fail", e))
+        }
+    }
+
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         Header(t("client.title"), t("client.subtitle"), onBack)
+
+        StepsSection(t("step.title"), listOf(
+            Step(if (onWifi || connected) t("cstep.wifi.ok") else t("cstep.wifi.no"),
+                if (onWifi || connected) StepState.DONE else StepState.REQUIRED, t("cstep.wifi.hint")),
+            Step(if (session != null) t("cstep.qr.ok") else t("cstep.qr.no"),
+                if (session != null) StepState.DONE else StepState.REQUIRED, t("cstep.qr.hint")),
+            Step(if (connected) t("cstep.conn.ok") else t("cstep.conn.no"),
+                if (connected) StepState.DONE else StepState.REQUIRED, t("cstep.conn.hint")),
+            Step(if (batOkC) t("step.battery.ok") else t("step.battery.no"),
+                if (batOkC) StepState.DONE else StepState.OPTIONAL, t("battery.desc")),
+        ))
 
         Section(t("host.status")) {
             StatusPill(status.ifBlank { t("client.idle") }, when { connected -> Green; running -> Amber; else -> Red })
@@ -925,14 +979,19 @@ fun ClientScreen(onBack: () -> Unit, onBrowser: () -> Unit) {
             Button(onClick = onBrowser, modifier = Modifier.fillMaxWidth()) { Text(t("browser.open")) }
         }
 
-        ChatSection(chat, connected) { txt ->
-            scope.launch {
-                val e = withContext(Dispatchers.IO) {
-                    try { ControlClient.sendChat(txt); null } catch (ex: Exception) { ex.message ?: "erro" }
-                }
-                if (e != null) toast(ctx, t("chat.fail", e))
-            }
-        }
+        if (connected) RadarSection(
+            peers,
+            onRing = { p -> bg { ControlClient.sendRing(p.id) }; toast(ctx, t("radar.sent", p.name)) },
+            onRingBase = { bg { ControlClient.sendRing("base") }; toast(ctx, t("radar.sent", t("radar.base"))) },
+        )
+
+        ChatSection(
+            chat, connected, ControlClient.deviceName,
+            onSend = { txt -> bg { ControlClient.sendChat(txt) } },
+            onBuzz = { bg { ControlClient.sendBuzz(t("chat.buzz.text")) } },
+            onPhoto = { b, cap -> bg { ControlClient.sendPhoto(android.util.Base64.encodeToString(b, android.util.Base64.NO_WRAP), cap) } },
+            loadPhoto = { ControlClient.fetchPhoto(it) },
+        )
         BatterySection()
         LogsSection()
         Spacer(Modifier.height(24.dp))

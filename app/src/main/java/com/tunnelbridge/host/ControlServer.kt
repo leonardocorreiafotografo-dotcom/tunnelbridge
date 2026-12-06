@@ -72,7 +72,7 @@ class ControlServer(val port: Int, private val socksPort: Int, private val epoch
                     len = h.substring(i + 1).trim().toIntOrNull() ?: 0
                 }
             }
-            if (len > 256 * 1024) { respond(s, 413, JSONObject().put("ok", false)); return }
+            if (len > (if (path == "/send") 1_000_000 else 64 * 1024)) { respond(s, 413, JSONObject().put("ok", false)); return }
             val body = ByteArray(len)
             var r = 0
             while (r < len) {
@@ -81,7 +81,16 @@ class ControlServer(val port: Int, private val socksPort: Int, private val epoch
                 r += n
             }
             if (method == "GET") {
-                respond(s, 200, JSONObject().put("ok", true).put("app", "TunnelBridge")); return
+                if (path == "/photo") {
+                    val q = parts[1].substringAfter('?', "").split('&').associate {
+                        val kv = it.split('=', limit = 2)
+                        kv[0] to java.net.URLDecoder.decode(kv.getOrElse(1) { "" }, "UTF-8")
+                    }
+                    val bytes = if (Pairing.allowed(q["d"] ?: "", q["k"] ?: "")) AppState.photos[q["id"] ?: ""] else null
+                    if (bytes != null) respondBytes(s, "image/jpeg", bytes)
+                    else respond(s, 404, JSONObject().put("ok", false))
+                } else respond(s, 200, JSONObject().put("ok", true).put("app", "TunnelBridge"))
+                return
             }
             val req = try { JSONObject(String(body, Charsets.UTF_8)) } catch (_: Exception) { JSONObject() }
 
@@ -128,15 +137,45 @@ class ControlServer(val port: Int, private val socksPort: Int, private val epoch
             val prev = seen[deviceId]
             seen[deviceId] = Seen(device, ip, prev?.since ?: now, now)
             val since = req.optInt("since", 0)
+            val rtt = req.optLong("rtt", -1)
+            if (rtt >= 0) AppState.pingMs.value = AppState.pingMs.value + (deviceId to rtt)
+            if (req.has("rssi")) {
+                val r = req.optInt("rssi", 0)
+                if (r in -120..-1) AppState.rssi.value = AppState.rssi.value + (deviceId to r)
+            } else if (path == "/ping") AppState.rssi.value = AppState.rssi.value - deviceId
 
             when (path) {
-                "/ping" -> respond(s, 200, base().put("messages", msgs(since)))
+                "/ping" -> respond(s, 200, base().put("messages", msgs(since)).put("peers", peers(deviceId))
+                    .put("ring", AppState.ringQueue.remove(deviceId) != null))
                 "/send" -> {
                     val res = base()
                     when (req.optString("type")) {
                         "chat" -> {
                             val text = req.optString("text").trim()
                             if (text.isNotEmpty()) AppState.addChat(device, text)
+                        }
+                        "buzz" -> {
+                            AppState.addChat(device, req.optString("text").trim().ifEmpty { "🔔" }, kind = "buzz")
+                            com.tunnelbridge.Alerts.buzz()
+                        }
+                        "ring" -> {
+                            val target = req.optString("target")
+                            if (target == "base") com.tunnelbridge.Alerts.ring()
+                            else if (Pairing.isPaired(target)) AppState.ringQueue[target] = true
+                        }
+                        "photo" -> {
+                            val b64 = req.optString("photo")
+                            if (b64.isNotEmpty()) {
+                                try {
+                                    val bytes = android.util.Base64.decode(b64, android.util.Base64.DEFAULT)
+                                    if (bytes.size in 1..750_000) {
+                                        val pid = "p" + System.nanoTime().toString(36)
+                                        AppState.photos[pid] = bytes
+                                        if (AppState.photos.size > 60) AppState.photos.keys.take(AppState.photos.size - 60).forEach { AppState.photos.remove(it) }
+                                        AppState.addChat(device, req.optString("text").trim(), pid)
+                                    }
+                                } catch (_: Exception) { }
+                            }
                         }
                         "link" -> process(req, device, res)
                     }
@@ -151,12 +190,29 @@ class ControlServer(val port: Int, private val socksPort: Int, private val epoch
         }
     }
 
+    /** Aparelhos do grupo (menos quem pergunta) com o sinal Wi-Fi até a Base, para o radar. */
+    private fun peers(self: String): JSONArray {
+        val a = JSONArray()
+        val now = System.currentTimeMillis()
+        Pairing.devices.value.filter { it.deviceId != self }.forEach { p ->
+            val sn = seen[p.deviceId]
+            val online = sn != null && now - sn.lastSeen < 15_000
+            val o = JSONObject().put("id", p.deviceId).put("name", sn?.name ?: p.name).put("online", online)
+            if (online) AppState.rssi.value[p.deviceId]?.let { o.put("rssi", it) }
+            a.put(o)
+        }
+        return a
+    }
+
     private fun base(): JSONObject = JSONObject().put("ok", true).put("epoch", epoch)
 
     private fun msgs(since: Int): JSONArray {
         val a = JSONArray()
         AppState.chatSince(since).forEach {
-            a.put(JSONObject().put("id", it.id).put("from", it.from).put("text", it.text).put("time", it.time))
+            val o = JSONObject().put("id", it.id).put("from", it.from).put("text", it.text).put("time", it.time)
+            if (it.photoId != null) o.put("photo", it.photoId)
+            if (it.kind != "text") o.put("kind", it.kind)
+            a.put(o)
         }
         return a
     }
@@ -208,6 +264,12 @@ class ControlServer(val port: Int, private val socksPort: Int, private val epoch
             if (sb.length > 8192) return null
             sb.append(c.toChar())
         }
+    }
+
+    private fun respondBytes(s: Socket, ctype: String, body: ByteArray) {
+        val head = "HTTP/1.1 200 OK\r\nContent-Type: $ctype\r\nContent-Length: ${body.size}\r\nConnection: close\r\n\r\n"
+        val o = s.getOutputStream()
+        o.write(head.toByteArray(Charsets.ISO_8859_1)); o.write(body); o.flush()
     }
 
     private fun respond(s: Socket, code: Int, json: JSONObject) {
