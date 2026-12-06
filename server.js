@@ -6,6 +6,8 @@
 
 const http = require('http');
 const crypto = require('crypto');
+const fs = require('fs');
+const path = require('path');
 const env = require('./env');
 const store = require('./store');
 const license = require('./license');
@@ -16,6 +18,16 @@ function send(res, status, obj) {
   const body = JSON.stringify(obj);
   res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Content-Length': Buffer.byteLength(body) });
   res.end(body);
+}
+
+function sendHtmlFile(res, filename) {
+  try {
+    const body = fs.readFileSync(path.join(__dirname, 'legal', filename));
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Content-Length': Buffer.byteLength(body) });
+    res.end(body);
+  } catch (e) {
+    return send(res, 404, { error: 'não encontrado' });
+  }
 }
 
 function readBody(req) {
@@ -173,6 +185,8 @@ const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, 'http://x');
     if (req.method === 'GET' && url.pathname === '/health') return send(res, 200, { ok: true });
+    if (req.method === 'GET' && url.pathname === '/privacy') return sendHtmlFile(res, 'privacy.html');
+    if (req.method === 'GET' && url.pathname === '/terms') return sendHtmlFile(res, 'terms.html');
 
     if (req.method === 'POST' && url.pathname === '/orders') {
       const body = await readBody(req);
