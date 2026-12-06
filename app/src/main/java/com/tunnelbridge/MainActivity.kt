@@ -84,7 +84,10 @@ import com.journeyapps.barcodescanner.ScanContract
 import com.journeyapps.barcodescanner.ScanOptions
 import com.tunnelbridge.client.ClientVpnService
 import com.tunnelbridge.client.ControlClient
+import com.tunnelbridge.host.AppShare
 import com.tunnelbridge.host.HostService
+import androidx.core.content.FileProvider
+import java.io.File
 import com.tunnelbridge.host.Pairing
 import com.tunnelbridge.license.IssuedLicense
 import com.tunnelbridge.license.LicenseCore
@@ -342,6 +345,7 @@ fun HomeScreen(onHost: () -> Unit, onClient: () -> Unit) {
             Spacer(Modifier.height(10.dp))
             Button(onClick = onClient, modifier = Modifier.fillMaxWidth()) { Text(t("home.client.btn")) }
         }
+        ShareAppSection()
         Section(t("home.how.title")) { Text(t("home.how.text"), fontSize = 14.sp) }
         Section(t("home.lang")) {
             val opts = listOf("system" to t("lang.system"), "pt" to "Português", "en" to "English", "es" to "Español")
@@ -589,6 +593,7 @@ fun HostPanel(onBack: () -> Unit, mode: LicenseManager.Mode, now: Long) {
             ChatSection(chat, true) { AppState.addChat(t("chat.base"), it) }
         }
 
+        ShareAppSection()
         if (mode == LicenseManager.Mode.CREATOR) GeneratorSection()
         BatterySection()
         LogsSection()
@@ -1039,5 +1044,66 @@ fun BrowserScreen(onBack: () -> Unit) {
             Text(reply, Modifier.fillMaxWidth().background(Color(0xFFE8F5E9)).padding(8.dp), fontSize = 12.sp)
         }
         AndroidView(factory = { webView }, modifier = Modifier.fillMaxWidth().weight(1f))
+    }
+}
+
+// ------------------------------------------------------------------ compartilhar o app
+
+/** Copia o APK para o cache e abre o compartilhamento do Android (Quick Share, Bluetooth…). */
+private suspend fun shareApkFile(ctx: Context) {
+    val uri = withContext(Dispatchers.IO) {
+        val dir = File(ctx.cacheDir, "share").apply { mkdirs() }
+        val dst = File(dir, AppShare.FILE_NAME)
+        File(ctx.applicationInfo.sourceDir).copyTo(dst, overwrite = true)
+        FileProvider.getUriForFile(ctx, ctx.packageName + ".files", dst)
+    }
+    val i = Intent(Intent.ACTION_SEND)
+        .setType("application/vnd.android.package-archive")
+        .putExtra(Intent.EXTRA_STREAM, uri)
+        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    ctx.startActivity(Intent.createChooser(i, t("share.title")))
+}
+
+@Composable
+fun ShareAppSection() {
+    val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val running by AppShare.running.collectAsState()
+    val urls by AppShare.urls.collectAsState()
+    val downloads by AppShare.downloads.collectAsState()
+    LaunchedEffect(running) {
+        while (running) { AppShare.refresh(); delay(3000) }
+    }
+    val first = urls.firstOrNull()
+    val qr: Bitmap? = remember(first) { first?.let { QrUtils.make(it) } }
+
+    Section(t("share.title")) {
+        Text(t("share.desc"), fontSize = 13.sp)
+        Spacer(Modifier.height(8.dp))
+        if (!running) {
+            Button(onClick = {
+                if (!AppShare.start(ctx)) toast(ctx, t("share.fail"))
+            }, modifier = Modifier.fillMaxWidth()) { Text(t("share.start")) }
+        } else {
+            if (qr != null) {
+                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    Image(qr.asImageBitmap(), contentDescription = "QR", modifier = Modifier.size(220.dp))
+                }
+                urls.forEach { Text(it, fontFamily = FontFamily.Monospace, fontSize = 14.sp, fontWeight = FontWeight.Bold) }
+                Spacer(Modifier.height(6.dp))
+                Text(t("share.howto"), fontSize = 13.sp)
+            } else {
+                StatusPill(t("share.noNet"), Amber)
+            }
+            Text(t("share.downloads", downloads), fontSize = 12.sp, color = Color.Gray)
+            Spacer(Modifier.height(6.dp))
+            OutlinedButton(onClick = { AppShare.stop() }, modifier = Modifier.fillMaxWidth()) { Text(t("share.stop")) }
+        }
+        Spacer(Modifier.height(6.dp))
+        TextButton(onClick = {
+            scope.launch {
+                try { shareApkFile(ctx) } catch (e: Exception) { toast(ctx, t("share.fail")) }
+            }
+        }) { Text(t("share.send")) }
     }
 }

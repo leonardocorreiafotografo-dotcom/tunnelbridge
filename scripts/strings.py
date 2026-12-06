@@ -234,3 +234,21 @@ S = {
 "up.ethernet": ("cabo", "cable", "cable"),
 "up.other": ("outra", "other", "otra"),
 }
+S.update({
+"share.title": ("Instalar o app em outro celular", "Install the app on another phone", "Instalar la app en otro teléfono"),
+"share.desc": ("Envie o TunnelBridge pela conexão entre os aparelhos (hotspot, Bluetooth ou cabo), sem internet e sem loja.", "Send TunnelBridge over the connection between the devices (hotspot, Bluetooth or cable), with no internet or store.", "Envía TunnelBridge por la conexión entre los equipos (hotspot, Bluetooth o cable), sin internet ni tienda."),
+"share.start": ("Compartilhar app pela rede local", "Share app over the local network", "Compartir app por la red local"),
+"share.stop": ("Parar de compartilhar", "Stop sharing", "Dejar de compartir"),
+"share.howto": ("No outro celular, conectado à rede desta Base: aponte a câmera para o QR (ou digite o endereço no navegador), toque em Baixar e depois em Instalar. Se pedir, permita instalar apps desta fonte.", "On the other phone, connected to this Base's network: point the camera at the QR (or type the address in the browser), tap Download, then Install. If asked, allow installing apps from this source.", "En el otro teléfono, conectado a la red de esta Base: apunta la cámara al QR (o escribe la dirección en el navegador), toca Descargar y luego Instalar. Si lo pide, permite instalar apps de esta fuente."),
+"share.noNet": ("Ligue o hotspot, Bluetooth ou cabo para gerar o endereço", "Turn on hotspot, Bluetooth or cable to get the address", "Activa hotspot, Bluetooth o cable para generar la dirección"),
+"share.downloads": ("Downloads nesta sessão: {0} · desliga sozinho em 15 min", "Downloads this session: {0} · turns off by itself in 15 min", "Descargas en esta sesión: {0} · se apaga solo en 15 min"),
+"share.send": ("Enviar arquivo por Quick Share / Bluetooth…", "Send file via Quick Share / Bluetooth…", "Enviar archivo por Quick Share / Bluetooth…"),
+"share.fail": ("Não foi possível compartilhar o app", "Couldn't share the app", "No se pudo compartir la app"),
+"share.page.subtitle": ("Instalar o app", "Install the app", "Instalar la app"),
+"share.page.button": ("Baixar TunnelBridge", "Download TunnelBridge", "Descargar TunnelBridge"),
+"share.page.steps": ("Toque em Baixar TunnelBridge.\nQuando terminar, abra o arquivo e toque em Instalar.\nSe o Android pedir, permita instalar apps desta fonte (navegador ou Arquivos) e volte.\nAbra o TunnelBridge, escolha Conectar a uma Base e leia o QR Code da Base.", "Tap Download TunnelBridge.\nWhen it finishes, open the file and tap Install.\nIf Android asks, allow installing apps from this source (browser or Files) and go back.\nOpen TunnelBridge, choose Connect to a Base and scan the Base's QR code.", "Toca Descargar TunnelBridge.\nCuando termine, abre el archivo y toca Instalar.\nSi Android lo pide, permite instalar apps de esta fuente (navegador o Archivos) y vuelve.\nAbre TunnelBridge, elige Conectar a una Base y escanea el QR de la Base."),
+"share.page.note": ("O navegador pode avisar que o arquivo pode ser prejudicial: isso aparece para qualquer app instalado fora da loja.", "The browser may warn the file could be harmful: this appears for any app installed outside the store.", "El navegador puede avisar que el archivo podría ser dañino: aparece con cualquier app instalada fuera de la tienda."),
+"log.share.on": ("Compartilhando o app em {0}", "Sharing the app at {0}", "Compartiendo la app en {0}"),
+"log.share.off": ("Compartilhamento do app desligado", "App sharing turned off", "Compartir la app apagado"),
+"log.share.download": ("App baixado por {0}", "App downloaded by {0}", "App descargada por {0}"),
+})

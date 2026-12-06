@@ -49,7 +49,7 @@ object I18n {
         return s
     }
 
-    private val PT: Map<String, String> = HashMap<String, String>().apply { pt0(this); pt1(this); pt2(this); }
+    private val PT: Map<String, String> = HashMap<String, String>().apply { pt0(this); pt1(this); pt2(this); pt3(this); }
     private fun pt0(m: HashMap<String, String>) {
         m["alert.desc"] = "Avisar quando o tráfego total desta sessão passar de:"
         m["alert.reached"] = "Limite de alerta atingido. Uso alto pode fazer a operadora ou a rede limitar, bloquear ou cobrar. Considere desconectar aparelhos."
@@ -242,6 +242,9 @@ object I18n {
         m["log.paired"] = "Conectado: {0} ({1})"
         m["log.qr"] = "QR lido: {0}"
         m["log.removed"] = "Desconectado pela Base: {0}"
+        m["log.share.download"] = "App baixado por {0}"
+        m["log.share.off"] = "Compartilhamento do app desligado"
+        m["log.share.on"] = "Compartilhando o app em {0}"
         m["log.trial.started"] = "Teste grátis iniciado (1 hora)"
         m["log.tunnel"] = "Túnel ativo via {0}:{1}"
         m["log.vpnFail"] = "Falha ao criar a VPN: {0}"
@@ -276,9 +279,24 @@ object I18n {
         m["risk.text"] = "Ao continuar, você declara que entende e aceita que:\n\n• Compartilhar internet pode violar o contrato da sua operadora ou as regras da rede (hotel, cruzeiro, empresa etc.).\n• A operadora ou a rede pode limitar a velocidade, bloquear o acesso, suspender o plano ou cobrar valores extras e multas.\n• Uso alto de dados pode gerar cobranças.\n• Você é o único responsável por respeitar os termos da rede que usa.\n• O app é fornecido como está, sem garantia de funcionamento em todas as redes."
         m["risk.title"] = "Riscos de uso"
         m["scan.prompt"] = "Aponte para o QR Code mostrado na Base"
+        m["share.desc"] = "Envie o TunnelBridge pela conexão entre os aparelhos (hotspot, Bluetooth ou cabo), sem internet e sem loja."
+        m["share.downloads"] = "Downloads nesta sessão: {0} · desliga sozinho em 15 min"
+        m["share.fail"] = "Não foi possível compartilhar o app"
+        m["share.howto"] = "No outro celular, conectado à rede desta Base: aponte a câmera para o QR (ou digite o endereço no navegador), toque em Baixar e depois em Instalar. Se pedir, permita instalar apps desta fonte."
+        m["share.noNet"] = "Ligue o hotspot, Bluetooth ou cabo para gerar o endereço"
+        m["share.page.button"] = "Baixar TunnelBridge"
+        m["share.page.note"] = "O navegador pode avisar que o arquivo pode ser prejudicial: isso aparece para qualquer app instalado fora da loja."
+        m["share.page.steps"] = "Toque em Baixar TunnelBridge.\nQuando terminar, abra o arquivo e toque em Instalar.\nSe o Android pedir, permita instalar apps desta fonte (navegador ou Arquivos) e volte.\nAbra o TunnelBridge, escolha Conectar a uma Base e leia o QR Code da Base."
+        m["share.page.subtitle"] = "Instalar o app"
+        m["share.send"] = "Enviar arquivo por Quick Share / Bluetooth…"
+        m["share.start"] = "Compartilhar app pela rede local"
+        m["share.stop"] = "Parar de compartilhar"
+        m["share.title"] = "Instalar o app em outro celular"
         m["time.dhm"] = "{0} d {1} h {2} min"
         m["time.hm"] = "{0} h {1} min"
         m["toast.copied"] = "Copiado"
+    }
+    private fun pt3(m: HashMap<String, String>) {
         m["trial.btn"] = "Começar teste de 1 hora"
         m["trial.confirm"] = "A hora começa a contar agora e não pausa, mesmo com a Base desligada. O teste não pode ser repetido neste celular."
         m["trial.desc"] = "Teste a Base por 1 hora, com 1 aparelho conectado e até 50 MB. Só pode ser usado uma vez neste celular."
@@ -289,7 +307,7 @@ object I18n {
         m["up.other"] = "outra"
         m["up.wifi"] = "Wi‑Fi"
     }
-    private val EN: Map<String, String> = HashMap<String, String>().apply { en0(this); en1(this); en2(this); }
+    private val EN: Map<String, String> = HashMap<String, String>().apply { en0(this); en1(this); en2(this); en3(this); }
     private fun en0(m: HashMap<String, String>) {
         m["alert.desc"] = "Warn me when this session's total traffic exceeds:"
         m["alert.reached"] = "Alert limit reached. Heavy use may lead your carrier or network to throttle, block or charge you. Consider disconnecting devices."
@@ -482,6 +500,9 @@ object I18n {
         m["log.paired"] = "Connected: {0} ({1})"
         m["log.qr"] = "QR scanned: {0}"
         m["log.removed"] = "Disconnected by the Base: {0}"
+        m["log.share.download"] = "App downloaded by {0}"
+        m["log.share.off"] = "App sharing turned off"
+        m["log.share.on"] = "Sharing the app at {0}"
         m["log.trial.started"] = "Free trial started (1 hour)"
         m["log.tunnel"] = "Tunnel up via {0}:{1}"
         m["log.vpnFail"] = "Failed to create the VPN: {0}"
@@ -516,9 +537,24 @@ object I18n {
         m["risk.text"] = "By continuing, you confirm you understand and accept that:\n\n• Sharing internet may violate your carrier contract or the network's rules (hotel, cruise, company, etc.).\n• The carrier or network may throttle, block access, suspend your plan or charge extra fees and fines.\n• Heavy data use may result in charges.\n• You alone are responsible for following the terms of the network you use.\n• The app is provided as is, with no guarantee it works on every network."
         m["risk.title"] = "Usage risks"
         m["scan.prompt"] = "Point at the QR code shown on the Base"
+        m["share.desc"] = "Send TunnelBridge over the connection between the devices (hotspot, Bluetooth or cable), with no internet or store."
+        m["share.downloads"] = "Downloads this session: {0} · turns off by itself in 15 min"
+        m["share.fail"] = "Couldn't share the app"
+        m["share.howto"] = "On the other phone, connected to this Base's network: point the camera at the QR (or type the address in the browser), tap Download, then Install. If asked, allow installing apps from this source."
+        m["share.noNet"] = "Turn on hotspot, Bluetooth or cable to get the address"
+        m["share.page.button"] = "Download TunnelBridge"
+        m["share.page.note"] = "The browser may warn the file could be harmful: this appears for any app installed outside the store."
+        m["share.page.steps"] = "Tap Download TunnelBridge.\nWhen it finishes, open the file and tap Install.\nIf Android asks, allow installing apps from this source (browser or Files) and go back.\nOpen TunnelBridge, choose Connect to a Base and scan the Base's QR code."
+        m["share.page.subtitle"] = "Install the app"
+        m["share.send"] = "Send file via Quick Share / Bluetooth…"
+        m["share.start"] = "Share app over the local network"
+        m["share.stop"] = "Stop sharing"
+        m["share.title"] = "Install the app on another phone"
         m["time.dhm"] = "{0} d {1} h {2} min"
         m["time.hm"] = "{0} h {1} min"
         m["toast.copied"] = "Copied"
+    }
+    private fun en3(m: HashMap<String, String>) {
         m["trial.btn"] = "Start 1-hour trial"
         m["trial.confirm"] = "The hour starts now and doesn't pause, even with the Base off. The trial can't be repeated on this phone."
         m["trial.desc"] = "Try the Base for 1 hour, with 1 connected device and up to 50 MB. Can be used only once on this phone."
@@ -529,7 +565,7 @@ object I18n {
         m["up.other"] = "other"
         m["up.wifi"] = "Wi‑Fi"
     }
-    private val ES: Map<String, String> = HashMap<String, String>().apply { es0(this); es1(this); es2(this); }
+    private val ES: Map<String, String> = HashMap<String, String>().apply { es0(this); es1(this); es2(this); es3(this); }
     private fun es0(m: HashMap<String, String>) {
         m["alert.desc"] = "Avisar cuando el tráfico total de esta sesión supere:"
         m["alert.reached"] = "Límite de alerta alcanzado. El uso alto puede hacer que la operadora o la red limite, bloquee o cobre. Considera desconectar equipos."
@@ -722,6 +758,9 @@ object I18n {
         m["log.paired"] = "Conectado: {0} ({1})"
         m["log.qr"] = "QR escaneado: {0}"
         m["log.removed"] = "Desconectado por la Base: {0}"
+        m["log.share.download"] = "App descargada por {0}"
+        m["log.share.off"] = "Compartir la app apagado"
+        m["log.share.on"] = "Compartiendo la app en {0}"
         m["log.trial.started"] = "Prueba gratis iniciada (1 hora)"
         m["log.tunnel"] = "Túnel activo vía {0}:{1}"
         m["log.vpnFail"] = "Error al crear la VPN: {0}"
@@ -756,9 +795,24 @@ object I18n {
         m["risk.text"] = "Al continuar, declaras que entiendes y aceptas que:\n\n• Compartir internet puede violar el contrato de tu operadora o las reglas de la red (hotel, crucero, empresa, etc.).\n• La operadora o la red puede limitar la velocidad, bloquear el acceso, suspender el plan o cobrar cargos extra y multas.\n• El uso alto de datos puede generar cobros.\n• Eres el único responsable de respetar los términos de la red que usas.\n• La app se ofrece tal cual, sin garantía de funcionar en todas las redes."
         m["risk.title"] = "Riesgos de uso"
         m["scan.prompt"] = "Apunta al QR que muestra la Base"
+        m["share.desc"] = "Envía TunnelBridge por la conexión entre los equipos (hotspot, Bluetooth o cable), sin internet ni tienda."
+        m["share.downloads"] = "Descargas en esta sesión: {0} · se apaga solo en 15 min"
+        m["share.fail"] = "No se pudo compartir la app"
+        m["share.howto"] = "En el otro teléfono, conectado a la red de esta Base: apunta la cámara al QR (o escribe la dirección en el navegador), toca Descargar y luego Instalar. Si lo pide, permite instalar apps de esta fuente."
+        m["share.noNet"] = "Activa hotspot, Bluetooth o cable para generar la dirección"
+        m["share.page.button"] = "Descargar TunnelBridge"
+        m["share.page.note"] = "El navegador puede avisar que el archivo podría ser dañino: aparece con cualquier app instalada fuera de la tienda."
+        m["share.page.steps"] = "Toca Descargar TunnelBridge.\nCuando termine, abre el archivo y toca Instalar.\nSi Android lo pide, permite instalar apps de esta fuente (navegador o Archivos) y vuelve.\nAbre TunnelBridge, elige Conectar a una Base y escanea el QR de la Base."
+        m["share.page.subtitle"] = "Instalar la app"
+        m["share.send"] = "Enviar archivo por Quick Share / Bluetooth…"
+        m["share.start"] = "Compartir app por la red local"
+        m["share.stop"] = "Dejar de compartir"
+        m["share.title"] = "Instalar la app en otro teléfono"
         m["time.dhm"] = "{0} d {1} h {2} min"
         m["time.hm"] = "{0} h {1} min"
         m["toast.copied"] = "Copiado"
+    }
+    private fun es3(m: HashMap<String, String>) {
         m["trial.btn"] = "Empezar prueba de 1 hora"
         m["trial.confirm"] = "La hora empieza ahora y no se pausa, aunque la Base esté apagada. La prueba no se puede repetir en este teléfono."
         m["trial.desc"] = "Prueba la Base durante 1 hora, con 1 equipo conectado y hasta 50 MB. Solo se puede usar una vez en este teléfono."
