@@ -1,4 +1,4 @@
-# TunnelMesh — servidor de licenças (Pix + cartão/cripto exterior)
+# TunnelNet — servidor de licenças (Pix + cartão/cripto exterior)
 
 Recebe o pedido de compra do app, gera a cobrança (Pix no Brasil via PixGo, cartão via
 Onramp Pay/MoonPay no exterior), e assim que o pagamento é confirmado — pelo webhook,

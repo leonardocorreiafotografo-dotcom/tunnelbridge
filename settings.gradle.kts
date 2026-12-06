@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "TunnelMesh"
+rootProject.name = "TunnelNet"
 include(":app")

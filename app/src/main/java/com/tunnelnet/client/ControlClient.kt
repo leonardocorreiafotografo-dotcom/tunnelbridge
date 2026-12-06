@@ -1,0 +1,176 @@
+package com.tunnelnet.client
+
+import android.annotation.SuppressLint
+import android.content.Context
+import android.os.Build
+import android.provider.Settings
+import com.tunnelnet.Alerts
+import com.tunnelnet.AppState
+import com.tunnelnet.Peer
+import com.tunnelnet.ChatMsg
+import com.tunnelnet.ClientStats
+import com.tunnelnet.Session
+import com.tunnelnet.t
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
+
+/** Recusa definitiva da Base: "key", "removed", "full". */
+class AccessDenied(val code: String) : Exception(code)
+
+/** Cliente do canal de controle (cliente -> Base). */
+object ControlClient {
+
+    private var appCtx: Context? = null
+
+    /** Sinal Wi-Fi atual em dBm (null se não estiver em Wi-Fi ou sem dado). */
+    @Suppress("DEPRECATION")
+    private fun wifiRssi(): Int? = try {
+        val wm = appCtx?.getSystemService(Context.WIFI_SERVICE) as? android.net.wifi.WifiManager
+        val r = wm?.connectionInfo?.rssi
+        if (r != null && r in -120..-1) r else null
+    } catch (_: Exception) { null }
+
+    val deviceName: String get() = "${Build.MANUFACTURER} ${Build.MODEL}"
+
+    /** Identificação estável do aparelho (vincula a vaga a este celular). */
+    @SuppressLint("HardwareIds")
+    fun initDeviceId(ctx: Context) {
+        Alerts.init(ctx)
+        appCtx = ctx.applicationContext
+        AppState.deviceName = deviceName
+        if (AppState.deviceId.isNotBlank()) return
+        val p = ctx.getSharedPreferences("tb", Context.MODE_PRIVATE)
+        var id = p.getString("deviceId", null)
+        if (id.isNullOrBlank()) {
+            id = Settings.Secure.getString(ctx.contentResolver, Settings.Secure.ANDROID_ID)
+                ?.takeIf { it.isNotBlank() && it != "9774d56d682e549c" }
+                ?: java.util.UUID.randomUUID().toString().replace("-", "")
+            p.edit().putString("deviceId", id).apply()
+        }
+        AppState.deviceId = id!!
+    }
+
+    fun post(ip: String, s: Session, path: String, body: JSONObject = JSONObject(), timeoutMs: Int = 4000): JSONObject {
+        body.put("key", s.key).put("deviceId", AppState.deviceId).put("device", deviceName)
+            .put("since", AppState.clientLastChat)
+        val c = URL("http://$ip:${s.ctlPort}$path").openConnection() as HttpURLConnection
+        try {
+            c.connectTimeout = timeoutMs
+            c.readTimeout = timeoutMs + 6000
+            c.requestMethod = "POST"
+            c.doOutput = true
+            c.useCaches = false
+            c.setRequestProperty("Content-Type", "application/json; charset=utf-8")
+            c.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
+            val code = c.responseCode
+            val txt = (if (code >= 400) c.errorStream else c.inputStream)?.use { String(it.readBytes(), Charsets.UTF_8) } ?: "{}"
+            val j = try { JSONObject(txt) } catch (_: Exception) { JSONObject() }
+            if (code == 403) throw AccessDenied(j.optString("err", "denied"))
+            if (code != 200) throw IllegalStateException(t("err.busy"))
+            merge(j)
+            return j
+        } finally {
+            c.disconnect()
+        }
+    }
+
+    private fun merge(j: JSONObject) {
+        val epoch = j.optLong("epoch", 0L)
+        val a = j.optJSONArray("messages")
+        val list = if (a == null) emptyList() else (0 until a.length()).map {
+            val o = a.getJSONObject(it)
+            ChatMsg(o.getInt("id"), o.optString("from"), o.optString("text"), o.optLong("time"),
+                o.optString("photo").ifBlank { null }, o.optString("kind", "text"), o.optString("uid"))
+        }
+        AppState.mergeClientChat(epoch, list)
+        j.optJSONArray("peers")?.let { pa ->
+            AppState.clientPeers.value = (0 until pa.length()).map {
+                val o = pa.getJSONObject(it)
+                Peer(o.getString("id"), o.optString("name"), if (o.has("rssi")) o.optInt("rssi") else null, o.optBoolean("online"))
+            }
+        }
+        if (j.optBoolean("ring")) Alerts.ring()
+    }
+
+    /** Procura a Base nos IPs do QR e nos gateways das redes locais. */
+    fun findHost(s: Session, extra: List<String>, fresh: Boolean): String? {
+        val list = (s.ips + extra).filter { it.isNotBlank() }.distinct()
+        for (ip in list) {
+            try {
+                post(ip, s, "/hello", JSONObject().put("fresh", fresh), timeoutMs = 2500)
+                return ip
+            } catch (e: AccessDenied) {
+                throw e
+            } catch (_: Exception) {
+                AppState.log(t("log.hello.fail", ip))
+            }
+        }
+        return null
+    }
+
+    @Volatile var lastRtt: Long = -1
+    fun ping(ip: String, s: Session, st: ClientStats) {
+        val t0 = System.currentTimeMillis()
+        val body = JSONObject().put("rtt", lastRtt)
+        wifiRssi()?.let { body.put("rssi", it) }
+        post(ip, s, "/ping", body.put("stats", JSONObject().put("txBytes", st.txBytes).put("rxBytes", st.rxBytes)))
+        lastRtt = System.currentTimeMillis() - t0
+        AppState.clientRtt.value = lastRtt
+    }
+
+    /** Envia foto (JPEG já reduzido) ao grupo via Base. */
+    fun sendPhoto(b64: String, caption: String, uid: String = "") {
+        val (ip, s) = target()
+        post(ip, s, "/send", JSONObject().put("type", "photo").put("photo", b64).put("text", caption).put("uid", uid), timeoutMs = 20000)
+    }
+
+    /** Baixa uma foto do grupo na Base (chamar fora da thread principal). */
+    fun fetchPhoto(photoId: String): ByteArray? = try {
+        val (ip, s) = target()
+        val q = "id=" + java.net.URLEncoder.encode(photoId, "UTF-8") +
+            "&d=" + java.net.URLEncoder.encode(AppState.deviceId, "UTF-8") +
+            "&k=" + java.net.URLEncoder.encode(s.key, "UTF-8")
+        val c = URL("http://$ip:${s.ctlPort}/photo?$q").openConnection() as HttpURLConnection
+        try {
+            c.connectTimeout = 4000; c.readTimeout = 15000
+            if (c.responseCode == 200) c.inputStream.use { it.readBytes() } else null
+        } finally { c.disconnect() }
+    } catch (_: Exception) { null }
+
+    fun sendBuzz(text: String, uid: String = "") {
+        val (ip, s) = target()
+        post(ip, s, "/send", JSONObject().put("type", "buzz").put("text", text).put("uid", uid))
+    }
+
+    /** Faz outro aparelho (ou a Base, target = "base") tocar e vibrar. */
+    fun sendRing(target: String) {
+        val (ip, s) = target()
+        post(ip, s, "/send", JSONObject().put("type", "ring").put("target", target))
+    }
+
+    private fun target(): Pair<String, Session> {
+        val s = AppState.clientSession.value ?: throw IllegalStateException(t("client.noSession"))
+        val ip = AppState.clientHostIp.value ?: throw IllegalStateException(t("client.notFound"))
+        return ip to s
+    }
+
+    /** Envia mensagem ao chat em grupo (chamar fora da thread principal). */
+    fun sendChat(text: String, uid: String = "") {
+        val (ip, s) = target()
+        post(ip, s, "/send", JSONObject().put("type", "chat").put("text", text).put("uid", uid), timeoutMs = 5000)
+    }
+
+    /** Envia link do mini navegador; a Base abre e devolve status/título. */
+    fun sendLink(url: String, title: String): JSONObject {
+        val (ip, s) = target()
+        return post(ip, s, "/send", JSONObject().put("type", "link").put("url", url).put("title", title), timeoutMs = 5000)
+    }
+
+    fun denyText(code: String): String = when (code) {
+        "full" -> t("deny.full")
+        "removed" -> t("deny.removed")
+        "key" -> t("deny.key")
+        else -> t("deny.other")
+    }
+}

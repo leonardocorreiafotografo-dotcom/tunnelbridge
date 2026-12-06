@@ -1,4 +1,4 @@
-# TunnelMesh
+# TunnelNet
 
 App Android único com dois modos:
 
@@ -7,7 +7,7 @@ App Android único com dois modos:
 
 ## Estrutura
 ```
-app/src/main/java/com/tunnelmesh/
+app/src/main/java/com/tunnelnet/
   MainActivity.kt          interface (Compose): início, Aparelho A, Aparelho B, mini navegador
   AppState.kt              estado/logs compartilhados
   Session.kt               conteúdo do QR Code
@@ -24,7 +24,7 @@ scripts/build-native.sh    compila o hev-socks5-tunnel com o NDK
 ```
 
 ## Compilar
-**GitHub Actions:** envie o projeto para um repositório; a aba *Actions* gera `TunnelMesh-apk` (debug e release, ambos assinados).
+**GitHub Actions:** envie o projeto para um repositório; a aba *Actions* gera `TunnelNet-apk` (debug e release, ambos assinados).
 
 **Local (Android Studio + NDK):**
 ```

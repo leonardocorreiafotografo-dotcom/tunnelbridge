@@ -5,15 +5,15 @@ plugins {
 }
 
 android {
-    namespace = "com.tunnelmesh"
+    namespace = "com.tunnelnet"
     compileSdk = 34
 
     defaultConfig {
-        applicationId = "com.tunnelmesh"
+        applicationId = "com.tunnelnet"
         minSdk = 26          // Android 8.0
         targetSdk = 34
-        versionCode = 16
-        versionName = "6.0.0"
+        versionCode = 17
+        versionName = "6.1.0"
     }
 
     signingConfigs {

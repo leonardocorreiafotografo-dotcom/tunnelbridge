@@ -1,0 +1,304 @@
+package com.tunnelnet.host
+
+import com.tunnelnet.AppState
+import com.tunnelnet.HostStats
+import java.io.BufferedInputStream
+import java.io.Closeable
+import java.io.DataInputStream
+import java.io.EOFException
+import java.io.InputStream
+import java.io.OutputStream
+import java.net.ConnectException
+import java.net.DatagramPacket
+import java.net.DatagramSocket
+import java.net.Inet6Address
+import java.net.InetAddress
+import java.net.InetSocketAddress
+import java.net.ServerSocket
+import java.net.Socket
+import java.net.SocketTimeoutException
+import java.net.UnknownHostException
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.atomic.AtomicLong
+import java.util.concurrent.atomic.AtomicReference
+
+/**
+ * Servidor SOCKS5 (RFC 1928 + usuário/senha RFC 1929), com CONNECT e UDP ASSOCIATE.
+ * Usuário = ID do aparelho cliente; senha = chave do QR. Conta tráfego por aparelho.
+ */
+class Socks5Server(
+    val port: Int,
+    private val auth: (String, String) -> Boolean,
+) {
+    class UserStats {
+        val up = AtomicLong(0)
+        val down = AtomicLong(0)
+        @Volatile var ip: String = ""
+    }
+
+    @Volatile private var running = false
+    private var server: ServerSocket? = null
+    private val pool = Executors.newCachedThreadPool()
+    private val open: MutableSet<Closeable> = ConcurrentHashMap.newKeySet()
+    private val byUser = ConcurrentHashMap<String, MutableSet<Closeable>>()
+    private val users = ConcurrentHashMap<String, UserStats>()
+
+    private val activeTcp = AtomicInteger(0)
+    private val activeUdp = AtomicInteger(0)
+    private val total = AtomicLong(0)
+    private val up = AtomicLong(0)
+    private val down = AtomicLong(0)
+
+    fun start() {
+        val ss = ServerSocket()
+        ss.reuseAddress = true
+        ss.bind(InetSocketAddress(port), 256)
+        server = ss
+        running = true
+        pool.execute {
+            while (running) {
+                try {
+                    val c = ss.accept()
+                    pool.execute { handle(c) }
+                } catch (e: Exception) {
+                    if (running) AppState.log("SOCKS: ${e.message}")
+                }
+            }
+        }
+    }
+
+    fun stop() {
+        running = false
+        try { server?.close() } catch (_: Exception) { }
+        for (c in open.toList()) try { c.close() } catch (_: Exception) { }
+        open.clear()
+        pool.shutdownNow()
+    }
+
+    fun stats() = HostStats(activeTcp.get(), activeUdp.get(), total.get(), up.get(), down.get())
+
+    fun userStats(): Map<String, UserStats> = users
+
+    private fun track(c: Closeable) = open.add(c)
+    private fun close(vararg cs: Closeable?) {
+        for (c in cs) if (c != null) {
+            open.remove(c)
+            try { c.close() } catch (_: Exception) { }
+        }
+    }
+
+    private fun userSet(u: String): MutableSet<Closeable> = byUser.getOrPut(u) { ConcurrentHashMap.newKeySet() }
+
+    /** Fecha as conexões de aparelhos que deixaram de ser válidos. Retorna os IDs derrubados. */
+    fun enforce(valid: (String) -> Boolean): List<String> {
+        val cut = mutableListOf<String>()
+        for ((u, set) in byUser) {
+            set.removeAll { (it is Socket && it.isClosed) || (it is DatagramSocket && it.isClosed) }
+            if (set.isEmpty()) { byUser.remove(u); continue }
+            if (!valid(u)) {
+                for (c in set.toList()) close(c)
+                byUser.remove(u)
+                cut += u
+            }
+        }
+        return cut
+    }
+
+    private fun handle(client: Socket) {
+        track(client)
+        try {
+            client.tcpNoDelay = true
+            client.keepAlive = true
+            client.soTimeout = 20_000
+            val inp = DataInputStream(BufferedInputStream(client.getInputStream(), 16 * 1024))
+            val out = client.getOutputStream()
+
+            if (inp.readUnsignedByte() != 5) { close(client); return }
+            val n = inp.readUnsignedByte()
+            val methods = ByteArray(n).also { inp.readFully(it) }
+            if (!methods.contains(2.toByte())) {
+                out.write(byteArrayOf(5, 0xFF.toByte())); out.flush(); close(client); return
+            }
+            out.write(byteArrayOf(5, 2)); out.flush()
+
+            inp.readUnsignedByte()
+            val u = String(ByteArray(inp.readUnsignedByte()).also { inp.readFully(it) })
+            val p = String(ByteArray(inp.readUnsignedByte()).also { inp.readFully(it) })
+            if (!auth(u, p)) {
+                out.write(byteArrayOf(1, 1)); out.flush()
+                close(client); return
+            }
+            out.write(byteArrayOf(1, 0)); out.flush()
+            val us = users.getOrPut(u) { UserStats() }
+            us.ip = client.inetAddress.hostAddress ?: ""
+            userSet(u).add(client)
+
+            if (inp.readUnsignedByte() != 5) { close(client); return }
+            val cmd = inp.readUnsignedByte()
+            inp.readUnsignedByte()
+            val dst = readAddress(inp)
+            val dstPort = inp.readUnsignedShort()
+
+            when (cmd) {
+                1 -> doConnect(client, inp, out, dst, dstPort, u, us)
+                3 -> doUdp(client, inp, out, u, us)
+                else -> { reply(out, 7); close(client) }
+            }
+        } catch (_: EOFException) {
+            close(client)
+        } catch (_: Exception) {
+            close(client)
+        }
+    }
+
+    private fun readAddress(inp: DataInputStream): String = when (inp.readUnsignedByte()) {
+        1 -> InetAddress.getByAddress(ByteArray(4).also { inp.readFully(it) }).hostAddress!!
+        3 -> String(ByteArray(inp.readUnsignedByte()).also { inp.readFully(it) })
+        4 -> InetAddress.getByAddress(ByteArray(16).also { inp.readFully(it) }).hostAddress!!
+        else -> throw IllegalStateException("ATYP")
+    }
+
+    private fun reply(out: OutputStream, rep: Int, addr: InetAddress? = null, port: Int = 0) {
+        val a = addr ?: InetAddress.getByAddress(byteArrayOf(0, 0, 0, 0))
+        val ab = a.address
+        val atyp: Byte = if (ab.size == 16) 4 else 1
+        val msg = byteArrayOf(5, rep.toByte(), 0, atyp) + ab + byteArrayOf((port shr 8).toByte(), port.toByte())
+        out.write(msg); out.flush()
+    }
+
+    // ---------------- TCP ----------------
+    private fun doConnect(client: Socket, inp: InputStream, out: OutputStream, host: String, port: Int,
+                          user: String, us: UserStats) {
+        val remote = Socket()
+        track(remote)
+        userSet(user).add(remote)
+        try {
+            remote.tcpNoDelay = true
+            remote.keepAlive = true
+            remote.connect(InetSocketAddress(InetAddress.getByName(host), port), 12_000)
+        } catch (e: Exception) {
+            val code = when (e) {
+                is UnknownHostException -> 4
+                is ConnectException -> 5
+                is SocketTimeoutException -> 4
+                else -> 1
+            }
+            try { reply(out, code) } catch (_: Exception) { }
+            close(remote, client)
+            return
+        }
+        reply(out, 0, remote.localAddress, remote.localPort)
+        client.soTimeout = 0
+        total.incrementAndGet()
+        activeTcp.incrementAndGet()
+
+        val done = AtomicInteger(0)
+        val finish = {
+            if (done.incrementAndGet() == 2) {
+                close(remote, client)
+                activeTcp.decrementAndGet()
+            }
+        }
+        pool.execute {
+            pump(inp, remote.getOutputStream(), up, us.up)
+            try { remote.shutdownOutput() } catch (_: Exception) { }
+            finish()
+        }
+        pump(remote.getInputStream(), out, down, us.down)
+        try { client.shutdownOutput() } catch (_: Exception) { }
+        finish()
+    }
+
+    private fun pump(src: InputStream, dst: OutputStream, a: AtomicLong, b: AtomicLong) {
+        val buf = ByteArray(32 * 1024)
+        try {
+            while (true) {
+                val r = src.read(buf)
+                if (r < 0) break
+                dst.write(buf, 0, r)
+                dst.flush()
+                a.addAndGet(r.toLong())
+                b.addAndGet(r.toLong())
+            }
+        } catch (_: Exception) { }
+    }
+
+    // ---------------- UDP ASSOCIATE ----------------
+    private fun doUdp(client: Socket, inp: InputStream, out: OutputStream, user: String, us: UserStats) {
+        val local = DatagramSocket(InetSocketAddress(client.localAddress, 0))
+        val remote = DatagramSocket()
+        track(local); track(remote)
+        userSet(user).add(local); userSet(user).add(remote)
+        reply(out, 0, client.localAddress, local.localPort)
+        client.soTimeout = 0
+        activeUdp.incrementAndGet()
+        total.incrementAndGet()
+
+        val clientIp = client.inetAddress
+        val clientAddr = AtomicReference<InetSocketAddress?>(null)
+
+        pool.execute {
+            val buf = ByteArray(65535)
+            val pkt = DatagramPacket(buf, buf.size)
+            try {
+                while (true) {
+                    pkt.setData(buf, 0, buf.size)
+                    local.receive(pkt)
+                    if (pkt.address != clientIp) continue
+                    clientAddr.set(InetSocketAddress(pkt.address, pkt.port))
+                    val d = pkt.data
+                    val len = pkt.length
+                    if (len < 10 || d[2].toInt() != 0) continue
+                    var off = 4
+                    val target: InetAddress = when (d[3].toInt()) {
+                        1 -> InetAddress.getByAddress(d.copyOfRange(off, off + 4)).also { off += 4 }
+                        4 -> InetAddress.getByAddress(d.copyOfRange(off, off + 16)).also { off += 16 }
+                        3 -> {
+                            val l = d[off].toInt() and 0xff
+                            val h = String(d, off + 1, l)
+                            off += 1 + l
+                            try { InetAddress.getByName(h) } catch (_: Exception) { continue }
+                        }
+                        else -> continue
+                    }
+                    val p = ((d[off].toInt() and 0xff) shl 8) or (d[off + 1].toInt() and 0xff)
+                    off += 2
+                    if (off > len) continue
+                    try {
+                        remote.send(DatagramPacket(d, off, len - off, target, p))
+                        up.addAndGet((len - off).toLong())
+                        us.up.addAndGet((len - off).toLong())
+                    } catch (_: Exception) { }
+                }
+            } catch (_: Exception) { }
+        }
+
+        pool.execute {
+            val buf = ByteArray(65535)
+            val pkt = DatagramPacket(buf, buf.size)
+            try {
+                while (true) {
+                    pkt.setData(buf, 0, buf.size)
+                    remote.receive(pkt)
+                    val dest = clientAddr.get() ?: continue
+                    val a = pkt.address
+                    val atyp: Byte = if (a is Inet6Address) 4 else 1
+                    val hdr = byteArrayOf(0, 0, 0, atyp) + a.address +
+                        byteArrayOf((pkt.port shr 8).toByte(), pkt.port.toByte())
+                    val data = hdr + pkt.data.copyOfRange(0, pkt.length)
+                    try {
+                        local.send(DatagramPacket(data, data.size, dest))
+                        down.addAndGet(pkt.length.toLong())
+                        us.down.addAndGet(pkt.length.toLong())
+                    } catch (_: Exception) { }
+                }
+            } catch (_: Exception) { }
+        }
+
+        try { while (inp.read() >= 0) { } } catch (_: Exception) { }
+        close(local, remote, client)
+        activeUdp.decrementAndGet()
+    }
+}
