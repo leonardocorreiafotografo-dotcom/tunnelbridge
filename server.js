@@ -58,13 +58,21 @@ async function issueLicense(orderId) {
 
 // ---------------------------------------------------------------- rotas
 
+/** Só dígitos; 11 (CPF) ou 14 (CNPJ). Não confere dígito verificador, só o formato. */
+function validDoc(doc) {
+  const d = String(doc || '').replace(/\D/g, '');
+  return d.length === 11 || d.length === 14 ? d : null;
+}
+
 async function handleCreateOrder(req, res, body) {
   let input;
   try { input = JSON.parse(body); } catch (_) { return send(res, 400, { error: 'json inválido' }); }
-  const { deviceId, region, email } = input;
+  const { deviceId, region, email, cpfCnpj } = input;
   if (!deviceId || !license.decodeDeviceId(deviceId)) return send(res, 400, { error: 'deviceId inválido' });
   if (region !== 'br' && region !== 'intl') return send(res, 400, { error: 'region deve ser "br" ou "intl"' });
   if (region === 'intl' && !email) return send(res, 400, { error: 'email obrigatório no exterior' });
+  const payerDocument = region === 'br' ? validDoc(cpfCnpj) : null;
+  if (region === 'br' && !payerDocument) return send(res, 400, { error: 'cpfCnpj obrigatório e deve ter 11 (CPF) ou 14 (CNPJ) dígitos' });
 
   const order = {
     id: newOrderId(),
@@ -79,7 +87,7 @@ async function handleCreateOrder(req, res, body) {
 
   try {
     if (region === 'br') {
-      const charge = await pixgo.createCharge({ orderId: order.id, amountBRL: env.PRICE_BRL });
+      const charge = await pixgo.createCharge({ orderId: order.id, amountBRL: env.PRICE_BRL, payerDocument });
       await store.update(order.id, { providerChargeId: charge.providerChargeId });
       return send(res, 200, { orderId: order.id, pix: { copyPaste: charge.copyPaste, qrImageBase64: charge.qrImageBase64 } });
     } else {
