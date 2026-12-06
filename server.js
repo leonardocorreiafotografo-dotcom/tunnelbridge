@@ -88,6 +88,15 @@ async function handleCreateOrder(req, res, body) {
       return send(res, 200, { orderId: order.id, checkoutUrl: chk.checkoutUrl });
     }
   } catch (e) {
+    // Em modo teste, a PixGo/Onramp Pay ainda não estão configuradas de verdade — deixa o
+    // pedido criado mesmo assim, pra testar com POST /test/pay (sem cobrança real nenhuma).
+    if (env.TEST_MODE) {
+      return send(res, 200, {
+        orderId: order.id,
+        testMode: true,
+        note: 'PixGo/Onramp Pay ainda não configuradas — chame POST /test/pay com {"orderId":"' + order.id + '"} para simular o pagamento.',
+      });
+    }
     await store.update(order.id, { status: 'error', error: String(e.message || e) });
     return send(res, 502, { error: 'falha ao criar cobrança: ' + (e.message || e) });
   }
@@ -117,6 +126,23 @@ async function handlePixgoWebhook(req, res, rawBody) {
   }
   await issueLicense(order.id);
   return send(res, 200, { ok: true });
+}
+
+/** Só existe com TEST_MODE=true: marca um pedido como pago na hora, sem precisar de
+ * PixGo/Onramp Pay — para o Leonardo testar a compra de ponta a ponta sozinho, como
+ * "criador". Gera uma licença REAL e válida (assinada com a CREATOR_PASSWORD de verdade). */
+async function handleTestPay(req, res, rawBody) {
+  let body;
+  try { body = JSON.parse(rawBody || '{}'); } catch (_) { return send(res, 400, { error: 'json inválido' }); }
+  const { orderId } = body;
+  const order = orderId && store.get(orderId);
+  if (!order) return send(res, 404, { error: 'pedido não encontrado' });
+  try {
+    const updated = await issueLicense(order.id);
+    return send(res, 200, { ok: true, status: updated.status, licenseCode: updated.licenseCode });
+  } catch (e) {
+    return send(res, 500, { error: String(e.message || e) });
+  }
 }
 
 async function handleOnrampWebhook(req, res, rawBody) {
@@ -154,6 +180,10 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'POST' && url.pathname === '/webhooks/onramp') {
       const raw = await readBody(req);
       return await handleOnrampWebhook(req, res, raw);
+    }
+    if (req.method === 'POST' && url.pathname === '/test/pay' && env.TEST_MODE) {
+      const raw = await readBody(req);
+      return await handleTestPay(req, res, raw);
     }
     return send(res, 404, { error: 'não encontrado' });
   } catch (e) {

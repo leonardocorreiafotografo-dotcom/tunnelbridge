@@ -1,4 +1,4 @@
-# TunnelBridge — servidor de licenças (Pix + cartão/cripto exterior)
+# TunnelMesh — servidor de licenças (Pix + cartão/cripto exterior)
 
 Recebe o pedido de compra do app, gera a cobrança (Pix no Brasil via PixGo, cartão via
 Onramp Pay/MoonPay no exterior), e assim que o pagamento é confirmado — pelo webhook,
@@ -41,6 +41,12 @@ npm start
 - `GET /orders/:id` — `{ status, licenseCode }`; o app fica chamando esta rota a cada
   poucos segundos até `status === "paid"` e pega o código na hora.
 - `POST /webhooks/pixgo` / `POST /webhooks/onramp` — chamadas pelos provedores.
+- `POST /test/pay` — **só existe com `TEST_MODE=true`**. Recebe `{ orderId }` e marca o
+  pedido como pago na hora, pulando PixGo/Onramp Pay — gera uma licença REAL e válida
+  (assinada com a `CREATOR_PASSWORD` de verdade). Serve pra testar o app inteiro (compra →
+  ativação → contagem dos dias) sem precisar das credenciais dos provedores ainda. **Nunca
+  deixar `TEST_MODE=true` depois que o app for vendido de verdade** — qualquer um que
+  souber a URL poderia gerar licença de graça.
 
 ## Implantar na mesma Hostinger do drdetector.com.br
 Rodar como um app Node.js dentro do mesmo plano, com as variáveis de ambiente acima

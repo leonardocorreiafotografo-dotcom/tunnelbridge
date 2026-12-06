@@ -14,6 +14,11 @@ module.exports = {
   PORT: parseInt(req('PORT', '3000'), 10),
   PUBLIC_BASE_URL: req('PUBLIC_BASE_URL', 'http://localhost:3000'),
 
+  // Modo teste: liga a rota /test/pay, que marca um pedido como pago na hora (sem precisar
+  // de PixGo/Onramp Pay configurados) — só pra testar o fluxo de compra de ponta a ponta.
+  // NUNCA deixar "true" depois que o app for vendido de verdade.
+  TEST_MODE: req('TEST_MODE', 'false') === 'true',
+
   // Senha do criador — a MESMA senha usada no gerador de licença dentro do app.
   // Fica só aqui, como variável de ambiente do servidor; nunca no código.
   CREATOR_PASSWORD: req('CREATOR_PASSWORD'),
