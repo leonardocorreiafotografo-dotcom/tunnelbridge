@@ -34,6 +34,7 @@ object PurchaseApi {
         val name: String,
         val nights: Int,
         val maxClients: Int,
+        val maxChat: Int,
         val priceBRL: String,
         val priceUSD: String,
     )
@@ -85,6 +86,7 @@ object PurchaseApi {
                 name = o.optString("name", "Plano"),
                 nights = o.optInt("nights", 0),
                 maxClients = o.optInt("maxClients", 0),
+                maxChat = o.optInt("maxChat", o.optInt("maxClients", 0)),
                 priceBRL = o.optString("priceBRL", "0"),
                 priceUSD = o.optString("priceUSD", "0"),
             )

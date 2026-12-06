@@ -73,6 +73,7 @@ function handleOrdersList(req, res) {
       planName: o.planName,
       nights: o.nights,
       maxClients: o.maxClients,
+      maxChat: o.maxChat,
       priceBRL: o.priceBRL,
       priceUSD: o.priceUSD,
       status: o.status,
@@ -228,7 +229,7 @@ async function renderPlans() {
     <tr>
       <td>\${p.name}</td>
       <td>\${p.nights} noites</td>
-      <td>\${p.maxClients} aparelhos</td>
+      <td>\${p.maxClients} internet / \${p.maxChat || p.maxClients} chat</td>
       <td>R$ \${p.priceBRL} / US$ \${p.priceUSD}</td>
       <td>\${p.active ? '<span class="pill ok">ativo</span>' : '<span class="pill muted">inativo</span>'}</td>
       <td class="row-actions">
@@ -244,18 +245,20 @@ async function renderPlans() {
     <form class="inline" onsubmit="return createPlan(event)">
       <input type="text" name="name" placeholder="Nome (ex: 10 noites)" required>
       <input type="number" name="nights" placeholder="Noites" min="1" required>
-      <input type="number" name="maxClients" placeholder="Aparelhos" min="1" required>
+      <input type="number" name="maxClients" placeholder="Aparelhos c/ internet" min="1" required>
+      <input type="number" name="maxChat" placeholder="Aparelhos no chat (≥ internet)" min="1">
       <input type="text" name="priceBRL" placeholder="Preço R$" required>
       <input type="text" name="priceUSD" placeholder="Preço US$" required>
       <button class="btn" type="submit">Criar plano</button>
-    </form>\`;
+    </form>
+    <p class="muted-text" style="margin-top:8px">"Aparelhos c/ internet" é quantos compartilham a internet da Base ao mesmo tempo. "Aparelhos no chat" pode ser maior — o app reveza sozinho quem está usando a internet entre quem está no grupo. Deixe em branco para igualar ao de internet.</p>\`;
 }
 window.toggleActive = async (id, active) => { await api('/plans/' + id, { method: 'PUT', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ active }) }); renderPlans(); };
 window.deletePlan = async (id) => { if (!confirm('Excluir este plano?')) return; await api('/plans/' + id, { method: 'DELETE' }); renderPlans(); };
 window.createPlan = (ev) => {
   ev.preventDefault();
   const f = ev.target;
-  const body = { name: f.name.value, nights: f.nights.value, maxClients: f.maxClients.value, priceBRL: f.priceBRL.value, priceUSD: f.priceUSD.value, active: true };
+  const body = { name: f.name.value, nights: f.nights.value, maxClients: f.maxClients.value, maxChat: f.maxChat.value || f.maxClients.value, priceBRL: f.priceBRL.value, priceUSD: f.priceUSD.value, active: true };
   api('/plans', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(body) }).then(() => renderPlans());
   return false;
 };

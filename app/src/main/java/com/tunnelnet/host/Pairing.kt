@@ -17,9 +17,22 @@ object Pairing {
     private var prefs: SharedPreferences? = null
     val devices = MutableStateFlow<List<Paired>>(emptyList())
 
-    /** Vagas permitidas (definido pela licença/teste). */
+    /** Vagas de chat/grupo (quantos aparelhos podem entrar e conversar; definido pela licença/teste). */
     @Volatile var limitProvider: () -> Int = { 4 }
     fun limit(): Int = limitProvider()
+
+    /** Vagas de internet (quantos desses aparelhos usam a internet da Base ao mesmo tempo). */
+    @Volatile var netLimitProvider: () -> Int = { limitProvider() }
+    fun netLimit(): Int = netLimitProvider()
+
+    /**
+     * Quais aparelhos pareados estão liberados pra internet AGORA — recalculado pelo
+     * HostService a cada tick com base em quem está ativo. Quando o chat aceita mais
+     * gente do que a internet aguenta ao mesmo tempo, os mais ativos no momento ficam
+     * com a vaga; quem desconecta libera pro próximo do grupo que estiver ativo.
+     */
+    @Volatile var netAllowedIds: Set<String> = emptySet()
+    fun netAllowed(id: String): Boolean = netAllowedIds.contains(id)
 
     @Synchronized
     fun init(ctx: Context) {

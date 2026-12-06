@@ -648,6 +648,10 @@ fun HostPanel(onBack: () -> Unit, mode: LicenseManager.Mode, now: Long) {
                                     if (i > 0) HorizontalDivider(Modifier.padding(vertical = 6.dp))
                                     Text(name, fontWeight = FontWeight.Bold)
                                     StatusPill(if (online) t("dev.online") else t("dev.offline"), if (online) Green else Grey)
+                                    if (online && Pairing.netLimit() < limit) {
+                                        val netOn = Pairing.netAllowed(p.deviceId)
+                                        Text(if (netOn) t("dev.netOn") else t("dev.netOff"), fontSize = 12.sp, color = if (netOn) Green else Amber)
+                                    }
                                     if (v != null && v.ip.isNotBlank()) Text(t("dev.ip", v.ip), fontSize = 13.sp)
                                     if (v != null && v.since > 0L) Text(t("dev.since", AppState.hhmm(v.since)), fontSize = 13.sp)
                                     Text(t("dev.traffic", NetUtils.human(v?.up ?: 0L), NetUtils.human(v?.down ?: 0L)), fontSize = 13.sp)
@@ -906,12 +910,13 @@ fun GeneratorSection() {
     var friendId by remember { mutableStateOf("") }
     var nights by remember { mutableStateOf(10) }
     var maxClients by remember { mutableStateOf(4) }
+    var chatLimit by remember { mutableStateOf(4) }
     var deadline by remember { mutableStateOf(30) }
     var genErr by remember { mutableStateOf<String?>(null) }
     var created by remember { mutableStateOf<IssuedLicense?>(null) }
 
     fun licenseText(it: IssuedLicense) = t(
-        "gen.share", it.name, it.nights, it.maxClients,
+        "gen.share", it.name, it.nights, it.maxClients, it.chatLimit,
         LicenseManager.day(it.created + it.deadlineDays * 86_400_000L),
         LicenseCore.prettyDeviceId(it.deviceId), it.code,
     )
@@ -953,9 +958,15 @@ fun GeneratorSection() {
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(t("gen.devices"), fontWeight = FontWeight.SemiBold)
-            OutlinedButton(onClick = { if (maxClients > 1) maxClients-- }) { Text("−") }
+            OutlinedButton(onClick = { if (maxClients > 1) { maxClients--; if (chatLimit < maxClients) chatLimit = maxClients } }) { Text("−") }
             Text("  $maxClients  ", fontSize = 18.sp, fontWeight = FontWeight.Bold)
-            OutlinedButton(onClick = { if (maxClients < 10) maxClients++ }) { Text("+") }
+            OutlinedButton(onClick = { if (maxClients < 10) { maxClients++; if (chatLimit < maxClients) chatLimit = maxClients } } ) { Text("+") }
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(t("gen.chat"), fontWeight = FontWeight.SemiBold)
+            OutlinedButton(onClick = { if (chatLimit > maxClients) chatLimit-- }) { Text("−") }
+            Text("  $chatLimit  ", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            OutlinedButton(onClick = { if (chatLimit < 30) chatLimit++ }) { Text("+") }
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(t("gen.deadline"), fontWeight = FontWeight.SemiBold)
@@ -969,7 +980,7 @@ fun GeneratorSection() {
         genErr?.let { Text(it, color = Red, fontSize = 13.sp) }
         Button(onClick = {
             try {
-                created = LicenseManager.generate(name, LicenseManager.extractDeviceId(friendId), nights, deadline, maxClients)
+                created = LicenseManager.generate(name, LicenseManager.extractDeviceId(friendId), nights, deadline, maxClients, chatLimit)
                 name = ""; friendId = ""
             } catch (e: Exception) { genErr = e.message ?: "erro" }
         }, modifier = Modifier.fillMaxWidth()) { Text(t("gen.btn")) }
@@ -979,7 +990,7 @@ fun GeneratorSection() {
             Text(t("gen.issued"), fontWeight = FontWeight.SemiBold)
             issued.forEach { item ->
                 Spacer(Modifier.height(6.dp))
-                Text(t("gen.item", item.name, item.nights, item.maxClients), fontWeight = FontWeight.Bold)
+                Text(t("gen.item", item.name, item.nights, item.maxClients, item.chatLimit), fontWeight = FontWeight.Bold)
                 Text(t("gen.item.sub", LicenseCore.prettyDeviceId(item.deviceId), LicenseManager.dayTime(item.created)),
                     fontSize = 12.sp, color = Color.Gray)
                 Row {
@@ -996,7 +1007,7 @@ fun GeneratorSection() {
             title = { Text(t("gen.created")) },
             text = {
                 Column {
-                    Text(t("gen.item", c.name, c.nights, c.maxClients))
+                    Text(t("gen.item", c.name, c.nights, c.maxClients, c.chatLimit))
                     Spacer(Modifier.height(6.dp))
                     Text(c.code, fontFamily = FontFamily.Monospace, fontSize = 11.sp)
                 }

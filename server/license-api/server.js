@@ -67,6 +67,7 @@ async function issueLicense(orderId) {
     issuedAtMillis: Date.now(), // a contagem dos dias começa agora, no momento do pagamento
     deadlineDays: env.PLAN_DEADLINE_DAYS,
     maxClients: order.maxClients,
+    maxChat: order.maxChat,
   });
   return store.update(orderId, { status: 'paid', licenseCode: code, paidAt: Date.now() });
 }
@@ -100,6 +101,7 @@ async function handleCreateOrder(req, res, body) {
     planName: chosenPlan.name,
     nights: chosenPlan.nights,
     maxClients: chosenPlan.maxClients,
+    maxChat: chosenPlan.maxChat || chosenPlan.maxClients,
     priceBRL: chosenPlan.priceBRL,
     priceUSD: chosenPlan.priceUSD,
     status: 'pending',
@@ -192,7 +194,8 @@ async function handleOnrampWebhook(req, res, rawBody) {
 
 function handlePlansPublic(req, res) {
   const list = plans.listActive().map((p) => ({
-    id: p.id, name: p.name, nights: p.nights, maxClients: p.maxClients, priceBRL: p.priceBRL, priceUSD: p.priceUSD,
+    id: p.id, name: p.name, nights: p.nights, maxClients: p.maxClients, maxChat: p.maxChat || p.maxClients,
+    priceBRL: p.priceBRL, priceUSD: p.priceUSD,
   }));
   return send(res, 200, list);
 }

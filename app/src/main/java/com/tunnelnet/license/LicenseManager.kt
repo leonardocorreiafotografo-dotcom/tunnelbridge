@@ -22,11 +22,12 @@ import java.util.TimeZone
 
 /** Licença deste aparelho Base. start = 0 enquanto não foi tocado "Iniciar" pela primeira vez. */
 data class ActiveLicense(val serial: Int, val nights: Int, val maxClients: Int,
-                         val activatedAt: Long, val start: Long, val end: Long)
+                         val activatedAt: Long, val start: Long, val end: Long, val chatLimit: Int = maxClients)
 
 /** Código gerado pelo criador (histórico local). */
 data class IssuedLicense(val serial: Int, val name: String, val deviceId: String, val nights: Int,
-                         val deadlineDays: Int, val created: Long, val code: String, val maxClients: Int)
+                         val deadlineDays: Int, val created: Long, val code: String, val maxClients: Int,
+                         val chatLimit: Int = maxClients)
 
 /**
  * Regras:
@@ -41,6 +42,7 @@ object LicenseManager {
     const val TRIAL_BYTES = 50L * 1024 * 1024
     const val TRIAL_CLIENTS = 1
     const val CREATOR_CLIENTS = 10
+    const val CREATOR_CHAT = 30
 
     private var prefs: SharedPreferences? = null
     lateinit var deviceId: String
@@ -64,8 +66,9 @@ object LicenseManager {
         active.value = p.getString("active2", null)?.let {
             try {
                 val o = JSONObject(it)
-                ActiveLicense(o.getInt("serial"), o.getInt("nights"), o.getInt("max"),
-                    o.getLong("activatedAt"), o.getLong("start"), o.getLong("end"))
+                val max = o.getInt("max")
+                ActiveLicense(o.getInt("serial"), o.getInt("nights"), max,
+                    o.getLong("activatedAt"), o.getLong("start"), o.getLong("end"), o.optInt("chat", max))
             } catch (_: Exception) { null }
         }
         trialStart.value = p.getLong("trialStart", 0L)
@@ -73,7 +76,8 @@ object LicenseManager {
         trialBytes.value = p.getLong("trialBytes", 0L)
         issued.value = loadIssued(p)
         val app = ctx.applicationContext
-        Pairing.limitProvider = { maxClients(app) }
+        Pairing.limitProvider = { chatLimit(app) }
+        Pairing.netLimitProvider = { maxClients(app) }
         Telemetry.pingInstalledOnce(app, deviceId)
     }
 
@@ -137,9 +141,18 @@ object LicenseManager {
         return Mode.NONE
     }
 
+    /** Quantos aparelhos usam a internet da Base ao mesmo tempo (além da Base). */
     fun maxClients(ctx: Context): Int = when (mode(ctx)) {
         Mode.CREATOR -> CREATOR_CLIENTS
         Mode.LICENSE -> active.value?.maxClients ?: 0
+        Mode.TRIAL -> TRIAL_CLIENTS
+        Mode.NONE -> 0
+    }
+
+    /** Quantos aparelhos no total podem entrar no grupo/chat (pode ser maior que maxClients). */
+    fun chatLimit(ctx: Context): Int = when (mode(ctx)) {
+        Mode.CREATOR -> CREATOR_CHAT
+        Mode.LICENSE -> active.value?.chatLimit ?: 0
         Mode.TRIAL -> TRIAL_CLIENTS
         Mode.NONE -> 0
     }
@@ -159,7 +172,7 @@ object LicenseManager {
 
     private fun saveActive(a: ActiveLicense) {
         prefs?.edit()?.putString("active2", JSONObject().put("serial", a.serial).put("nights", a.nights)
-            .put("max", a.maxClients).put("activatedAt", a.activatedAt).put("start", a.start)
+            .put("max", a.maxClients).put("chat", a.chatLimit).put("activatedAt", a.activatedAt).put("start", a.start)
             .put("end", a.end).toString())?.apply()
         active.value = a
     }
@@ -220,7 +233,7 @@ object LicenseManager {
         if (st == LState.PENDING || st == LState.ACTIVE) return t("lic.err.hasActive")
         val used = usedSerials() + l.serial
         prefs?.edit()?.putString("used", JSONArray(used.toList()).toString())?.apply()
-        saveActive(ActiveLicense(l.serial, l.nights, l.maxClients, now(), 0L, 0L))
+        saveActive(ActiveLicense(l.serial, l.nights, l.maxClients, now(), 0L, 0L, l.chatLimit))
         AppState.log(t("log.lic.activated", l.nights, l.maxClients))
         return null
     }
@@ -239,16 +252,16 @@ object LicenseManager {
     } catch (_: Exception) { false }
 
     @Synchronized
-    fun generate(name: String, friendDeviceId: String, nights: Int, deadlineDays: Int, maxClients: Int): IssuedLicense {
+    fun generate(name: String, friendDeviceId: String, nights: Int, deadlineDays: Int, maxClients: Int, chatLimit: Int = maxClients): IssuedLicense {
         val key = creatorKey ?: throw IllegalStateException(t("gen.err.locked"))
         if (LicenseCore.decodeDeviceId(friendDeviceId) == null) throw IllegalArgumentException(t("gen.err.id"))
         var serial: Int
         do { serial = SecureRandom().nextInt() } while (issued.value.any { it.serial == serial })
         val cur = now()
         val localAsUtc = cur + TimeZone.getDefault().getOffset(cur)
-        val code = LicenseCore.generate(key, friendDeviceId, serial, nights, localAsUtc, deadlineDays, maxClients)
+        val code = LicenseCore.generate(key, friendDeviceId, serial, nights, localAsUtc, deadlineDays, maxClients, chatLimit)
         val item = IssuedLicense(serial, name.trim().ifBlank { "-" }, LicenseCore.normalize(friendDeviceId),
-            nights, deadlineDays, cur, code, maxClients)
+            nights, deadlineDays, cur, code, maxClients, chatLimit)
         saveIssued(listOf(item) + issued.value)
         return item
     }
@@ -260,7 +273,7 @@ object LicenseManager {
         list.forEach {
             arr.put(JSONObject().put("serial", it.serial).put("name", it.name).put("deviceId", it.deviceId)
                 .put("nights", it.nights).put("deadlineDays", it.deadlineDays).put("created", it.created)
-                .put("code", it.code).put("max", it.maxClients))
+                .put("code", it.code).put("max", it.maxClients).put("chat", it.chatLimit))
         }
         prefs?.edit()?.putString("issued2", arr.toString())?.apply()
         issued.value = list
@@ -270,8 +283,9 @@ object LicenseManager {
         val a = JSONArray(p.getString("issued2", "[]"))
         (0 until a.length()).map {
             val o = a.getJSONObject(it)
+            val max = o.optInt("max", 4)
             IssuedLicense(o.getInt("serial"), o.optString("name"), o.getString("deviceId"), o.getInt("nights"),
-                o.getInt("deadlineDays"), o.getLong("created"), o.getString("code"), o.optInt("max", 4))
+                o.getInt("deadlineDays"), o.getLong("created"), o.getString("code"), max, o.optInt("chat", max))
         }
     } catch (_: Exception) { emptyList() }
 

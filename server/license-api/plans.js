@@ -1,27 +1,39 @@
 'use strict';
 // Planos de licença (dias, quantidade de aparelhos, preço) — editáveis no painel de
-// administração. Na primeira execução, semeia um plano "Padrão" a partir dos valores
-// que já existiam fixos em env.js, pra não quebrar quem já estava usando.
+// administração. Cada plano tem dois limites de aparelhos:
+//  - maxClients: quantos aparelhos podem usar a internet da Base AO MESMO TEMPO
+//    (além da própria Base). Ex.: 3 = Base + 3 usando internet juntos.
+//  - maxChat: quantos aparelhos no total podem entrar no grupo e usar o chat/mesh
+//    (além da Base). Pode ser maior que maxClients: nesse caso, o chat aceita mais
+//    gente do que a internet aguenta ao mesmo tempo, e o app reveza sozinho quem
+//    está usando a internet (quem desconecta libera a vaga pro próximo do grupo
+//    que estiver ativo). Nunca pode ser menor que maxClients.
+//
+// Na primeira execução, semeia os dois planos padrão. Em instalações que já tinham
+// o plano "Padrão" antigo (antes de existirem planos múltiplos), ele é desativado
+// mas não apagado — pedidos antigos continuam com os valores que já tinham.
 
 const crypto = require('crypto');
-const env = require('./env');
 const { makeStore } = require('./store');
 
 const plansStore = makeStore('plans');
 
-function ensureSeeded() {
-  if (plansStore.list().length > 0) return;
-  const id = 'plano-padrao';
+function seedDefault(id, name, nights, maxClients, maxChat, priceBRL, priceUSD) {
   plansStore.create({
-    id,
-    name: 'Padrão',
-    nights: env.PLAN_NIGHTS,
-    maxClients: env.PLAN_MAX_CLIENTS,
-    priceBRL: env.PRICE_BRL,
-    priceUSD: env.PRICE_USD,
-    active: true,
-    createdAt: Date.now(),
+    id, name, nights, maxClients, maxChat, priceBRL, priceUSD,
+    active: true, createdAt: Date.now(),
   });
+}
+
+function ensureSeeded() {
+  if (!plansStore.get('plano-basico')) {
+    seedDefault('plano-basico', 'Básico', 30, 3, 3, '5.00', '1.00');
+  }
+  if (!plansStore.get('plano-chat-estendido')) {
+    seedDefault('plano-chat-estendido', 'Chat Estendido', 30, 3, 20, '10.00', '2.00');
+  }
+  const old = plansStore.get('plano-padrao');
+  if (old && old.active !== false) plansStore.update('plano-padrao', { active: false });
 }
 ensureSeeded();
 
@@ -37,13 +49,23 @@ function get(id) {
   return plansStore.get(id);
 }
 
-async function create({ name, nights, maxClients, priceBRL, priceUSD, active }) {
+function clampLimits(maxClientsIn, maxChatIn, fallbackClients, fallbackChat) {
+  const maxClients = Math.max(1, parseInt(maxClientsIn, 10) || fallbackClients || 1);
+  let maxChat = parseInt(maxChatIn, 10);
+  if (!(maxChat > 0)) maxChat = fallbackChat || maxClients;
+  if (maxChat < maxClients) maxChat = maxClients; // chat nunca menor que internet
+  return { maxClients, maxChat };
+}
+
+async function create({ name, nights, maxClients, maxChat, priceBRL, priceUSD, active }) {
   const id = crypto.randomBytes(6).toString('hex');
+  const { maxClients: mc, maxChat: ch } = clampLimits(maxClients, maxChat, 1, 1);
   return plansStore.create({
     id,
     name: String(name || 'Plano'),
     nights: Math.max(1, parseInt(nights, 10) || 0),
-    maxClients: Math.max(1, parseInt(maxClients, 10) || 0),
+    maxClients: mc,
+    maxChat: ch,
     priceBRL: String(priceBRL || '0'),
     priceUSD: String(priceUSD || '0'),
     active: active !== false,
@@ -57,7 +79,16 @@ async function update(id, patch) {
   const clean = {};
   if (patch.name !== undefined) clean.name = String(patch.name);
   if (patch.nights !== undefined) clean.nights = Math.max(1, parseInt(patch.nights, 10) || existing.nights);
-  if (patch.maxClients !== undefined) clean.maxClients = Math.max(1, parseInt(patch.maxClients, 10) || existing.maxClients);
+  if (patch.maxClients !== undefined || patch.maxChat !== undefined) {
+    const { maxClients, maxChat } = clampLimits(
+      patch.maxClients !== undefined ? patch.maxClients : existing.maxClients,
+      patch.maxChat !== undefined ? patch.maxChat : existing.maxChat,
+      existing.maxClients,
+      existing.maxChat,
+    );
+    clean.maxClients = maxClients;
+    clean.maxChat = maxChat;
+  }
   if (patch.priceBRL !== undefined) clean.priceBRL = String(patch.priceBRL);
   if (patch.priceUSD !== undefined) clean.priceUSD = String(patch.priceUSD);
   if (patch.active !== undefined) clean.active = !!patch.active;

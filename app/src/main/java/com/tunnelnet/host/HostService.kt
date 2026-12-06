@@ -95,7 +95,7 @@ class HostService : Service() {
     private fun startServers() {
         val epoch = System.currentTimeMillis()
         try {
-            val s = bindWithRetry(SOCKS_PORT) { p -> Socks5Server(p) { u, pw -> Pairing.allowed(u, pw) }.also { it.start() } }
+            val s = bindWithRetry(SOCKS_PORT) { p -> Socks5Server(p) { u, pw -> Pairing.allowed(u, pw) && Pairing.netAllowed(u) }.also { it.start() } }
             socks = s
             control = bindWithRetry(CTL_PORT) { p -> ControlServer(p, s.port, epoch).also { it.start() } }
         } catch (e: Exception) {
@@ -145,8 +145,20 @@ class HostService : Service() {
         val st = s.stats()
         AppState.hostStats.value = st
 
-        // derruba quem foi desconectado pela Base, ficou fora do limite ou com QR antigo
-        val cut = s.enforce { u -> Pairing.allowed(u, Pairing.key()) }
+        // reveza a internet: entre os pareados ativos agora (respondendo nos últimos 15s),
+        // os mais recentes ficam com a vaga de internet; quem desconecta libera pro próximo
+        val now0 = System.currentTimeMillis()
+        Pairing.netAllowedIds = Pairing.devices.value
+            .mapNotNull { d -> c.seen[d.deviceId]?.let { d.deviceId to it.lastSeen } }
+            .filter { (_, lastSeen) -> now0 - lastSeen < 15_000 }
+            .sortedByDescending { (_, lastSeen) -> lastSeen }
+            .take(Pairing.netLimit())
+            .map { (id, _) -> id }
+            .toSet()
+
+        // derruba quem foi desconectado pela Base, ficou fora do limite, com QR antigo
+        // ou perdeu a vaga de internet no rodízio
+        val cut = s.enforce { u -> Pairing.allowed(u, Pairing.key()) && Pairing.netAllowed(u) }
         cut.forEach { u ->
             val name = Pairing.devices.value.firstOrNull { it.deviceId == u }?.name ?: c.seen[u]?.name ?: u.take(6)
             AppState.log(t("log.host.cut", name))

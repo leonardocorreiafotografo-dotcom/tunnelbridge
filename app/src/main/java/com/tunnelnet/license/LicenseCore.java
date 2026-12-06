@@ -41,7 +41,12 @@ public final class LicenseCore {
     public static final long EPOCH_MS = 1767225600000L;
     public static final long DAY_MS = 86400000L;
     public static final String PREFIX = "TBL2";
-    private static final int PAYLOAD_LEN = 16;
+    // v2 (16 bytes): só o limite de internet (chat usa a mesma vaga). v3 (17 bytes):
+    // acrescenta um byte com o limite de chat/mesh, que pode ser maior que o de
+    // internet (o app reveza sozinho quem está com internet entre quem está no
+    // grupo). Códigos v2 já emitidos continuam válidos: chat = mesmo valor da internet.
+    private static final int PAYLOAD_LEN_V2 = 16;
+    private static final int PAYLOAD_LEN_V3 = 17;
 
     /** Conteúdo de uma licença válida. */
     public static final class License {
@@ -51,9 +56,11 @@ public final class LicenseCore {
         public final int issueDay;
         public final int deadlineDays;
         public final int maxClients;
+        public final int chatLimit;
 
-        License(int serial, byte[] device, int nights, int issueDay, int deadlineDays, int maxClients) {
+        License(int serial, byte[] device, int nights, int issueDay, int deadlineDays, int maxClients, int chatLimit) {
             this.maxClients = maxClients;
+            this.chatLimit = chatLimit;
             this.serial = serial;
             this.device = device;
             this.nights = nights;
@@ -106,20 +113,29 @@ public final class LicenseCore {
 
     public static String generate(PrivateKey key, String deviceId, int serial, int nights,
                                   long issuedAtMillis, int deadlineDays, int maxClients) throws Exception {
+        return generate(key, deviceId, serial, nights, issuedAtMillis, deadlineDays, maxClients, maxClients);
+    }
+
+    public static String generate(PrivateKey key, String deviceId, int serial, int nights,
+                                  long issuedAtMillis, int deadlineDays, int maxClients, int chatLimit) throws Exception {
         byte[] dev = decodeDeviceId(deviceId);
         if (dev == null) throw new IllegalArgumentException("ID do aparelho inválido");
         if (nights < 1 || nights > 255) throw new IllegalArgumentException("Noites inválidas");
         if (deadlineDays < 0 || deadlineDays > 255) throw new IllegalArgumentException("Prazo inválido");
         if (maxClients < 1 || maxClients > 255) throw new IllegalArgumentException("Limite de aparelhos inválido");
+        int chat = chatLimit > 0 ? chatLimit : maxClients;
+        if (chat < maxClients) chat = maxClients;
+        if (chat > 255) chat = 255;
         int issueDay = (int) Math.max(0, (issuedAtMillis - EPOCH_MS) / DAY_MS);
-        byte[] p = new byte[PAYLOAD_LEN];
-        p[0] = 2;
+        byte[] p = new byte[PAYLOAD_LEN_V3];
+        p[0] = 3;
         p[1] = (byte) (serial >>> 24); p[2] = (byte) (serial >>> 16); p[3] = (byte) (serial >>> 8); p[4] = (byte) serial;
         System.arraycopy(dev, 0, p, 5, 6);
         p[11] = (byte) nights;
         p[12] = (byte) (issueDay >>> 8); p[13] = (byte) issueDay;
         p[14] = (byte) deadlineDays;
         p[15] = (byte) maxClients;
+        p[16] = (byte) chat;
         Signature s = Signature.getInstance("SHA256withECDSA");
         s.initSign(key);
         s.update(p);
@@ -138,10 +154,15 @@ public final class LicenseCore {
             String n = normalize(code);
             if (!n.startsWith(PREFIX)) return null;
             byte[] all = base32Decode(n.substring(PREFIX.length()));
-            if (all == null || all.length < PAYLOAD_LEN + 64) return null;
-            byte[] p = Arrays.copyOf(all, PAYLOAD_LEN);
-            byte[] raw = Arrays.copyOfRange(all, PAYLOAD_LEN, PAYLOAD_LEN + 64);
-            if (p[0] != 2) return null;
+            if (all == null) return null;
+            int payloadLen;
+            if (all.length == PAYLOAD_LEN_V3 + 64) payloadLen = PAYLOAD_LEN_V3;
+            else if (all.length == PAYLOAD_LEN_V2 + 64) payloadLen = PAYLOAD_LEN_V2;
+            else return null;
+            byte[] p = Arrays.copyOf(all, payloadLen);
+            byte[] raw = Arrays.copyOfRange(all, payloadLen, payloadLen + 64);
+            int ver = p[0] & 0xff;
+            if (payloadLen == PAYLOAD_LEN_V2 ? ver != 2 : ver != 3) return null;
             PublicKey pub = KeyFactory.getInstance("EC")
                 .generatePublic(new X509EncodedKeySpec(Base64.getDecoder().decode(PUBLIC_KEY_B64)));
             Signature s = Signature.getInstance("SHA256withECDSA");
@@ -155,7 +176,9 @@ public final class LicenseCore {
             int deadline = p[14] & 0xff;
             int maxClients = p[15] & 0xff;
             if (maxClients < 1) return null;
-            return new License(serial, dev, nights, issueDay, deadline, maxClients);
+            int chatLimit = payloadLen == PAYLOAD_LEN_V3 ? (p[16] & 0xff) : maxClients;
+            if (chatLimit < maxClients) chatLimit = maxClients;
+            return new License(serial, dev, nights, issueDay, deadline, maxClients, chatLimit);
         } catch (Exception e) {
             return null;
         }

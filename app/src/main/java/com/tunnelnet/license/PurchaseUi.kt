@@ -198,6 +198,12 @@ fun PurchaseSection() {
                                             t("buy.plan.line2", p.maxClients, p.priceBRL, p.priceUSD),
                                             fontSize = 12.sp, color = Color.Gray,
                                         )
+                                        if (p.maxChat > p.maxClients) {
+                                            Text(
+                                                t("buy.plan.line3", p.maxChat),
+                                                fontSize = 12.sp, color = PGreen,
+                                            )
+                                        }
                                     }
                                 }
                             }
