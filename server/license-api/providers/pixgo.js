@@ -12,6 +12,11 @@ const crypto = require('crypto');
 const { requestJson } = require('../http');
 const env = require('../env');
 
+// Endereço fixo da API, conforme a documentação oficial (pixgo.org/docs/api). Não vem
+// mais de variável de ambiente — assim um valor antigo/errado salvo no painel da
+// hospedagem nunca mais pode sobrescrever o endereço certo por engano.
+const API_BASE = 'https://pixgo.org/api/v1';
+
 /**
  * Cria a cobrança Pix para um pedido. Devolve o copia-e-cola (qr_code) e a URL da imagem
  * do QR Code hospedada pela PixGo. [payerDocument] = CPF (11 dígitos) ou CNPJ (14 dígitos)
@@ -21,7 +26,7 @@ async function createCharge({ orderId, amountBRL, payerDocument }) {
   if (!payerDocument) {
     throw new Error('CPF/CNPJ do pagador é obrigatório pra gerar a cobrança Pix');
   }
-  const res = await requestJson(`${env.PIXGO_API_BASE}/payment/create`, {
+  const res = await requestJson(`${API_BASE}/payment/create`, {
     method: 'POST',
     headers: { 'X-API-Key': env.PIXGO_API_KEY },
     body: {
@@ -43,7 +48,7 @@ async function createCharge({ orderId, amountBRL, payerDocument }) {
 
 /** Consulta o status atual de um pagamento diretamente na PixGo (GET .../status). */
 async function fetchStatus(providerChargeId) {
-  const res = await requestJson(`${env.PIXGO_API_BASE}/payment/${encodeURIComponent(providerChargeId)}/status`, {
+  const res = await requestJson(`${API_BASE}/payment/${encodeURIComponent(providerChargeId)}/status`, {
     method: 'GET',
     headers: { 'X-API-Key': env.PIXGO_API_KEY },
   });
