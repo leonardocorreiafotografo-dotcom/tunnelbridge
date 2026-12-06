@@ -93,6 +93,7 @@ import com.tunnelbridge.host.Pairing
 import com.tunnelbridge.license.IssuedLicense
 import com.tunnelbridge.license.LicenseCore
 import com.tunnelbridge.license.LicenseManager
+import com.tunnelbridge.IntegrityGuard
 import com.tunnelbridge.mesh.MeshManager
 import com.tunnelbridge.mesh.MeshService
 import kotlinx.coroutines.Dispatchers
@@ -119,6 +120,7 @@ class MainActivity : ComponentActivity() {
         Pairing.init(this)
         LicenseManager.init(this)
         ControlClient.initDeviceId(this)
+        IntegrityGuard.check(this)
         MeshManager.init(this)
         val prefs = getSharedPreferences("tb", MODE_PRIVATE)
         if (MeshManager.wantedOn() && !MeshManager.isActive() && MeshPerms.btMissing(this).isEmpty()) {

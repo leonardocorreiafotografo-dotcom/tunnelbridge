@@ -30,7 +30,11 @@ android {
             signingConfig = signingConfigs.getByName("fixa")
         }
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
+            isDebuggable = false
+            isJniDebuggable = false
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             // Chave fixa: novas versões instalam por cima da anterior
             signingConfig = signingConfigs.getByName("fixa")
         }

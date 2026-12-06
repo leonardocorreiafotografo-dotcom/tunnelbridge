@@ -32,6 +32,10 @@ class ClientVpnService : VpnService() {
         const val MTU = 8500
 
         fun start(ctx: Context, s: Session, fresh: Boolean) {
+            if (!com.tunnelbridge.IntegrityGuard.check(ctx)) {
+                AppState.log("Cliente bloqueado: " + com.tunnelbridge.IntegrityGuard.reason)
+                return
+            }
             val i = Intent(ctx, ClientVpnService::class.java)
                 .setAction(ACTION_START).putExtra(EXTRA_SESSION, s.toJson()).putExtra(EXTRA_FRESH, fresh)
             ctx.startForegroundService(i)

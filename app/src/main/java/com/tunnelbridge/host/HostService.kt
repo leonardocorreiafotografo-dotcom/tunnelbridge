@@ -29,6 +29,10 @@ class HostService : Service() {
         const val CTL_PORT = 10809
 
         fun start(ctx: Context) {
+            if (!com.tunnelbridge.IntegrityGuard.check(ctx)) {
+                AppState.log("Base bloqueada: " + com.tunnelbridge.IntegrityGuard.reason)
+                return
+            }
             ctx.startForegroundService(Intent(ctx, HostService::class.java).setAction(ACTION_START))
         }
 
