@@ -3,19 +3,26 @@ package com.tunnelnet.license
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -63,6 +70,20 @@ fun PurchaseSection() {
     var askDoc by remember { mutableStateOf(false) }
     var cpfCnpj by remember { mutableStateOf("") }
 
+    var plans by remember { mutableStateOf<List<PurchaseApi.Plan>>(emptyList()) }
+    var plansError by remember { mutableStateOf<String?>(null) }
+    var selectedPlanId by remember { mutableStateOf<String?>(null) }
+
+    LaunchedEffect(Unit) {
+        try {
+            val list = withContext(Dispatchers.IO) { PurchaseApi.fetchPlans() }
+            plans = list
+            if (selectedPlanId == null) selectedPlanId = list.firstOrNull()?.id
+        } catch (e: Exception) {
+            plansError = e.message ?: t("buy.err.generic")
+        }
+    }
+
     fun startPolling(orderId: String) {
         scope.launch {
             while (true) {
@@ -83,11 +104,12 @@ fun PurchaseSection() {
     }
 
     fun buy(region: String, emailArg: String?, cpfCnpjArg: String? = null) {
+        val planId = selectedPlanId ?: return
         busy = true; error = null
         val myId = LicenseCore.prettyDeviceId(LicenseManager.deviceId)
         scope.launch {
             try {
-                val r = withContext(Dispatchers.IO) { PurchaseApi.createOrder(myId, region, emailArg, cpfCnpjArg) }
+                val r = withContext(Dispatchers.IO) { PurchaseApi.createOrder(myId, region, planId, emailArg, cpfCnpjArg) }
                 order = r
                 busy = false
                 if (r.checkoutUrl != null) ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(r.checkoutUrl)))
@@ -147,9 +169,45 @@ fun PurchaseSection() {
                 }
             }
             else -> {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(onClick = { askDoc = true }, enabled = !busy) { Text(t("buy.btn.pix")) }
-                    OutlinedButton(onClick = { askEmail = true }, enabled = !busy) { Text(t("buy.btn.card")) }
+                when {
+                    plansError != null -> Text(plansError!!, color = PRed)
+                    plans.isEmpty() -> Row(verticalAlignment = Alignment.CenterVertically) {
+                        CircularProgressIndicator(Modifier.size(16.dp))
+                        Spacer(Modifier.height(0.dp))
+                        Text("  " + t("buy.plans.loading"))
+                    }
+                    else -> {
+                        Text(t("buy.plans.title"), fontSize = 13.sp, color = Color.Gray)
+                        Spacer(Modifier.height(6.dp))
+                        Column {
+                            plans.forEach { p ->
+                                val selected = p.id == selectedPlanId
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(vertical = 2.dp)
+                                        .border(1.dp, if (selected) PGreen else Color.Gray, RoundedCornerShape(8.dp))
+                                        .clickable { selectedPlanId = p.id }
+                                        .padding(10.dp),
+                                ) {
+                                    RadioButton(selected = selected, onClick = { selectedPlanId = p.id })
+                                    Column {
+                                        Text(t("buy.plan.line1", p.name, p.nights), fontSize = 14.sp)
+                                        Text(
+                                            t("buy.plan.line2", p.maxClients, p.priceBRL, p.priceUSD),
+                                            fontSize = 12.sp, color = Color.Gray,
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                        Spacer(Modifier.height(10.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Button(onClick = { askDoc = true }, enabled = !busy && selectedPlanId != null) { Text(t("buy.btn.pix")) }
+                            OutlinedButton(onClick = { askEmail = true }, enabled = !busy && selectedPlanId != null) { Text(t("buy.btn.card")) }
+                        }
+                    }
                 }
                 if (busy) {
                     Spacer(Modifier.height(8.dp))

@@ -74,6 +74,7 @@ object LicenseManager {
         issued.value = loadIssued(p)
         val app = ctx.applicationContext
         Pairing.limitProvider = { maxClients(app) }
+        Telemetry.pingInstalledOnce(app, deviceId)
     }
 
     // ---------------------------------------------------------------- hora confiável
@@ -172,6 +173,7 @@ object LicenseManager {
         prefs?.edit()?.putLong("trialStart", s)?.apply()
         trialStart.value = s
         AppState.log(t("log.trial.started"))
+        Telemetry.trialStarted(deviceId)
         return true
     }
 
@@ -179,6 +181,7 @@ object LicenseManager {
         if (trialEnded.value) return
         prefs?.edit()?.putBoolean("trialEnded", true)?.apply()
         trialEnded.value = true
+        Telemetry.trialEnded(deviceId)
     }
 
     fun setTrialBytes(b: Long) {

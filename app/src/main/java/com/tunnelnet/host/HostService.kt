@@ -168,6 +168,7 @@ class HostService : Service() {
 
         // licença / teste
         if (!LicenseManager.isCreator(this) && ticks % 900 == 1) LicenseManager.syncTime()
+        if (ticks % 150 == 1) com.tunnelnet.license.Telemetry.heartbeat(LicenseManager.deviceId) // ~5 min; "em uso agora" no painel
         if (trialMode) {
             val used = trialBase + st.bytesUp + st.bytesDown
             LicenseManager.setTrialBytes(used)
