@@ -94,6 +94,9 @@ object I18n {
         m["buy.btn.openCheckout"] = "Abrir pagamento"
         m["buy.btn.pix"] = "Pagar com Pix"
         m["buy.desc"] = "Pagamento liberado na hora: assim que cair, a licença já é ativada e a contagem começa."
+        m["buy.doc.desc"] = "Exigido pelo Pix para gerar a cobrança — é de quem paga, não da Base."
+        m["buy.doc.hint"] = "Só números"
+        m["buy.doc.title"] = "Seu CPF ou CNPJ"
         m["buy.done"] = "Licença ativada!"
         m["buy.email.hint"] = "Para onde enviar o recibo do pagamento"
         m["buy.email.title"] = "Seu e-mail"
@@ -128,11 +131,11 @@ object I18n {
         m["check.title"] = "Preparação da Base"
         m["check.usb.off"] = "Cabo USB: desligado (opcional)"
         m["check.usb.ok"] = "Compartilhamento por cabo USB ligado ({0})"
+    }
+    private fun pt1(m: HashMap<String, String>) {
         m["client.allApps"] = "Todo o tráfego deste aparelho passa pela Base."
         m["client.base"] = "Base: {0}"
         m["client.before"] = "Antes: conecte este aparelho ao Wi‑Fi (hotspot), Bluetooth ou cabo da Base. Depois do primeiro pareamento, a reconexão é automática."
-    }
-    private fun pt1(m: HashMap<String, String>) {
         m["client.connected"] = "Conectado a {0} ({1})"
         m["client.disconnect"] = "Desconectar"
         m["client.disconnected.user"] = "Desconectado pelo usuário"
@@ -210,11 +213,11 @@ object I18n {
         m["gen.created"] = "Licença gerada"
         m["gen.days"] = "{0} dias"
         m["gen.deadline"] = "Prazo p/ ativar: "
+    }
+    private fun pt2(m: HashMap<String, String>) {
         m["gen.deviceId"] = "ID da Base do cliente (ex.: SQQ7S-DJR2U)"
         m["gen.devices"] = "Aparelhos: "
         m["gen.err.id"] = "ID da Base inválido (10 caracteres)"
-    }
-    private fun pt2(m: HashMap<String, String>) {
         m["gen.err.locked"] = "Gerador bloqueado"
         m["gen.hint"] = "Peça ao comprador o ID da Base que aparece na tela de ativação."
         m["gen.issued"] = "Licenças geradas"
@@ -292,11 +295,11 @@ object I18n {
         m["log.mesh.off"] = "Malha Bluetooth desligada"
         m["log.mesh.on"] = "Malha Bluetooth ligada"
         m["log.newQr"] = "Novo QR gerado — todos os aparelhos foram desconectados"
+    }
+    private fun pt3(m: HashMap<String, String>) {
         m["log.paired"] = "Conectado: {0} ({1})"
         m["log.qr"] = "QR lido: {0}"
         m["log.removed"] = "Desconectado pela Base: {0}"
-    }
-    private fun pt3(m: HashMap<String, String>) {
         m["log.share.download"] = "App baixado por {0}"
         m["log.share.off"] = "Compartilhamento do app desligado"
         m["log.share.on"] = "Compartilhando o app em {0}"
@@ -374,11 +377,11 @@ object I18n {
         m["notif.host.active"] = "Ativa em {0} · {1} de {2} aparelhos"
         m["notif.host.noIp"] = "Ligue o hotspot, Bluetooth ou cabo para mostrar o QR"
         m["notif.host.starting"] = "Iniciando a Base…"
+    }
+    private fun pt4(m: HashMap<String, String>) {
         m["notif.host.title"] = "TunnelNet — Base"
         m["notif.stop"] = "Parar"
         m["plan.active"] = "Licença válida até {0}"
-    }
-    private fun pt4(m: HashMap<String, String>) {
         m["plan.creator"] = "Modo criador — sem prazo, até {0} aparelhos"
         m["plan.devices"] = "Até {0} aparelhos conectados"
         m["plan.none"] = "Sem licença ativa"
@@ -456,11 +459,11 @@ object I18n {
         m["step.share.hint"] = "Use a seção \"Enviar o app\" mais abaixo."
         m["step.share.no"] = "Enviar o app para os outros aparelhos"
         m["step.share.ok"] = "App já instalado nos outros aparelhos"
+    }
+    private fun pt5(m: HashMap<String, String>) {
         m["step.start.no"] = "Tocar em \"Iniciar Base\""
         m["step.start.ok"] = "Base iniciada"
         m["step.title"] = "Passo a passo"
-    }
-    private fun pt5(m: HashMap<String, String>) {
         m["tab.goNetwork"] = "Ir para {0}"
         m["tab.notRunning"] = "Ligue a rede primeiro."
         m["tether.title"] = "Hotspot e rede"
@@ -540,6 +543,9 @@ object I18n {
         m["buy.btn.openCheckout"] = "Open payment"
         m["buy.btn.pix"] = "Pay with Pix"
         m["buy.desc"] = "Released instantly: as soon as it's paid, the license is activated and the countdown starts."
+        m["buy.doc.desc"] = "Required by Pix to generate the charge — this is the payer's document, not the Base's."
+        m["buy.doc.hint"] = "Digits only"
+        m["buy.doc.title"] = "Your CPF or CNPJ"
         m["buy.done"] = "License activated!"
         m["buy.email.hint"] = "Where to send the payment receipt"
         m["buy.email.title"] = "Your email"
@@ -574,11 +580,11 @@ object I18n {
         m["check.title"] = "Base setup"
         m["check.usb.off"] = "USB cable: off (optional)"
         m["check.usb.ok"] = "USB tethering on ({0})"
+    }
+    private fun en1(m: HashMap<String, String>) {
         m["client.allApps"] = "All of this device's traffic goes through the Base."
         m["client.base"] = "Base: {0}"
         m["client.before"] = "First connect this device to the Base's Wi‑Fi (hotspot), Bluetooth or cable. After the first pairing, it reconnects automatically."
-    }
-    private fun en1(m: HashMap<String, String>) {
         m["client.connected"] = "Connected to {0} ({1})"
         m["client.disconnect"] = "Disconnect"
         m["client.disconnected.user"] = "Disconnected by user"
@@ -656,11 +662,11 @@ object I18n {
         m["gen.created"] = "License generated"
         m["gen.days"] = "{0} days"
         m["gen.deadline"] = "Activate within: "
+    }
+    private fun en2(m: HashMap<String, String>) {
         m["gen.deviceId"] = "Customer's Base ID (e.g. SQQ7S-DJR2U)"
         m["gen.devices"] = "Devices: "
         m["gen.err.id"] = "Invalid Base ID (10 characters)"
-    }
-    private fun en2(m: HashMap<String, String>) {
         m["gen.err.locked"] = "Generator locked"
         m["gen.hint"] = "Ask the buyer for the Base ID shown on the activation screen."
         m["gen.issued"] = "Issued licenses"
@@ -738,11 +744,11 @@ object I18n {
         m["log.mesh.off"] = "Bluetooth mesh off"
         m["log.mesh.on"] = "Bluetooth mesh on"
         m["log.newQr"] = "New QR generated — all devices were disconnected"
+    }
+    private fun en3(m: HashMap<String, String>) {
         m["log.paired"] = "Connected: {0} ({1})"
         m["log.qr"] = "QR scanned: {0}"
         m["log.removed"] = "Disconnected by the Base: {0}"
-    }
-    private fun en3(m: HashMap<String, String>) {
         m["log.share.download"] = "App downloaded by {0}"
         m["log.share.off"] = "App sharing turned off"
         m["log.share.on"] = "Sharing the app at {0}"
@@ -820,11 +826,11 @@ object I18n {
         m["notif.host.active"] = "Running on {0} · {1} of {2} devices"
         m["notif.host.noIp"] = "Turn on hotspot, Bluetooth or cable to show the QR"
         m["notif.host.starting"] = "Starting the Base…"
+    }
+    private fun en4(m: HashMap<String, String>) {
         m["notif.host.title"] = "TunnelNet — Base"
         m["notif.stop"] = "Stop"
         m["plan.active"] = "License valid until {0}"
-    }
-    private fun en4(m: HashMap<String, String>) {
         m["plan.creator"] = "Creator mode — no time limit, up to {0} devices"
         m["plan.devices"] = "Up to {0} connected devices"
         m["plan.none"] = "No active license"
@@ -902,11 +908,11 @@ object I18n {
         m["step.share.hint"] = "Use the \"Share the app\" section below."
         m["step.share.no"] = "Send the app to the other devices"
         m["step.share.ok"] = "App already installed on the other devices"
+    }
+    private fun en5(m: HashMap<String, String>) {
         m["step.start.no"] = "Tap \"Start Base\""
         m["step.start.ok"] = "Base started"
         m["step.title"] = "Step by step"
-    }
-    private fun en5(m: HashMap<String, String>) {
         m["tab.goNetwork"] = "Go to {0}"
         m["tab.notRunning"] = "Turn on the network first."
         m["tether.title"] = "Hotspot and network"
@@ -986,6 +992,9 @@ object I18n {
         m["buy.btn.openCheckout"] = "Abrir pago"
         m["buy.btn.pix"] = "Pagar con Pix"
         m["buy.desc"] = "Liberado al instante: en cuanto se paga, la licencia se activa y empieza la cuenta."
+        m["buy.doc.desc"] = "Exigido por el Pix para generar el cobro — es de quien paga, no de la Base."
+        m["buy.doc.hint"] = "Solo números"
+        m["buy.doc.title"] = "Tu CPF o CNPJ"
         m["buy.done"] = "¡Licencia activada!"
         m["buy.email.hint"] = "Adónde enviar el recibo del pago"
         m["buy.email.title"] = "Tu correo"
@@ -1020,11 +1029,11 @@ object I18n {
         m["check.title"] = "Preparación de la Base"
         m["check.usb.off"] = "Cable USB: apagado (opcional)"
         m["check.usb.ok"] = "Compartir por cable USB activo ({0})"
+    }
+    private fun es1(m: HashMap<String, String>) {
         m["client.allApps"] = "Todo el tráfico de este equipo pasa por la Base."
         m["client.base"] = "Base: {0}"
         m["client.before"] = "Antes: conecta este equipo al Wi‑Fi (hotspot), Bluetooth o cable de la Base. Tras el primer emparejamiento, la reconexión es automática."
-    }
-    private fun es1(m: HashMap<String, String>) {
         m["client.connected"] = "Conectado a {0} ({1})"
         m["client.disconnect"] = "Desconectar"
         m["client.disconnected.user"] = "Desconectado por el usuario"
@@ -1102,11 +1111,11 @@ object I18n {
         m["gen.created"] = "Licencia generada"
         m["gen.days"] = "{0} días"
         m["gen.deadline"] = "Plazo para activar: "
+    }
+    private fun es2(m: HashMap<String, String>) {
         m["gen.deviceId"] = "ID de la Base del cliente (ej.: SQQ7S-DJR2U)"
         m["gen.devices"] = "Equipos: "
         m["gen.err.id"] = "ID de Base inválido (10 caracteres)"
-    }
-    private fun es2(m: HashMap<String, String>) {
         m["gen.err.locked"] = "Generador bloqueado"
         m["gen.hint"] = "Pide al comprador el ID de la Base que aparece en la pantalla de activación."
         m["gen.issued"] = "Licencias generadas"
@@ -1184,11 +1193,11 @@ object I18n {
         m["log.mesh.off"] = "Malla Bluetooth apagada"
         m["log.mesh.on"] = "Malla Bluetooth activa"
         m["log.newQr"] = "Nuevo QR generado — todos los equipos fueron desconectados"
+    }
+    private fun es3(m: HashMap<String, String>) {
         m["log.paired"] = "Conectado: {0} ({1})"
         m["log.qr"] = "QR escaneado: {0}"
         m["log.removed"] = "Desconectado por la Base: {0}"
-    }
-    private fun es3(m: HashMap<String, String>) {
         m["log.share.download"] = "App descargada por {0}"
         m["log.share.off"] = "Compartir la app apagado"
         m["log.share.on"] = "Compartiendo la app en {0}"
@@ -1266,11 +1275,11 @@ object I18n {
         m["notif.host.active"] = "Activa en {0} · {1} de {2} equipos"
         m["notif.host.noIp"] = "Activa hotspot, Bluetooth o cable para mostrar el QR"
         m["notif.host.starting"] = "Iniciando la Base…"
+    }
+    private fun es4(m: HashMap<String, String>) {
         m["notif.host.title"] = "TunnelNet — Base"
         m["notif.stop"] = "Detener"
         m["plan.active"] = "Licencia válida hasta {0}"
-    }
-    private fun es4(m: HashMap<String, String>) {
         m["plan.creator"] = "Modo creador — sin plazo, hasta {0} equipos"
         m["plan.devices"] = "Hasta {0} equipos conectados"
         m["plan.none"] = "Sin licencia activa"
@@ -1348,11 +1357,11 @@ object I18n {
         m["step.share.hint"] = "Usa la sección \"Enviar la app\" más abajo."
         m["step.share.no"] = "Enviar la app a los otros equipos"
         m["step.share.ok"] = "App ya instalada en los otros equipos"
+    }
+    private fun es5(m: HashMap<String, String>) {
         m["step.start.no"] = "Tocar en \"Iniciar Base\""
         m["step.start.ok"] = "Base iniciada"
         m["step.title"] = "Paso a paso"
-    }
-    private fun es5(m: HashMap<String, String>) {
         m["tab.goNetwork"] = "Ir a {0}"
         m["tab.notRunning"] = "Enciende la red primero."
         m["tether.title"] = "Hotspot y red"

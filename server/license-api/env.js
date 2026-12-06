@@ -28,9 +28,6 @@ module.exports = {
   PIXGO_API_KEY: req('PIXGO_API_KEY'),
   PIXGO_WALLET_LIQUID: req('PIXGO_WALLET_LIQUID'),
   PIXGO_WEBHOOK_SECRET: req('PIXGO_WEBHOOK_SECRET'),
-  // CPF (pessoa física) ou CNPJ (pessoa jurídica) da conta que RECEBE o Pix — a PixGo exige
-  // esse dado pra gerar o QR Code/copia-e-cola de cobrança. Só dígitos.
-  PIXGO_RECEIVER_DOCUMENT: req('PIXGO_RECEIVER_DOCUMENT'),
 
   // --- Onramp Pay + MoonPay (exterior) --- AJUSTAR conforme a documentação real.
   ONRAMP_API_BASE: req('ONRAMP_API_BASE', 'https://api.onramppay.com'),

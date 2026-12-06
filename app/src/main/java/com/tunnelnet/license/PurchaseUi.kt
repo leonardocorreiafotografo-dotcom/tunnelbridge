@@ -61,6 +61,8 @@ fun PurchaseSection() {
     var done by remember { mutableStateOf(false) }
     var askEmail by remember { mutableStateOf(false) }
     var email by remember { mutableStateOf("") }
+    var askDoc by remember { mutableStateOf(false) }
+    var cpfCnpj by remember { mutableStateOf("") }
 
     fun startPolling(orderId: String) {
         scope.launch {
@@ -81,12 +83,12 @@ fun PurchaseSection() {
         }
     }
 
-    fun buy(region: String, emailArg: String?) {
+    fun buy(region: String, emailArg: String?, cpfCnpjArg: String? = null) {
         busy = true; error = null
         val myId = LicenseCore.prettyDeviceId(LicenseManager.deviceId)
         scope.launch {
             try {
-                val r = withContext(Dispatchers.IO) { PurchaseApi.createOrder(myId, region, emailArg) }
+                val r = withContext(Dispatchers.IO) { PurchaseApi.createOrder(myId, region, emailArg, cpfCnpjArg) }
                 order = r
                 busy = false
                 if (r.checkoutUrl != null) ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(r.checkoutUrl)))
@@ -133,7 +135,7 @@ fun PurchaseSection() {
             }
             else -> {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(onClick = { buy("br", null) }, enabled = !busy) { Text(t("buy.btn.pix")) }
+                    Button(onClick = { askDoc = true }, enabled = !busy) { Text(t("buy.btn.pix")) }
                     OutlinedButton(onClick = { askEmail = true }, enabled = !busy) { Text(t("buy.btn.card")) }
                 }
                 if (busy) {
@@ -158,6 +160,28 @@ fun PurchaseSection() {
                 }
             },
             dismissButton = { OutlinedButton(onClick = { askEmail = false }) { Text(t("btn.back")) } },
+        )
+    }
+
+    if (askDoc) {
+        val digits = cpfCnpj.filter { it.isDigit() }
+        AlertDialog(
+            onDismissRequest = { askDoc = false },
+            title = { Text(t("buy.doc.title")) },
+            text = {
+                androidx.compose.foundation.layout.Column {
+                    OutlinedTextField(cpfCnpj, { cpfCnpj = it }, Modifier.fillMaxWidth(), label = { Text(t("buy.doc.hint")) })
+                    Spacer(Modifier.height(6.dp))
+                    Text(t("buy.doc.desc"), color = Color.Gray)
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = { askDoc = false; buy("br", null, digits) },
+                    enabled = digits.length == 11 || digits.length == 14,
+                ) { Text(t("btn.continue")) }
+            },
+            dismissButton = { OutlinedButton(onClick = { askDoc = false }) { Text(t("btn.back")) } },
         )
     }
 }

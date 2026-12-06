@@ -60,10 +60,11 @@ object PurchaseApi {
         return json
     }
 
-    /** Cria o pedido. [region] = "br" (Pix) ou "intl" (cartão); [email] obrigatório no exterior. */
-    fun createOrder(deviceId: String, region: String, email: String? = null): OrderResult {
+    /** Cria o pedido. [region] = "br" (Pix, exige [cpfCnpj] de quem paga) ou "intl" (cartão, exige [email]). */
+    fun createOrder(deviceId: String, region: String, email: String? = null, cpfCnpj: String? = null): OrderResult {
         val body = JSONObject().put("deviceId", deviceId).put("region", region)
         if (email != null) body.put("email", email)
+        if (cpfCnpj != null) body.put("cpfCnpj", cpfCnpj)
         val r = post("/orders", body)
         val pix = r.optJSONObject("pix")
         return OrderResult(
