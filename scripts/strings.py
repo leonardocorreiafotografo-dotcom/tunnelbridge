@@ -354,5 +354,7 @@ S.update({
 "mesh.choice.note": ("A malha ainda está em desenvolvimento: sua escolha fica salva e passa a valer quando ela chegar. Agora a conexão é sempre direta com a Base.", "The mesh is still under development: your choice is saved and takes effect when it ships. For now the connection is always direct to the Base.", "La malla aún está en desarrollo: tu elección queda guardada y valdrá cuando llegue. Por ahora la conexión es siempre directa con la Base."),
 "mesh.status.on": ("Malha: escolhida (será usada quando estiver disponível)", "Mesh: chosen (will be used when available)", "Malla: elegida (se usará cuando esté disponible)"),
 "mesh.status.off": ("Malha: desligada", "Mesh: off", "Malla: apagada"),
+"adv.show": ("⚙ Opções avançadas ▼", "⚙ Advanced options ▼", "⚙ Opciones avanzadas ▼"),
+"adv.hide": ("⚙ Ocultar opções avançadas ▲", "⚙ Hide advanced options ▲", "⚙ Ocultar opciones avanzadas ▲"),
 }
 )

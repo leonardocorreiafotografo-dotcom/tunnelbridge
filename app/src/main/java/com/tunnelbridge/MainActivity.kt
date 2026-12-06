@@ -439,6 +439,7 @@ fun HostPanel(onBack: () -> Unit, mode: LicenseManager.Mode, now: Long) {
     var pasteOpen by remember { mutableStateOf(false) }
     var pasteText by remember { mutableStateOf("") }
     var family by remember { mutableStateOf(prefs.getBoolean("family", false)) }
+    var adv by remember { mutableStateOf(false) }
     fun importVpn(txt: String) {
         val e = com.tunnelbridge.vpn.BaseVpn.saveConfig(ctx, txt)
         toast(ctx, e ?: t("vpn.saved"))
@@ -517,6 +518,10 @@ fun HostPanel(onBack: () -> Unit, mode: LicenseManager.Mode, now: Long) {
             try { (ctx.getSystemService(Context.POWER_SERVICE) as PowerManager).isIgnoringBatteryOptimizations(ctx.packageName) } catch (_: Exception) { false }
         }
         val ok = StepState.DONE
+        val vpnStep = if (vpnHas) listOf(
+            Step(if (vpnState == com.tunnelbridge.vpn.BaseVpn.State.ON) t("step.vpn.ok") else t("step.vpn.no"),
+                if (vpnState == com.tunnelbridge.vpn.BaseVpn.State.ON) ok else StepState.OPTIONAL, t("step.vpn.hint")),
+        ) else emptyList()
         val steps = listOf(
             Step(if (mode != LicenseManager.Mode.NONE) t("step.plan.ok") else t("step.plan.no"),
                 if (mode != LicenseManager.Mode.NONE) ok else StepState.REQUIRED, t("step.plan.hint")),
@@ -530,73 +535,74 @@ fun HostPanel(onBack: () -> Unit, mode: LicenseManager.Mode, now: Long) {
                 if (conc == true) ok else StepState.OPTIONAL, t("step.conc.hint")),
             Step(if (batOk) t("step.battery.ok") else t("step.battery.no"),
                 if (batOk) ok else StepState.OPTIONAL, t("battery.desc")),
-            Step(if (vpnState == com.tunnelbridge.vpn.BaseVpn.State.ON) t("step.vpn.ok") else t("step.vpn.no"),
-                if (vpnState == com.tunnelbridge.vpn.BaseVpn.State.ON) ok else StepState.OPTIONAL, t("step.vpn.hint")),
             Step(if (running) t("step.start.ok") else t("step.start.no"),
                 if (running) ok else StepState.REQUIRED, t("host.start.hint")),
             Step(if (paired.isNotEmpty()) t("step.clients.ok", paired.size) else t("step.clients.no"),
                 if (paired.isNotEmpty()) ok else StepState.REQUIRED, t("step.clients.hint")),
             Step(if (paired.isNotEmpty()) t("step.share.ok") else t("step.share.no"),
                 if (paired.isNotEmpty()) ok else StepState.OPTIONAL, t("step.share.hint")),
-        )
+        ).let { l -> l.take(l.size - 3) + vpnStep + l.takeLast(3) }
         StepsSection(t("step.title"), steps)
 
-        Section(t("vpn.title")) {
-            Text(t("vpn.desc"), fontSize = 13.sp)
-            Spacer(Modifier.height(8.dp))
-            if (!vpnHas) {
-                StatusPill(t("vpn.noconf"), Grey)
-                Spacer(Modifier.height(6.dp))
-                OutlinedButton(onClick = { pasteText = ""; pasteOpen = true }, modifier = Modifier.fillMaxWidth()) { Text(t("vpn.paste")) }
-                OutlinedButton(onClick = { vpnFile.launch("*/*") }, modifier = Modifier.fillMaxWidth()) { Text(t("vpn.file")) }
-                OutlinedButton(
-                    onClick = { vpnScan.launch(ScanOptions().setDesiredBarcodeFormats(ScanOptions.QR_CODE).setPrompt(t("vpn.scan.prompt")).setBeepEnabled(false)) },
-                    modifier = Modifier.fillMaxWidth(),
-                ) { Text(t("vpn.qr")) }
-            } else {
-                val stLabel = when (vpnState) {
-                    com.tunnelbridge.vpn.BaseVpn.State.ON -> t("vpn.state.on")
-                    com.tunnelbridge.vpn.BaseVpn.State.STARTING -> t("vpn.state.starting")
-                    com.tunnelbridge.vpn.BaseVpn.State.ERROR -> t("vpn.state.error")
-                    else -> t("vpn.state.off")
-                }
-                StatusPill(stLabel, when (vpnState) {
-                    com.tunnelbridge.vpn.BaseVpn.State.ON -> Green
-                    com.tunnelbridge.vpn.BaseVpn.State.STARTING -> Amber
-                    com.tunnelbridge.vpn.BaseVpn.State.ERROR -> Red
-                    else -> Grey
-                })
-                if (vpnDetail.isNotBlank()) Text(vpnDetail, fontSize = 12.sp, color = Color.Gray)
-                Spacer(Modifier.height(6.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Switch(checked = vpnWanted, onCheckedChange = { on ->
-                        com.tunnelbridge.vpn.BaseVpn.setWanted(ctx, on)
-                        if (on) {
-                            val i = VpnService.prepare(ctx)
-                            if (i != null) vpnPerm.launch(i)
-                            else if (running) com.tunnelbridge.vpn.BaseVpn.start(ctx)
-                        } else com.tunnelbridge.vpn.BaseVpn.stop(ctx)
+        if (adv) {
+            Section(t("vpn.title")) {
+                Text(t("vpn.desc"), fontSize = 13.sp)
+                Spacer(Modifier.height(8.dp))
+                if (!vpnHas) {
+                    StatusPill(t("vpn.noconf"), Grey)
+                    Spacer(Modifier.height(6.dp))
+                    OutlinedButton(onClick = { pasteText = ""; pasteOpen = true }, modifier = Modifier.fillMaxWidth()) { Text(t("vpn.paste")) }
+                    OutlinedButton(onClick = { vpnFile.launch("*/*") }, modifier = Modifier.fillMaxWidth()) { Text(t("vpn.file")) }
+                    OutlinedButton(
+                        onClick = { vpnScan.launch(ScanOptions().setDesiredBarcodeFormats(ScanOptions.QR_CODE).setPrompt(t("vpn.scan.prompt")).setBeepEnabled(false)) },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) { Text(t("vpn.qr")) }
+                } else {
+                    val stLabel = when (vpnState) {
+                        com.tunnelbridge.vpn.BaseVpn.State.ON -> t("vpn.state.on")
+                        com.tunnelbridge.vpn.BaseVpn.State.STARTING -> t("vpn.state.starting")
+                        com.tunnelbridge.vpn.BaseVpn.State.ERROR -> t("vpn.state.error")
+                        else -> t("vpn.state.off")
+                    }
+                    StatusPill(stLabel, when (vpnState) {
+                        com.tunnelbridge.vpn.BaseVpn.State.ON -> Green
+                        com.tunnelbridge.vpn.BaseVpn.State.STARTING -> Amber
+                        com.tunnelbridge.vpn.BaseVpn.State.ERROR -> Red
+                        else -> Grey
                     })
-                    Spacer(Modifier.width(10.dp))
-                    Text(t("vpn.use"), Modifier.weight(1f), fontSize = 14.sp)
+                    if (vpnDetail.isNotBlank()) Text(vpnDetail, fontSize = 12.sp, color = Color.Gray)
+                    Spacer(Modifier.height(6.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Switch(checked = vpnWanted, onCheckedChange = { on ->
+                            com.tunnelbridge.vpn.BaseVpn.setWanted(ctx, on)
+                            if (on) {
+                                val i = VpnService.prepare(ctx)
+                                if (i != null) vpnPerm.launch(i)
+                                else if (running) com.tunnelbridge.vpn.BaseVpn.start(ctx)
+                            } else com.tunnelbridge.vpn.BaseVpn.stop(ctx)
+                        })
+                        Spacer(Modifier.width(10.dp))
+                        Text(t("vpn.use"), Modifier.weight(1f), fontSize = 14.sp)
+                    }
+                    if (vpnWanted && running && vpnState != com.tunnelbridge.vpn.BaseVpn.State.ON)
+                        Text(t("vpn.blocked"), Modifier.fillMaxWidth().background(Color(0xFFFFEBEE)).padding(8.dp), color = Red, fontSize = 13.sp)
+                    TextButton(onClick = {
+                        confirm = t("vpn.remove.confirm") to { com.tunnelbridge.vpn.BaseVpn.clear(ctx) }
+                    }) { Text(t("vpn.remove"), color = Red) }
                 }
-                if (vpnWanted && running && vpnState != com.tunnelbridge.vpn.BaseVpn.State.ON)
-                    Text(t("vpn.blocked"), Modifier.fillMaxWidth().background(Color(0xFFFFEBEE)).padding(8.dp), color = Red, fontSize = 13.sp)
-                TextButton(onClick = {
-                    confirm = t("vpn.remove.confirm") to { com.tunnelbridge.vpn.BaseVpn.clear(ctx) }
-                }) { Text(t("vpn.remove"), color = Red) }
+                Spacer(Modifier.height(4.dp))
+                Text(t("vpn.limits"), fontSize = 12.sp, color = Color.Gray)
             }
-            Spacer(Modifier.height(4.dp))
-            Text(t("vpn.limits"), fontSize = 12.sp, color = Color.Gray)
-        }
 
-        Section(t("family.title")) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Switch(checked = family, onCheckedChange = { family = it; prefs.edit().putBoolean("family", it).apply() })
-                Spacer(Modifier.width(10.dp))
-                Text(t("family.switch"), Modifier.weight(1f), fontSize = 14.sp)
+            Section(t("family.title")) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Switch(checked = family, onCheckedChange = { family = it; prefs.edit().putBoolean("family", it).apply() })
+                    Spacer(Modifier.width(10.dp))
+                    Text(t("family.switch"), Modifier.weight(1f), fontSize = 14.sp)
+                }
+                Text(t("family.desc"), fontSize = 12.sp, color = Color.Gray)
             }
-            Text(t("family.desc"), fontSize = 12.sp, color = Color.Gray)
+
         }
 
         Section(t("tether.title")) {
@@ -685,21 +691,24 @@ fun HostPanel(onBack: () -> Unit, mode: LicenseManager.Mode, now: Long) {
                 toast(ctx, t("radar.sent", p.name))
             })
 
-            Section(t("alert.title")) {
-                Text(t("alert.desc"), fontSize = 13.sp)
-                Row {
-                    listOf(500, 1024, 2048, 5120).forEach { mb ->
-                        TextButton(onClick = { alertMb = mb; prefs.edit().putInt("alertMb", mb).apply() }) {
-                            Text(
-                                if (mb < 1024) "$mb MB" else "${mb / 1024} GB",
-                                fontWeight = if (alertMb == mb) FontWeight.Bold else FontWeight.Normal,
-                                color = if (alertMb == mb) Blue else Color.Gray,
-                            )
+            if (adv) {
+                Section(t("alert.title")) {
+                    Text(t("alert.desc"), fontSize = 13.sp)
+                    Row {
+                        listOf(500, 1024, 2048, 5120).forEach { mb ->
+                            TextButton(onClick = { alertMb = mb; prefs.edit().putInt("alertMb", mb).apply() }) {
+                                Text(
+                                    if (mb < 1024) "$mb MB" else "${mb / 1024} GB",
+                                    fontWeight = if (alertMb == mb) FontWeight.Bold else FontWeight.Normal,
+                                    color = if (alertMb == mb) Blue else Color.Gray,
+                                )
+                            }
                         }
                     }
+                    Text(t("alert.used", NetUtils.human(stats.bytesUp + stats.bytesDown)), fontSize = 13.sp)
+                    if (alert) Text(t("alert.reached"), Modifier.fillMaxWidth().background(Color(0xFFFFEBEE)).padding(8.dp), color = Red, fontSize = 13.sp)
                 }
-                Text(t("alert.used", NetUtils.human(stats.bytesUp + stats.bytesDown)), fontSize = 13.sp)
-                if (alert) Text(t("alert.reached"), Modifier.fillMaxWidth().background(Color(0xFFFFEBEE)).padding(8.dp), color = Red, fontSize = 13.sp)
+
             }
 
             ChatSection(
@@ -716,7 +725,10 @@ fun HostPanel(onBack: () -> Unit, mode: LicenseManager.Mode, now: Long) {
         }
 
         ShareAppSection()
-        if (mode == LicenseManager.Mode.CREATOR) GeneratorSection()
+        TextButton(onClick = { adv = !adv }, modifier = Modifier.padding(horizontal = 8.dp)) {
+            Text(if (adv) t("adv.hide") else t("adv.show"))
+        }
+        if (adv && mode == LicenseManager.Mode.CREATOR) GeneratorSection()
         BatterySection()
         LogsSection()
         Spacer(Modifier.height(24.dp))
@@ -974,6 +986,7 @@ fun ClientScreen(onBack: () -> Unit, onBrowser: () -> Unit) {
     var risk by remember { mutableStateOf<(() -> Unit)?>(null) }
     var choice by remember { mutableStateOf<Session?>(null) }
     var waOnly by remember { mutableStateOf(prefs.getBoolean("waOnly", false)) }
+    var adv by remember { mutableStateOf(false) }
     var meshWanted by remember { mutableStateOf(prefs.getBoolean("meshWanted", false)) }
 
     val vpnLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
@@ -1091,16 +1104,19 @@ fun ClientScreen(onBack: () -> Unit, onBrowser: () -> Unit) {
             }
         }
 
-        Section(t("wa.title")) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Switch(checked = waOnly, onCheckedChange = { waOnly = it; prefs.edit().putBoolean("waOnly", it).apply() })
-                Spacer(Modifier.width(10.dp))
-                Text(t("wa.switch"), Modifier.weight(1f), fontSize = 14.sp)
+        if (adv) {
+            Section(t("wa.title")) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Switch(checked = waOnly, onCheckedChange = { waOnly = it; prefs.edit().putBoolean("waOnly", it).apply() })
+                    Spacer(Modifier.width(10.dp))
+                    Text(t("wa.switch"), Modifier.weight(1f), fontSize = 14.sp)
+                }
+                Text(t("wa.desc"), fontSize = 12.sp, color = Color.Gray)
+                if (running) Text(t("wa.reconnect"), fontSize = 12.sp, color = Amber)
+                Spacer(Modifier.height(8.dp))
+                Text(if (meshWanted) t("mesh.status.on") else t("mesh.status.off"), fontSize = 13.sp)
             }
-            Text(t("wa.desc"), fontSize = 12.sp, color = Color.Gray)
-            if (running) Text(t("wa.reconnect"), fontSize = 12.sp, color = Amber)
-            Spacer(Modifier.height(8.dp))
-            Text(if (meshWanted) t("mesh.status.on") else t("mesh.status.off"), fontSize = 13.sp)
+
         }
 
         Section(t("browser.title")) {
@@ -1122,6 +1138,9 @@ fun ClientScreen(onBack: () -> Unit, onBrowser: () -> Unit) {
             onPhoto = { b, cap -> bg { ControlClient.sendPhoto(android.util.Base64.encodeToString(b, android.util.Base64.NO_WRAP), cap) } },
             loadPhoto = { ControlClient.fetchPhoto(it) },
         )
+        TextButton(onClick = { adv = !adv }, modifier = Modifier.padding(horizontal = 8.dp)) {
+            Text(if (adv) t("adv.hide") else t("adv.show"))
+        }
         BatterySection()
         LogsSection()
         Spacer(Modifier.height(24.dp))

@@ -51,6 +51,8 @@ object I18n {
 
     private val PT: Map<String, String> = HashMap<String, String>().apply { pt0(this); pt1(this); pt2(this); pt3(this); pt4(this); }
     private fun pt0(m: HashMap<String, String>) {
+        m["adv.hide"] = "⚙ Ocultar opções avançadas ▲"
+        m["adv.show"] = "⚙ Opções avançadas ▼"
         m["alert.desc"] = "Avisar quando o tráfego total desta sessão passar de:"
         m["alert.reached"] = "Limite de alerta atingido. Uso alto pode fazer a operadora ou a rede limitar, bloquear ou cobrar. Considere desconectar aparelhos."
         m["alert.title"] = "Alerta de consumo"
@@ -129,10 +131,10 @@ object I18n {
         m["client.restored"] = "Conexão com a Base restabelecida"
         m["client.revoked"] = "VPN desligada pelo sistema ou por outra VPN"
         m["client.scan"] = "Ler QR Code da Base"
-        m["client.scanOther"] = "Ler outro QR Code"
-        m["client.searching"] = "Procurando a Base…"
     }
     private fun pt1(m: HashMap<String, String>) {
+        m["client.scanOther"] = "Ler outro QR Code"
+        m["client.searching"] = "Procurando a Base…"
         m["client.sent"] = "Enviado: {0}"
         m["client.subtitle"] = "Usa a internet da Base"
         m["client.title"] = "Aparelho conectado"
@@ -211,10 +213,10 @@ object I18n {
         m["kind.bt"] = "Bluetooth"
         m["kind.hotspot"] = "Hotspot Wi‑Fi"
         m["kind.lan"] = "Rede local"
-        m["kind.usb"] = "Cabo USB"
-        m["lang.system"] = "Do sistema"
     }
     private fun pt2(m: HashMap<String, String>) {
+        m["kind.usb"] = "Cabo USB"
+        m["lang.system"] = "Do sistema"
         m["lic.activated"] = "Licença ativada"
         m["lic.btn.activate"] = "Ativar licença"
         m["lic.code.deadline"] = "Ative até {0}."
@@ -293,10 +295,10 @@ object I18n {
         m["plan.pending.hint"] = "A contagem começa quando você tocar em Iniciar Base."
         m["plan.remaining"] = "Restam {0} (conta mesmo com a Base desligada)"
         m["plan.title"] = "Plano"
-        m["plan.trial"] = "Teste grátis — restam {0}"
-        m["plan.trial.data"] = "Dados do teste: {0} de {1}"
     }
     private fun pt3(m: HashMap<String, String>) {
+        m["plan.trial"] = "Teste grátis — restam {0}"
+        m["plan.trial.data"] = "Dados do teste: {0} de {1}"
         m["plan.trial.limits"] = "No teste: 1 aparelho conectado, 50 MB, 1 hora, uma única vez."
         m["qr.baseIp"] = "IP da Base:"
         m["qr.hint"] = "Nos outros aparelhos: abra o app, toque em Conectar a uma Base e leia este QR. Depois do primeiro pareamento, eles reconectam sozinhos."
@@ -375,10 +377,10 @@ object I18n {
         m["up.ethernet"] = "cabo"
         m["up.mobile"] = "dados móveis"
         m["up.other"] = "outra"
-        m["up.wifi"] = "Wi‑Fi"
-        m["vpn.blocked"] = "A VPN está fora do ar. Por segurança a Base NÃO repassa tráfego até ela voltar (para não expor os aparelhos à rede do local)."
     }
     private fun pt4(m: HashMap<String, String>) {
+        m["up.wifi"] = "Wi‑Fi"
+        m["vpn.blocked"] = "A VPN está fora do ar. Por segurança a Base NÃO repassa tráfego até ela voltar (para não expor os aparelhos à rede do local)."
         m["vpn.desc"] = "Leva para o seu servidor de VPN todo o tráfego que sai da Base, inclusive o dos aparelhos conectados. A rede do local (hotel, cruzeiro) vê só um túnel cifrado."
         m["vpn.err.big"] = "Configuração grande demais."
         m["vpn.err.invalid"] = "Configuração inválida"
@@ -414,6 +416,8 @@ object I18n {
     }
     private val EN: Map<String, String> = HashMap<String, String>().apply { en0(this); en1(this); en2(this); en3(this); en4(this); }
     private fun en0(m: HashMap<String, String>) {
+        m["adv.hide"] = "⚙ Hide advanced options ▲"
+        m["adv.show"] = "⚙ Advanced options ▼"
         m["alert.desc"] = "Warn me when this session's total traffic exceeds:"
         m["alert.reached"] = "Alert limit reached. Heavy use may lead your carrier or network to throttle, block or charge you. Consider disconnecting devices."
         m["alert.title"] = "Data usage alert"
@@ -492,10 +496,10 @@ object I18n {
         m["client.restored"] = "Connection to the Base restored"
         m["client.revoked"] = "VPN turned off by the system or another VPN"
         m["client.scan"] = "Scan the Base's QR code"
-        m["client.scanOther"] = "Scan another QR code"
-        m["client.searching"] = "Looking for the Base…"
     }
     private fun en1(m: HashMap<String, String>) {
+        m["client.scanOther"] = "Scan another QR code"
+        m["client.searching"] = "Looking for the Base…"
         m["client.sent"] = "Sent: {0}"
         m["client.subtitle"] = "Uses the Base's internet"
         m["client.title"] = "Connected device"
@@ -574,10 +578,10 @@ object I18n {
         m["kind.bt"] = "Bluetooth"
         m["kind.hotspot"] = "Wi‑Fi hotspot"
         m["kind.lan"] = "Local network"
-        m["kind.usb"] = "USB cable"
-        m["lang.system"] = "System"
     }
     private fun en2(m: HashMap<String, String>) {
+        m["kind.usb"] = "USB cable"
+        m["lang.system"] = "System"
         m["lic.activated"] = "License activated"
         m["lic.btn.activate"] = "Activate license"
         m["lic.code.deadline"] = "Activate by {0}."
@@ -656,10 +660,10 @@ object I18n {
         m["plan.pending.hint"] = "The countdown starts when you tap Start Base."
         m["plan.remaining"] = "{0} left (counts even with the Base off)"
         m["plan.title"] = "Plan"
-        m["plan.trial"] = "Free trial — {0} left"
-        m["plan.trial.data"] = "Trial data: {0} of {1}"
     }
     private fun en3(m: HashMap<String, String>) {
+        m["plan.trial"] = "Free trial — {0} left"
+        m["plan.trial.data"] = "Trial data: {0} of {1}"
         m["plan.trial.limits"] = "Trial: 1 connected device, 50 MB, 1 hour, one time only."
         m["qr.baseIp"] = "Base IP:"
         m["qr.hint"] = "On the other devices: open the app, tap Connect to a Base and scan this QR. After the first pairing, they reconnect on their own."
@@ -738,10 +742,10 @@ object I18n {
         m["up.ethernet"] = "cable"
         m["up.mobile"] = "mobile data"
         m["up.other"] = "other"
-        m["up.wifi"] = "Wi‑Fi"
-        m["vpn.blocked"] = "The VPN is down. For safety the Base does NOT forward traffic until it is back (so devices are not exposed to the venue's network)."
     }
     private fun en4(m: HashMap<String, String>) {
+        m["up.wifi"] = "Wi‑Fi"
+        m["vpn.blocked"] = "The VPN is down. For safety the Base does NOT forward traffic until it is back (so devices are not exposed to the venue's network)."
         m["vpn.desc"] = "Sends all traffic leaving the Base, including the connected devices', to your VPN server. The venue's network only sees an encrypted tunnel."
         m["vpn.err.big"] = "Configuration too large."
         m["vpn.err.invalid"] = "Invalid configuration"
@@ -777,6 +781,8 @@ object I18n {
     }
     private val ES: Map<String, String> = HashMap<String, String>().apply { es0(this); es1(this); es2(this); es3(this); es4(this); }
     private fun es0(m: HashMap<String, String>) {
+        m["adv.hide"] = "⚙ Ocultar opciones avanzadas ▲"
+        m["adv.show"] = "⚙ Opciones avanzadas ▼"
         m["alert.desc"] = "Avisar cuando el tráfico total de esta sesión supere:"
         m["alert.reached"] = "Límite de alerta alcanzado. El uso alto puede hacer que la operadora o la red limite, bloquee o cobre. Considera desconectar equipos."
         m["alert.title"] = "Alerta de consumo"
@@ -855,10 +861,10 @@ object I18n {
         m["client.restored"] = "Conexión con la Base restablecida"
         m["client.revoked"] = "VPN apagada por el sistema u otra VPN"
         m["client.scan"] = "Escanear el QR de la Base"
-        m["client.scanOther"] = "Escanear otro QR"
-        m["client.searching"] = "Buscando la Base…"
     }
     private fun es1(m: HashMap<String, String>) {
+        m["client.scanOther"] = "Escanear otro QR"
+        m["client.searching"] = "Buscando la Base…"
         m["client.sent"] = "Enviado: {0}"
         m["client.subtitle"] = "Usa el internet de la Base"
         m["client.title"] = "Equipo conectado"
@@ -937,10 +943,10 @@ object I18n {
         m["kind.bt"] = "Bluetooth"
         m["kind.hotspot"] = "Hotspot Wi‑Fi"
         m["kind.lan"] = "Red local"
-        m["kind.usb"] = "Cable USB"
-        m["lang.system"] = "Del sistema"
     }
     private fun es2(m: HashMap<String, String>) {
+        m["kind.usb"] = "Cable USB"
+        m["lang.system"] = "Del sistema"
         m["lic.activated"] = "Licencia activada"
         m["lic.btn.activate"] = "Activar licencia"
         m["lic.code.deadline"] = "Activa antes del {0}."
@@ -1019,10 +1025,10 @@ object I18n {
         m["plan.pending.hint"] = "El conteo empieza al tocar Iniciar Base."
         m["plan.remaining"] = "Quedan {0} (cuenta aunque la Base esté apagada)"
         m["plan.title"] = "Plan"
-        m["plan.trial"] = "Prueba gratis — quedan {0}"
-        m["plan.trial.data"] = "Datos de la prueba: {0} de {1}"
     }
     private fun es3(m: HashMap<String, String>) {
+        m["plan.trial"] = "Prueba gratis — quedan {0}"
+        m["plan.trial.data"] = "Datos de la prueba: {0} de {1}"
         m["plan.trial.limits"] = "En la prueba: 1 equipo conectado, 50 MB, 1 hora, una sola vez."
         m["qr.baseIp"] = "IP de la Base:"
         m["qr.hint"] = "En los otros equipos: abre la app, toca Conectar a una Base y escanea este QR. Tras el primer emparejamiento, se reconectan solos."
@@ -1101,10 +1107,10 @@ object I18n {
         m["up.ethernet"] = "cable"
         m["up.mobile"] = "datos móviles"
         m["up.other"] = "otra"
-        m["up.wifi"] = "Wi‑Fi"
-        m["vpn.blocked"] = "La VPN está caída. Por seguridad la Base NO reenvía tráfico hasta que vuelva (para no exponer los equipos a la red del lugar)."
     }
     private fun es4(m: HashMap<String, String>) {
+        m["up.wifi"] = "Wi‑Fi"
+        m["vpn.blocked"] = "La VPN está caída. Por seguridad la Base NO reenvía tráfico hasta que vuelva (para no exponer los equipos a la red del lugar)."
         m["vpn.desc"] = "Lleva a tu servidor VPN todo el tráfico que sale de la Base, incluido el de los equipos conectados. La red del lugar solo ve un túnel cifrado."
         m["vpn.err.big"] = "Configuración demasiado grande."
         m["vpn.err.invalid"] = "Configuración inválida"
