@@ -13,6 +13,9 @@ const env = require('../env');
 
 /** Cria a cobrança Pix para um pedido. Devolve o copia-e-cola e o QR Code (base64 ou URL). */
 async function createCharge({ orderId, amountBRL }) {
+  if (!env.PIXGO_RECEIVER_DOCUMENT) {
+    throw new Error('PIXGO_RECEIVER_DOCUMENT não configurado — a PixGo exige o CPF/CNPJ de quem recebe pra gerar o QR Code');
+  }
   const res = await requestJson(`${env.PIXGO_API_BASE}/v1/charges`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${env.PIXGO_API_KEY}` },
@@ -20,6 +23,7 @@ async function createCharge({ orderId, amountBRL }) {
       amount: amountBRL,
       external_id: orderId,
       wallet_address: env.PIXGO_WALLET_LIQUID, // carteira Liquid que recebe em DePix
+      document: env.PIXGO_RECEIVER_DOCUMENT, // AJUSTAR: nome real do campo (CPF/CNPJ de quem recebe)
     },
   });
   // AJUSTAR: nomes reais dos campos da resposta da PixGo.
