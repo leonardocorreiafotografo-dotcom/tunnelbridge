@@ -723,8 +723,8 @@ fun HostPanel(onBack: () -> Unit, mode: LicenseManager.Mode, now: Long) {
                     }
                 }
             }
-            BottomNavBar(tab, onTab = { tab = it }, onSettings = { showSettings = true })
         }
+        BottomNavBar(tab, onTab = { tab = it; showSettings = false }, onSettings = { showSettings = true })
     }
 
     risk?.let { a -> RiskDialog(onAccept = { risk = null; a() }, onCancel = { risk = null }) }
@@ -1199,8 +1199,8 @@ fun ClientScreen(onBack: () -> Unit, onBrowser: () -> Unit) {
                     }
                 }
             }
-            BottomNavBar(tab, onTab = { tab = it }, onSettings = { showSettings = true })
         }
+        BottomNavBar(tab, onTab = { tab = it; showSettings = false }, onSettings = { showSettings = true })
     }
 
     risk?.let { a -> RiskDialog(onAccept = { risk = null; a() }, onCancel = { risk = null }) }
