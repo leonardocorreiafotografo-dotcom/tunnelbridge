@@ -717,6 +717,8 @@ fun LicenseScreen(onBack: () -> Unit, onCreator: () -> Unit) {
             }
         }
 
+        com.tunnelbridge.license.PurchaseSection()
+
         if (LicenseManager.trialAvailable()) {
             Section(t("trial.title")) {
                 Text(t("trial.desc"), fontSize = 14.sp)

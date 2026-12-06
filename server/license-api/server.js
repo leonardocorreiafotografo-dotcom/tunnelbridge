@@ -1,0 +1,167 @@
+'use strict';
+// Servidor de licenças do TunnelBridge: cria pedidos (Pix no Brasil, cartão/cripto no
+// exterior), recebe o aviso de pagamento e já devolve a licença pronta pro app ativar —
+// sem revisão manual, na hora. Só módulos nativos do Node (http, crypto, fs): roda em
+// qualquer hospedagem Node sem passo de instalação de dependência.
+
+const http = require('http');
+const crypto = require('crypto');
+const env = require('./env');
+const store = require('./store');
+const license = require('./license');
+const pixgo = require('./providers/pixgo');
+const onramp = require('./providers/onramp');
+
+function send(res, status, obj) {
+  const body = JSON.stringify(obj);
+  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Content-Length': Buffer.byteLength(body) });
+  res.end(body);
+}
+
+function readBody(req) {
+  return new Promise((resolve, reject) => {
+    let data = '';
+    req.on('data', (c) => { data += c; if (data.length > 1_000_000) req.destroy(); });
+    req.on('end', () => resolve(data));
+    req.on('error', reject);
+  });
+}
+
+function newOrderId() {
+  return 'o_' + crypto.randomBytes(12).toString('hex');
+}
+
+function newSerial() {
+  const used = new Set(store.allSerials());
+  let s;
+  do { s = license.randomSerial(); } while (used.has(s));
+  return s;
+}
+
+/** Gera e grava a licença de um pedido já confirmado como pago. Idempotente: só gera uma vez. */
+async function issueLicense(orderId) {
+  const order = store.get(orderId);
+  if (!order) throw new Error('pedido não encontrado');
+  if (order.status === 'paid' && order.licenseCode) return order; // já emitida: não gera de novo
+  if (!env.CREATOR_PASSWORD) throw new Error('CREATOR_PASSWORD não configurada no servidor');
+  const code = license.generateCode({
+    password: env.CREATOR_PASSWORD,
+    serial: newSerial(),
+    deviceId: order.deviceId,
+    nights: order.nights,
+    issuedAtMillis: Date.now(), // a contagem dos dias começa agora, no momento do pagamento
+    deadlineDays: env.PLAN_DEADLINE_DAYS,
+    maxClients: order.maxClients,
+  });
+  return store.update(orderId, { status: 'paid', licenseCode: code, paidAt: Date.now() });
+}
+
+// ---------------------------------------------------------------- rotas
+
+async function handleCreateOrder(req, res, body) {
+  let input;
+  try { input = JSON.parse(body); } catch (_) { return send(res, 400, { error: 'json inválido' }); }
+  const { deviceId, region, email } = input;
+  if (!deviceId || !license.decodeDeviceId(deviceId)) return send(res, 400, { error: 'deviceId inválido' });
+  if (region !== 'br' && region !== 'intl') return send(res, 400, { error: 'region deve ser "br" ou "intl"' });
+  if (region === 'intl' && !email) return send(res, 400, { error: 'email obrigatório no exterior' });
+
+  const order = {
+    id: newOrderId(),
+    deviceId,
+    region,
+    nights: env.PLAN_NIGHTS,
+    maxClients: env.PLAN_MAX_CLIENTS,
+    status: 'pending',
+    createdAt: Date.now(),
+  };
+  await store.create(order);
+
+  try {
+    if (region === 'br') {
+      const charge = await pixgo.createCharge({ orderId: order.id, amountBRL: env.PRICE_BRL });
+      await store.update(order.id, { providerChargeId: charge.providerChargeId });
+      return send(res, 200, { orderId: order.id, pix: { copyPaste: charge.copyPaste, qrImageBase64: charge.qrImageBase64 } });
+    } else {
+      const chk = await onramp.createCheckout({ orderId: order.id, amountUSD: env.PRICE_USD, email });
+      await store.update(order.id, { controlToken: chk.controlToken, tempAddress: chk.tempAddress });
+      return send(res, 200, { orderId: order.id, checkoutUrl: chk.checkoutUrl });
+    }
+  } catch (e) {
+    await store.update(order.id, { status: 'error', error: String(e.message || e) });
+    return send(res, 502, { error: 'falha ao criar cobrança: ' + (e.message || e) });
+  }
+}
+
+function handleOrderStatus(req, res, id) {
+  const order = store.get(id);
+  if (!order) return send(res, 404, { error: 'pedido não encontrado' });
+  return send(res, 200, {
+    status: order.status,
+    licenseCode: order.status === 'paid' ? order.licenseCode : null,
+    pix: order.region === 'br' ? undefined : undefined,
+  });
+}
+
+async function handlePixgoWebhook(req, res, rawBody) {
+  if (!pixgo.verifyWebhook(rawBody, req.headers)) return send(res, 401, { error: 'assinatura inválida' });
+  let body;
+  try { body = JSON.parse(rawBody); } catch (_) { return send(res, 400, { error: 'json inválido' }); }
+  const { externalId, status, amountBRL } = pixgo.parseWebhook(body);
+  const order = store.get(externalId);
+  if (!order) return send(res, 404, { error: 'pedido não encontrado' });
+  if (status !== 'paid' && status !== 'confirmed') return send(res, 200, { ok: true, ignored: status });
+  if (String(amountBRL) !== String(env.PRICE_BRL)) {
+    await store.update(order.id, { status: 'error', error: 'valor não confere' });
+    return send(res, 400, { error: 'valor não confere' });
+  }
+  await issueLicense(order.id);
+  return send(res, 200, { ok: true });
+}
+
+async function handleOnrampWebhook(req, res, rawBody) {
+  if (!onramp.verifyWebhook(rawBody, req.headers)) return send(res, 401, { error: 'assinatura inválida' });
+  let body;
+  try { body = JSON.parse(rawBody); } catch (_) { return send(res, 400, { error: 'json inválido' }); }
+  const { controlToken, status, amountUSD } = onramp.parseWebhook(body);
+  const order = store.findByProviderField('controlToken', controlToken);
+  if (!order) return send(res, 404, { error: 'pedido não encontrado' });
+  if (status !== 'completed' && status !== 'credited') return send(res, 200, { ok: true, ignored: status });
+  if (String(amountUSD) !== String(env.PRICE_USD)) {
+    await store.update(order.id, { status: 'error', error: 'valor não confere' });
+    return send(res, 400, { error: 'valor não confere' });
+  }
+  await issueLicense(order.id);
+  return send(res, 200, { ok: true });
+}
+
+const server = http.createServer(async (req, res) => {
+  try {
+    const url = new URL(req.url, 'http://x');
+    if (req.method === 'GET' && url.pathname === '/health') return send(res, 200, { ok: true });
+
+    if (req.method === 'POST' && url.pathname === '/orders') {
+      const body = await readBody(req);
+      return await handleCreateOrder(req, res, body);
+    }
+    const m = url.pathname.match(/^\/orders\/([^/]+)$/);
+    if (req.method === 'GET' && m) return handleOrderStatus(req, res, m[1]);
+
+    if (req.method === 'POST' && url.pathname === '/webhooks/pixgo') {
+      const raw = await readBody(req);
+      return await handlePixgoWebhook(req, res, raw);
+    }
+    if (req.method === 'POST' && url.pathname === '/webhooks/onramp') {
+      const raw = await readBody(req);
+      return await handleOnrampWebhook(req, res, raw);
+    }
+    return send(res, 404, { error: 'não encontrado' });
+  } catch (e) {
+    console.error(e);
+    return send(res, 500, { error: String((e && e.message) || e) });
+  }
+});
+
+server.listen(env.PORT, () => console.log(`licença-api ouvindo na porta ${env.PORT}`));
+
+module.exports = server;

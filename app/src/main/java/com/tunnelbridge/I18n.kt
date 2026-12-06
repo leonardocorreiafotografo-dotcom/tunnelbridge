@@ -49,7 +49,7 @@ object I18n {
         return s
     }
 
-    private val PT: Map<String, String> = HashMap<String, String>().apply { pt0(this); pt1(this); pt2(this); pt3(this); pt4(this); }
+    private val PT: Map<String, String> = HashMap<String, String>().apply { pt0(this); pt1(this); pt2(this); pt3(this); pt4(this); pt5(this); }
     private fun pt0(m: HashMap<String, String>) {
         m["adv.hide"] = "⚙ Ocultar opções avançadas ▲"
         m["adv.show"] = "⚙ Opções avançadas ▼"
@@ -76,6 +76,7 @@ object I18n {
         m["btn.changeMode"] = "‹ Trocar modo"
         m["btn.close"] = "Fechar"
         m["btn.confirm"] = "Confirmar"
+        m["btn.continue"] = "Continuar"
         m["btn.copy"] = "Copiar"
         m["btn.copyPass"] = "Copiar senha"
         m["btn.disconnect"] = "Desconectar e liberar vaga"
@@ -89,6 +90,19 @@ object I18n {
         m["btn.sendId"] = "Enviar ID"
         m["btn.start"] = "Iniciar Base"
         m["btn.stop"] = "Parar Base"
+        m["buy.btn.card"] = "Pagar com cartão"
+        m["buy.btn.openCheckout"] = "Abrir pagamento"
+        m["buy.btn.pix"] = "Pagar com Pix"
+        m["buy.desc"] = "Pagamento liberado na hora: assim que cair, a licença já é ativada e a contagem começa."
+        m["buy.done"] = "Licença ativada!"
+        m["buy.email.hint"] = "Para onde enviar o recibo do pagamento"
+        m["buy.email.title"] = "Seu e-mail"
+        m["buy.err.generic"] = "Não foi possível iniciar a compra. Tente novamente."
+        m["buy.err.payment"] = "Houve um problema com o pagamento. Tente de novo ou fale com o suporte."
+        m["buy.intl.hint"] = "Toque para pagar com cartão numa página segura."
+        m["buy.pix.hint"] = "Escaneie o QR Code ou copie o código Pix:"
+        m["buy.title"] = "Comprar licença (30 dias, Base+3)"
+        m["buy.waiting"] = "Aguardando confirmação do pagamento…"
         m["chat.base"] = "Base"
         m["chat.buzz"] = "🔔 Chamar"
         m["chat.buzz.text"] = "Atenção, pessoal!"
@@ -117,6 +131,8 @@ object I18n {
         m["client.allApps"] = "Todo o tráfego deste aparelho passa pela Base."
         m["client.base"] = "Base: {0}"
         m["client.before"] = "Antes: conecte este aparelho ao Wi‑Fi (hotspot), Bluetooth ou cabo da Base. Depois do primeiro pareamento, a reconexão é automática."
+    }
+    private fun pt1(m: HashMap<String, String>) {
         m["client.connected"] = "Conectado a {0} ({1})"
         m["client.disconnect"] = "Desconectar"
         m["client.disconnected.user"] = "Desconectado pelo usuário"
@@ -131,8 +147,6 @@ object I18n {
         m["client.recv"] = "Recebido: {0}"
         m["client.restored"] = "Conexão com a Base restabelecida"
         m["client.revoked"] = "VPN desligada pelo sistema ou por outra VPN"
-    }
-    private fun pt1(m: HashMap<String, String>) {
         m["client.scan"] = "Ler QR Code da Base"
         m["client.scanOther"] = "Ler outro QR Code"
         m["client.searching"] = "Procurando a Base…"
@@ -199,6 +213,8 @@ object I18n {
         m["gen.hint"] = "Peça ao comprador o ID da Base que aparece na tela de ativação."
         m["gen.issued"] = "Licenças geradas"
         m["gen.item"] = "{0} · {1} noites · até {2} aparelhos"
+    }
+    private fun pt2(m: HashMap<String, String>) {
         m["gen.item.sub"] = "Base {0} · gerada {1}"
         m["gen.locked"] = "Por segurança, o gerador pede a senha mestra a cada abertura do app."
         m["gen.name"] = "Nome do cliente"
@@ -213,8 +229,6 @@ object I18n {
         m["home.client.btn"] = "Conectar a uma Base"
         m["home.client.desc"] = "Conecte-se à rede da Base, leia o QR Code e use a internet dela. Não precisa de licença."
         m["home.client.title"] = "Aparelho conectado"
-    }
-    private fun pt2(m: HashMap<String, String>) {
         m["home.how.text"] = "1. Na Base: ligue a internet e o hotspot (ou Bluetooth/cabo) e toque em Iniciar Base.\n2. Nos outros aparelhos: conecte na rede da Base, abra o app e leia o QR Code.\n3. Pronto. Depois do primeiro pareamento, se o Wi‑Fi ou o hotspot cair e voltar, a reconexão é automática."
         m["home.how.title"] = "Como funciona"
         m["home.lang"] = "Idioma"
@@ -281,6 +295,8 @@ object I18n {
         m["log.share.on"] = "Compartilhando o app em {0}"
         m["log.share.req"] = "Pedido de {0}: {1}"
         m["log.trial.started"] = "Teste grátis iniciado (1 hora)"
+    }
+    private fun pt3(m: HashMap<String, String>) {
         m["log.tunnel"] = "Túnel ativo via {0}:{1}"
         m["log.vpnFail"] = "Falha ao criar a VPN: {0}"
         m["log.wa.none"] = "Modo só WhatsApp: WhatsApp não encontrado; só este app usa a Base"
@@ -295,8 +311,6 @@ object I18n {
         m["mesh.choice.normal"] = "Conectar normal"
         m["mesh.choice.note"] = "A internet continua sendo só pela Base: a malha leva chat, chamadas de atenção e localização, não navegação."
         m["mesh.choice.title"] = "Como conectar?"
-    }
-    private fun pt3(m: HashMap<String, String>) {
         m["mesh.consent.accept"] = "Ligar a malha"
         m["mesh.consent.body"] = "Ao ligar, este aparelho:\n• usa o Bluetooth em segundo plano (gasta um pouco de bateria);\n• repassa pacotes cifrados de outras pessoas com o app, sem ler nada e sem passar internet;\n• mostra uma notificação fixa \"Malha ativa\" com botão de desligar.\n\nVocê pode limitar a quantidade por dia, repassar só carregando, ou desligar a qualquer hora."
         m["mesh.consent.cancel"] = "Agora não"
@@ -363,6 +377,8 @@ object I18n {
         m["plan.trial.data"] = "Dados do teste: {0} de {1}"
         m["plan.trial.limits"] = "No teste: 1 aparelho conectado, 50 MB, 1 hora, uma única vez."
         m["qr.baseIp"] = "IP da Base:"
+    }
+    private fun pt4(m: HashMap<String, String>) {
         m["qr.hint"] = "Nos outros aparelhos: abra o app, toque em Conectar a uma Base e leia este QR. Depois do primeiro pareamento, eles reconectam sozinhos."
         m["qr.new.confirm"] = "Gerar um novo QR? Todos os aparelhos serão desconectados e terão que ler o novo QR."
         m["qr.slots"] = "Vagas usadas: {0} de {1}"
@@ -377,8 +393,6 @@ object I18n {
         m["radar.l4"] = "Muito longe, sinal fraco"
         m["radar.nodata"] = "Conectado, sem dado de sinal (cabo ou Bluetooth)"
         m["radar.none"] = "Nenhum aparelho no grupo ainda."
-    }
-    private fun pt4(m: HashMap<String, String>) {
         m["radar.note"] = "Distâncias aproximadas até a Base (paredes e o corpo alteram o sinal). Não mostra posição exata."
         m["radar.offline"] = "Desconectado"
         m["radar.ring"] = "🔔 Tocar"
@@ -445,6 +459,8 @@ object I18n {
         m["up.mobile"] = "dados móveis"
         m["up.other"] = "outra"
         m["up.wifi"] = "Wi‑Fi"
+    }
+    private fun pt5(m: HashMap<String, String>) {
         m["vpnhelp.intro"] = "Uma VPN esconde da rede do local (hotel, cruzeiro) o que os aparelhos acessam. O app não traz VPN própria: use a de sua confiança, instalada na Base."
         m["vpnhelp.limits"] = "A rede do local ainda vê que existe uma VPN e o volume; o dono do servidor de VPN vê os destinos; o dono da Base vê o que os aparelhos acessam. Use só onde as regras do local permitirem."
         m["vpnhelp.open"] = "Abrir configurações de VPN do Android"
@@ -459,7 +475,7 @@ object I18n {
         m["wa.switch"] = "Usar a Base só para o WhatsApp"
         m["wa.title"] = "Só WhatsApp"
     }
-    private val EN: Map<String, String> = HashMap<String, String>().apply { en0(this); en1(this); en2(this); en3(this); en4(this); }
+    private val EN: Map<String, String> = HashMap<String, String>().apply { en0(this); en1(this); en2(this); en3(this); en4(this); en5(this); }
     private fun en0(m: HashMap<String, String>) {
         m["adv.hide"] = "⚙ Hide advanced options ▲"
         m["adv.show"] = "⚙ Advanced options ▼"
@@ -486,6 +502,7 @@ object I18n {
         m["btn.changeMode"] = "‹ Change mode"
         m["btn.close"] = "Close"
         m["btn.confirm"] = "Confirm"
+        m["btn.continue"] = "Continue"
         m["btn.copy"] = "Copy"
         m["btn.copyPass"] = "Copy password"
         m["btn.disconnect"] = "Disconnect and free slot"
@@ -499,6 +516,19 @@ object I18n {
         m["btn.sendId"] = "Send ID"
         m["btn.start"] = "Start Base"
         m["btn.stop"] = "Stop Base"
+        m["buy.btn.card"] = "Pay with card"
+        m["buy.btn.openCheckout"] = "Open payment"
+        m["buy.btn.pix"] = "Pay with Pix"
+        m["buy.desc"] = "Released instantly: as soon as it's paid, the license is activated and the countdown starts."
+        m["buy.done"] = "License activated!"
+        m["buy.email.hint"] = "Where to send the payment receipt"
+        m["buy.email.title"] = "Your email"
+        m["buy.err.generic"] = "Couldn't start the purchase. Try again."
+        m["buy.err.payment"] = "There was a problem with the payment. Try again or contact support."
+        m["buy.intl.hint"] = "Tap to pay by card on a secure page."
+        m["buy.pix.hint"] = "Scan the QR Code or copy the Pix code:"
+        m["buy.title"] = "Buy a license (30 days, Base+3)"
+        m["buy.waiting"] = "Waiting for payment confirmation…"
         m["chat.base"] = "Base"
         m["chat.buzz"] = "🔔 Buzz"
         m["chat.buzz.text"] = "Hey everyone, look here!"
@@ -527,6 +557,8 @@ object I18n {
         m["client.allApps"] = "All of this device's traffic goes through the Base."
         m["client.base"] = "Base: {0}"
         m["client.before"] = "First connect this device to the Base's Wi‑Fi (hotspot), Bluetooth or cable. After the first pairing, it reconnects automatically."
+    }
+    private fun en1(m: HashMap<String, String>) {
         m["client.connected"] = "Connected to {0} ({1})"
         m["client.disconnect"] = "Disconnect"
         m["client.disconnected.user"] = "Disconnected by user"
@@ -541,8 +573,6 @@ object I18n {
         m["client.recv"] = "Received: {0}"
         m["client.restored"] = "Connection to the Base restored"
         m["client.revoked"] = "VPN turned off by the system or another VPN"
-    }
-    private fun en1(m: HashMap<String, String>) {
         m["client.scan"] = "Scan the Base's QR code"
         m["client.scanOther"] = "Scan another QR code"
         m["client.searching"] = "Looking for the Base…"
@@ -609,6 +639,8 @@ object I18n {
         m["gen.hint"] = "Ask the buyer for the Base ID shown on the activation screen."
         m["gen.issued"] = "Issued licenses"
         m["gen.item"] = "{0} · {1} nights · up to {2} devices"
+    }
+    private fun en2(m: HashMap<String, String>) {
         m["gen.item.sub"] = "Base {0} · issued {1}"
         m["gen.locked"] = "For safety, the generator asks for the master password every time the app opens."
         m["gen.name"] = "Customer name"
@@ -623,8 +655,6 @@ object I18n {
         m["home.client.btn"] = "Connect to a Base"
         m["home.client.desc"] = "Join the Base's network, scan its QR code and use its internet. No license needed."
         m["home.client.title"] = "Connected device"
-    }
-    private fun en2(m: HashMap<String, String>) {
         m["home.how.text"] = "1. On the Base: turn on internet and the hotspot (or Bluetooth/cable) and tap Start Base.\n2. On the other devices: join the Base's network, open the app and scan the QR code.\n3. Done. After the first pairing, if Wi‑Fi or the hotspot drops and comes back, it reconnects automatically."
         m["home.how.title"] = "How it works"
         m["home.lang"] = "Language"
@@ -691,6 +721,8 @@ object I18n {
         m["log.share.on"] = "Sharing the app at {0}"
         m["log.share.req"] = "Request from {0}: {1}"
         m["log.trial.started"] = "Free trial started (1 hour)"
+    }
+    private fun en3(m: HashMap<String, String>) {
         m["log.tunnel"] = "Tunnel up via {0}:{1}"
         m["log.vpnFail"] = "Failed to create the VPN: {0}"
         m["log.wa.none"] = "WhatsApp-only mode: WhatsApp not found; only this app uses the Base"
@@ -705,8 +737,6 @@ object I18n {
         m["mesh.choice.normal"] = "Connect normally"
         m["mesh.choice.note"] = "Internet still goes only through the Base: the mesh carries chat, attention calls and location, not browsing."
         m["mesh.choice.title"] = "How to connect?"
-    }
-    private fun en3(m: HashMap<String, String>) {
         m["mesh.consent.accept"] = "Turn on"
         m["mesh.consent.body"] = "When on, this device:\n• uses Bluetooth in the background (some battery);\n• relays encrypted packets for other people with the app, reading nothing and carrying no internet;\n• shows a permanent \"Mesh active\" notification with an off button.\n\nYou can limit the daily amount, relay only while charging, or turn it off any time."
         m["mesh.consent.cancel"] = "Not now"
@@ -773,6 +803,8 @@ object I18n {
         m["plan.trial.data"] = "Trial data: {0} of {1}"
         m["plan.trial.limits"] = "Trial: 1 connected device, 50 MB, 1 hour, one time only."
         m["qr.baseIp"] = "Base IP:"
+    }
+    private fun en4(m: HashMap<String, String>) {
         m["qr.hint"] = "On the other devices: open the app, tap Connect to a Base and scan this QR. After the first pairing, they reconnect on their own."
         m["qr.new.confirm"] = "Generate a new QR? All devices will be disconnected and must scan the new QR."
         m["qr.slots"] = "Slots used: {0} of {1}"
@@ -787,8 +819,6 @@ object I18n {
         m["radar.l4"] = "Very far, weak signal"
         m["radar.nodata"] = "Connected, no signal data (cable or Bluetooth)"
         m["radar.none"] = "No devices in the group yet."
-    }
-    private fun en4(m: HashMap<String, String>) {
         m["radar.note"] = "Approximate distance to the Base (walls and bodies change the signal). Not an exact position."
         m["radar.offline"] = "Offline"
         m["radar.ring"] = "🔔 Ring"
@@ -855,6 +885,8 @@ object I18n {
         m["up.mobile"] = "mobile data"
         m["up.other"] = "other"
         m["up.wifi"] = "Wi‑Fi"
+    }
+    private fun en5(m: HashMap<String, String>) {
         m["vpnhelp.intro"] = "A VPN hides what the devices access from the venue's network (hotel, cruise). The app has no VPN of its own: use one you trust, installed on the Base."
         m["vpnhelp.limits"] = "The venue's network still sees that a VPN exists and its volume; the VPN server's owner sees the destinations; the Base owner sees what devices access. Use only where the venue's rules allow it."
         m["vpnhelp.open"] = "Open Android VPN settings"
@@ -869,7 +901,7 @@ object I18n {
         m["wa.switch"] = "Use the Base for WhatsApp only"
         m["wa.title"] = "WhatsApp only"
     }
-    private val ES: Map<String, String> = HashMap<String, String>().apply { es0(this); es1(this); es2(this); es3(this); es4(this); }
+    private val ES: Map<String, String> = HashMap<String, String>().apply { es0(this); es1(this); es2(this); es3(this); es4(this); es5(this); }
     private fun es0(m: HashMap<String, String>) {
         m["adv.hide"] = "⚙ Ocultar opciones avanzadas ▲"
         m["adv.show"] = "⚙ Opciones avanzadas ▼"
@@ -896,6 +928,7 @@ object I18n {
         m["btn.changeMode"] = "‹ Cambiar modo"
         m["btn.close"] = "Cerrar"
         m["btn.confirm"] = "Confirmar"
+        m["btn.continue"] = "Continuar"
         m["btn.copy"] = "Copiar"
         m["btn.copyPass"] = "Copiar contraseña"
         m["btn.disconnect"] = "Desconectar y liberar plaza"
@@ -909,6 +942,19 @@ object I18n {
         m["btn.sendId"] = "Enviar ID"
         m["btn.start"] = "Iniciar Base"
         m["btn.stop"] = "Detener Base"
+        m["buy.btn.card"] = "Pagar con tarjeta"
+        m["buy.btn.openCheckout"] = "Abrir pago"
+        m["buy.btn.pix"] = "Pagar con Pix"
+        m["buy.desc"] = "Liberado al instante: en cuanto se paga, la licencia se activa y empieza la cuenta."
+        m["buy.done"] = "¡Licencia activada!"
+        m["buy.email.hint"] = "Adónde enviar el recibo del pago"
+        m["buy.email.title"] = "Tu correo"
+        m["buy.err.generic"] = "No se pudo iniciar la compra. Intenta de nuevo."
+        m["buy.err.payment"] = "Hubo un problema con el pago. Intenta de nuevo o contacta soporte."
+        m["buy.intl.hint"] = "Toca para pagar con tarjeta en una página segura."
+        m["buy.pix.hint"] = "Escanea el código QR o copia el código Pix:"
+        m["buy.title"] = "Comprar licencia (30 días, Base+3)"
+        m["buy.waiting"] = "Esperando la confirmación del pago…"
         m["chat.base"] = "Base"
         m["chat.buzz"] = "🔔 Llamar"
         m["chat.buzz.text"] = "¡Atención, gente!"
@@ -937,6 +983,8 @@ object I18n {
         m["client.allApps"] = "Todo el tráfico de este equipo pasa por la Base."
         m["client.base"] = "Base: {0}"
         m["client.before"] = "Antes: conecta este equipo al Wi‑Fi (hotspot), Bluetooth o cable de la Base. Tras el primer emparejamiento, la reconexión es automática."
+    }
+    private fun es1(m: HashMap<String, String>) {
         m["client.connected"] = "Conectado a {0} ({1})"
         m["client.disconnect"] = "Desconectar"
         m["client.disconnected.user"] = "Desconectado por el usuario"
@@ -951,8 +999,6 @@ object I18n {
         m["client.recv"] = "Recibido: {0}"
         m["client.restored"] = "Conexión con la Base restablecida"
         m["client.revoked"] = "VPN apagada por el sistema u otra VPN"
-    }
-    private fun es1(m: HashMap<String, String>) {
         m["client.scan"] = "Escanear el QR de la Base"
         m["client.scanOther"] = "Escanear otro QR"
         m["client.searching"] = "Buscando la Base…"
@@ -1019,6 +1065,8 @@ object I18n {
         m["gen.hint"] = "Pide al comprador el ID de la Base que aparece en la pantalla de activación."
         m["gen.issued"] = "Licencias generadas"
         m["gen.item"] = "{0} · {1} noches · hasta {2} equipos"
+    }
+    private fun es2(m: HashMap<String, String>) {
         m["gen.item.sub"] = "Base {0} · generada {1}"
         m["gen.locked"] = "Por seguridad, el generador pide la contraseña maestra cada vez que se abre la app."
         m["gen.name"] = "Nombre del cliente"
@@ -1033,8 +1081,6 @@ object I18n {
         m["home.client.btn"] = "Conectar a una Base"
         m["home.client.desc"] = "Conéctate a la red de la Base, escanea el QR y usa su internet. No necesita licencia."
         m["home.client.title"] = "Equipo conectado"
-    }
-    private fun es2(m: HashMap<String, String>) {
         m["home.how.text"] = "1. En la Base: activa internet y el hotspot (o Bluetooth/cable) y toca Iniciar Base.\n2. En los otros equipos: conéctate a la red de la Base, abre la app y escanea el QR.\n3. Listo. Tras el primer emparejamiento, si el Wi‑Fi o el hotspot se cae y vuelve, se reconecta solo."
         m["home.how.title"] = "Cómo funciona"
         m["home.lang"] = "Idioma"
@@ -1101,6 +1147,8 @@ object I18n {
         m["log.share.on"] = "Compartiendo la app en {0}"
         m["log.share.req"] = "Pedido de {0}: {1}"
         m["log.trial.started"] = "Prueba gratis iniciada (1 hora)"
+    }
+    private fun es3(m: HashMap<String, String>) {
         m["log.tunnel"] = "Túnel activo vía {0}:{1}"
         m["log.vpnFail"] = "Error al crear la VPN: {0}"
         m["log.wa.none"] = "Modo solo WhatsApp: no se encontró WhatsApp; solo esta app usa la Base"
@@ -1115,8 +1163,6 @@ object I18n {
         m["mesh.choice.normal"] = "Conectar normal"
         m["mesh.choice.note"] = "Internet sigue yendo solo por la Base: la malla lleva chat, llamadas de atención y ubicación, no navegación."
         m["mesh.choice.title"] = "¿Cómo conectar?"
-    }
-    private fun es3(m: HashMap<String, String>) {
         m["mesh.consent.accept"] = "Activar la malla"
         m["mesh.consent.body"] = "Al activarla, este equipo:\n• usa el Bluetooth en segundo plano (gasta algo de batería);\n• reenvía paquetes cifrados de otras personas con la app, sin leer nada y sin pasar internet;\n• muestra una notificación fija \"Malla activa\" con botón de apagar.\n\nPuedes limitar la cantidad por día, reenviar solo cargando, o apagar cuando quieras."
         m["mesh.consent.cancel"] = "Ahora no"
@@ -1183,6 +1229,8 @@ object I18n {
         m["plan.trial.data"] = "Datos de la prueba: {0} de {1}"
         m["plan.trial.limits"] = "En la prueba: 1 equipo conectado, 50 MB, 1 hora, una sola vez."
         m["qr.baseIp"] = "IP de la Base:"
+    }
+    private fun es4(m: HashMap<String, String>) {
         m["qr.hint"] = "En los otros equipos: abre la app, toca Conectar a una Base y escanea este QR. Tras el primer emparejamiento, se reconectan solos."
         m["qr.new.confirm"] = "¿Generar un QR nuevo? Todos los equipos se desconectarán y tendrán que escanear el nuevo QR."
         m["qr.slots"] = "Plazas usadas: {0} de {1}"
@@ -1197,8 +1245,6 @@ object I18n {
         m["radar.l4"] = "Muy lejos, señal débil"
         m["radar.nodata"] = "Conectado, sin dato de señal (cable o Bluetooth)"
         m["radar.none"] = "Aún no hay equipos en el grupo."
-    }
-    private fun es4(m: HashMap<String, String>) {
         m["radar.note"] = "Distancias aproximadas hasta la Base (paredes y cuerpos alteran la señal). No es una posición exacta."
         m["radar.offline"] = "Desconectado"
         m["radar.ring"] = "🔔 Sonar"
@@ -1265,6 +1311,8 @@ object I18n {
         m["up.mobile"] = "datos móviles"
         m["up.other"] = "otra"
         m["up.wifi"] = "Wi‑Fi"
+    }
+    private fun es5(m: HashMap<String, String>) {
         m["vpnhelp.intro"] = "Una VPN oculta a la red del lugar (hotel, crucero) lo que acceden los equipos. La app no trae VPN propia: usa una de tu confianza, instalada en la Base."
         m["vpnhelp.limits"] = "La red del lugar aún ve que hay una VPN y su volumen; el dueño del servidor VPN ve los destinos; el dueño de la Base ve lo que acceden los equipos. Úsala solo donde lo permitan las reglas del lugar."
         m["vpnhelp.open"] = "Abrir ajustes de VPN de Android"
