@@ -36,6 +36,18 @@ object Alerts {
         } catch (_: Exception) { }
     }
 
+    private val recentBuzz = LinkedHashSet<String>()
+
+    /** Como [buzz], mas ignora a mesma mensagem (mesmo id) que chega pelo Wi-Fi e pela malha. */
+    @Synchronized
+    fun buzzOnce(uid: String) {
+        if (uid.isNotEmpty()) {
+            if (!recentBuzz.add(uid)) return
+            if (recentBuzz.size > 60) recentBuzz.remove(recentBuzz.first())
+        }
+        buzz()
+    }
+
     /** Chamar atenção: vibração curta e um toque de notificação. */
     fun buzz() {
         vibrate(longArrayOf(0, 300, 120, 300, 120, 300))

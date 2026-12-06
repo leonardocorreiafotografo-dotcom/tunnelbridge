@@ -152,16 +152,17 @@ class ControlServer(val port: Int, private val socksPort: Int, private val epoch
                     when (req.optString("type")) {
                         "chat" -> {
                             val text = req.optString("text").trim()
-                            if (text.isNotEmpty()) AppState.addChat(device, text)
+                            if (text.isNotEmpty()) AppState.addChat(device, text, uid = req.optString("uid"))
                         }
                         "buzz" -> {
-                            AppState.addChat(device, req.optString("text").trim().ifEmpty { "🔔" }, kind = "buzz")
-                            com.tunnelbridge.Alerts.buzz()
+                            AppState.addChat(device, req.optString("text").trim().ifEmpty { "🔔" }, kind = "buzz", uid = req.optString("uid"))
+                            com.tunnelbridge.Alerts.buzzOnce(req.optString("uid"))
                         }
                         "ring" -> {
                             val target = req.optString("target")
                             if (target == "base") com.tunnelbridge.Alerts.ring()
                             else if (Pairing.isPaired(target)) AppState.ringQueue[target] = true
+                            else com.tunnelbridge.mesh.MeshManager.ringViaMesh(target)
                         }
                         "photo" -> {
                             val b64 = req.optString("photo")
@@ -172,7 +173,7 @@ class ControlServer(val port: Int, private val socksPort: Int, private val epoch
                                         val pid = "p" + System.nanoTime().toString(36)
                                         AppState.photos[pid] = bytes
                                         if (AppState.photos.size > 60) AppState.photos.keys.take(AppState.photos.size - 60).forEach { AppState.photos.remove(it) }
-                                        AppState.addChat(device, req.optString("text").trim(), pid)
+                                        AppState.addChat(device, req.optString("text").trim(), pid, uid = req.optString("uid"))
                                     }
                                 } catch (_: Exception) { }
                             }
@@ -212,6 +213,7 @@ class ControlServer(val port: Int, private val socksPort: Int, private val epoch
             val o = JSONObject().put("id", it.id).put("from", it.from).put("text", it.text).put("time", it.time)
             if (it.photoId != null) o.put("photo", it.photoId)
             if (it.kind != "text") o.put("kind", it.kind)
+            if (it.uid.isNotEmpty()) o.put("uid", it.uid)
             a.put(o)
         }
         return a

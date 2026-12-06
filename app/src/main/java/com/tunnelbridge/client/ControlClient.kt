@@ -81,7 +81,7 @@ object ControlClient {
         val list = if (a == null) emptyList() else (0 until a.length()).map {
             val o = a.getJSONObject(it)
             ChatMsg(o.getInt("id"), o.optString("from"), o.optString("text"), o.optLong("time"),
-                o.optString("photo").ifBlank { null }, o.optString("kind", "text"))
+                o.optString("photo").ifBlank { null }, o.optString("kind", "text"), o.optString("uid"))
         }
         AppState.mergeClientChat(epoch, list)
         j.optJSONArray("peers")?.let { pa ->
@@ -120,9 +120,9 @@ object ControlClient {
     }
 
     /** Envia foto (JPEG já reduzido) ao grupo via Base. */
-    fun sendPhoto(b64: String, caption: String) {
+    fun sendPhoto(b64: String, caption: String, uid: String = "") {
         val (ip, s) = target()
-        post(ip, s, "/send", JSONObject().put("type", "photo").put("photo", b64).put("text", caption), timeoutMs = 20000)
+        post(ip, s, "/send", JSONObject().put("type", "photo").put("photo", b64).put("text", caption).put("uid", uid), timeoutMs = 20000)
     }
 
     /** Baixa uma foto do grupo na Base (chamar fora da thread principal). */
@@ -138,9 +138,9 @@ object ControlClient {
         } finally { c.disconnect() }
     } catch (_: Exception) { null }
 
-    fun sendBuzz(text: String) {
+    fun sendBuzz(text: String, uid: String = "") {
         val (ip, s) = target()
-        post(ip, s, "/send", JSONObject().put("type", "buzz").put("text", text))
+        post(ip, s, "/send", JSONObject().put("type", "buzz").put("text", text).put("uid", uid))
     }
 
     /** Faz outro aparelho (ou a Base, target = "base") tocar e vibrar. */
@@ -156,9 +156,9 @@ object ControlClient {
     }
 
     /** Envia mensagem ao chat em grupo (chamar fora da thread principal). */
-    fun sendChat(text: String) {
+    fun sendChat(text: String, uid: String = "") {
         val (ip, s) = target()
-        post(ip, s, "/send", JSONObject().put("type", "chat").put("text", text), timeoutMs = 5000)
+        post(ip, s, "/send", JSONObject().put("type", "chat").put("text", text).put("uid", uid), timeoutMs = 5000)
     }
 
     /** Envia link do mini navegador; a Base abre e devolve status/título. */

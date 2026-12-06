@@ -93,6 +93,8 @@ import com.tunnelbridge.host.Pairing
 import com.tunnelbridge.license.IssuedLicense
 import com.tunnelbridge.license.LicenseCore
 import com.tunnelbridge.license.LicenseManager
+import com.tunnelbridge.mesh.MeshManager
+import com.tunnelbridge.mesh.MeshService
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -107,6 +109,9 @@ private val Grey = Color(0xFF9E9E9E)
 enum class Screen { HOME, HOST, CLIENT, BROWSER }
 
 class MainActivity : ComponentActivity() {
+    override fun onStart() { super.onStart(); AppState.appVisible = true }
+    override fun onStop() { AppState.appVisible = false; super.onStop() }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         Alerts.init(this)
@@ -114,7 +119,11 @@ class MainActivity : ComponentActivity() {
         Pairing.init(this)
         LicenseManager.init(this)
         ControlClient.initDeviceId(this)
+        MeshManager.init(this)
         val prefs = getSharedPreferences("tb", MODE_PRIVATE)
+        if (MeshManager.wantedOn() && !MeshManager.isActive() && MeshPerms.btMissing(this).isEmpty()) {
+            MeshService.start(this, MeshManager.wantedRole())
+        }
         if (AppState.clientSession.value == null) {
             AppState.clientSession.value = Session.parse(prefs.getString("session", null))
         }
@@ -434,6 +443,7 @@ fun HostPanel(onBack: () -> Unit, mode: LicenseManager.Mode, now: Long) {
     val trialStart by LicenseManager.trialStart.collectAsState()
     val trialBytes by LicenseManager.trialBytes.collectAsState()
     val askNotif = rememberNotifPermission()
+    val meshOn by AppState.meshOn.collectAsState()
     var risk by remember { mutableStateOf<(() -> Unit)?>(null) }
     var confirm by remember { mutableStateOf<Pair<String, () -> Unit>?>(null) }
     var alertMb by remember { mutableStateOf(prefs.getInt("alertMb", 1024)) }
@@ -509,6 +519,8 @@ fun HostPanel(onBack: () -> Unit, mode: LicenseManager.Mode, now: Long) {
                 if (paired.isNotEmpty()) ok else StepState.REQUIRED, t("step.clients.hint")),
             Step(if (paired.isNotEmpty()) t("step.share.ok") else t("step.share.no"),
                 if (paired.isNotEmpty()) ok else StepState.OPTIONAL, t("step.share.hint")),
+            Step(if (meshOn) t("step.mesh.ok") else t("step.mesh.no"),
+                if (meshOn) ok else StepState.OPTIONAL, t("step.mesh.hint")),
         )
         StepsSection(t("step.title"), steps)
 
@@ -657,6 +669,7 @@ fun HostPanel(onBack: () -> Unit, mode: LicenseManager.Mode, now: Long) {
             )
         }
 
+        MeshSection("base", adv)
         ShareAppSection()
         TextButton(onClick = { adv = !adv }, modifier = Modifier.padding(horizontal = 8.dp)) {
             Text(if (adv) t("adv.hide") else t("adv.show"))
@@ -901,7 +914,14 @@ fun ClientScreen(onBack: () -> Unit, onBrowser: () -> Unit) {
     val hostIp by AppState.clientHostIp.collectAsState()
     val since by AppState.clientSince.collectAsState()
     val stats by AppState.clientStats.collectAsState()
-    val chat by AppState.clientChat.collectAsState()
+    val wifiChat by AppState.clientChat.collectAsState()
+    val meshChat by AppState.meshChat.collectAsState()
+    val meshOn by AppState.meshOn.collectAsState()
+    val meshCtl = rememberMeshController("client")
+    val chat = remember(wifiChat, meshChat) {
+        val seen = HashSet<String>()
+        (wifiChat + meshChat).filter { it.uid.isEmpty() || seen.add(it.uid) }.sortedBy { it.time }
+    }
     val peers by AppState.clientPeers.collectAsState()
     val askNotif = rememberNotifPermission()
     val prefs = ctx.getSharedPreferences("tb", Context.MODE_PRIVATE)
@@ -990,6 +1010,8 @@ fun ClientScreen(onBack: () -> Unit, onBrowser: () -> Unit) {
                 if (connected) StepState.DONE else StepState.REQUIRED, t("cstep.conn.hint")),
             Step(if (batOkC) t("step.battery.ok") else t("step.battery.no"),
                 if (batOkC) StepState.DONE else StepState.OPTIONAL, t("battery.desc")),
+            Step(if (meshOn) t("step.mesh.ok") else t("step.mesh.no"),
+                if (meshOn) StepState.DONE else StepState.OPTIONAL, t("step.mesh.hint")),
         ))
 
         Section(t("host.status")) {
@@ -1054,12 +1076,14 @@ fun ClientScreen(onBack: () -> Unit, onBrowser: () -> Unit) {
             onRingBase = { bg { ControlClient.sendRing("base") }; toast(ctx, t("radar.sent", t("radar.base"))) },
         )
 
+        MeshSection("client", adv)
+
         ChatSection(
-            chat, connected, ControlClient.deviceName,
-            onSend = { txt -> bg { ControlClient.sendChat(txt) } },
-            onBuzz = { bg { ControlClient.sendBuzz(t("chat.buzz.text")) } },
-            onPhoto = { b, cap -> bg { ControlClient.sendPhoto(android.util.Base64.encodeToString(b, android.util.Base64.NO_WRAP), cap) } },
-            loadPhoto = { ControlClient.fetchPhoto(it) },
+            chat, connected || meshOn, ControlClient.deviceName,
+            onSend = { txt -> bg { MeshManager.clientSend(txt) } },
+            onBuzz = { bg { MeshManager.clientSend(t("chat.buzz.text"), "buzz") } },
+            onPhoto = { b, cap -> bg { MeshManager.clientSendPhoto(b, cap) } },
+            loadPhoto = { AppState.meshPhotos[it] ?: ControlClient.fetchPhoto(it) },
         )
         TextButton(onClick = { adv = !adv }, modifier = Modifier.padding(horizontal = 8.dp)) {
             Text(if (adv) t("adv.hide") else t("adv.show"))
@@ -1084,7 +1108,7 @@ fun ClientScreen(onBack: () -> Unit, onBrowser: () -> Unit) {
                     ) { Text(t("mesh.choice.normal")) }
                     Spacer(Modifier.height(8.dp))
                     OutlinedButton(
-                        onClick = { choice = null; meshWanted = true; prefs.edit().putBoolean("meshWanted", true).apply(); proceed(s, true) },
+                        onClick = { choice = null; meshWanted = true; prefs.edit().putBoolean("meshWanted", true).apply(); proceed(s, true); meshCtl.enable() },
                         modifier = Modifier.fillMaxWidth(),
                     ) { Text(t("mesh.choice.mesh")) }
                     Spacer(Modifier.height(6.dp))
