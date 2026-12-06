@@ -33,11 +33,11 @@ jobs:
       - name: Renomear
         run: |
           mkdir -p out
-          cp app/build/outputs/apk/debug/app-debug.apk out/TunnelBridge-debug.apk
-          cp app/build/outputs/apk/release/app-release.apk out/TunnelBridge-release.apk
+          cp app/build/outputs/apk/debug/app-debug.apk out/TunnelMesh-debug.apk
+          cp app/build/outputs/apk/release/app-release.apk out/TunnelMesh-release.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: TunnelBridge-apk
+          name: TunnelMesh-apk
           path: out/*.apk
       - name: Publicar APK no branch "apk" e em Release
         env:
@@ -52,4 +52,4 @@ jobs:
           git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" apk
           cd ..
           gh release delete latest -y --cleanup-tag || true
-          gh release create latest out/*.apk -t "TunnelBridge (último build)" -n "Build ${GITHUB_SHA::7}" --latest
+          gh release create latest out/*.apk -t "TunnelMesh (último build)" -n "Build ${GITHUB_SHA::7}" --latest
