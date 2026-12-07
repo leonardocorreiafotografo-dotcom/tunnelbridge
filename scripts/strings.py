@@ -217,6 +217,7 @@ S = {
 "lic.confirm": ("A ativação é única e não pode ser desfeita.\n\n{0} noites, até {1} aparelhos. A contagem começa no primeiro Iniciar Base.", "Activation is one-time and cannot be undone.\n\n{0} nights, up to {1} devices. The countdown starts at the first Start Base.", "La activación es única y no se puede deshacer.\n\n{0} noches, hasta {1} equipos. El conteo empieza en el primer Iniciar Base."),
 "lic.activated": ("Licença ativada", "License activated", "Licencia activada"),
 "lic.creator": ("Sou o criador", "I'm the creator", "Soy el creador"),
+"lic.master.ok": ("Código mestre reconhecido: libera a Base sem limite de tempo", "Master code recognized: unlocks the Base with no time limit", "Código maestro reconocido: libera la Base sin límite de tiempo"),
 "lic.err.invalid": ("Código inválido (confira se copiou inteiro)", "Invalid code (check you copied all of it)", "Código inválido (revisa que lo copiaste entero)"),
 "lic.err.otherDevice": ("Este código foi gerado para outro aparelho", "This code was made for another device", "Este código fue generado para otro equipo"),
 "lic.err.used": ("Este código já foi ativado", "This code has already been activated", "Este código ya fue activado"),

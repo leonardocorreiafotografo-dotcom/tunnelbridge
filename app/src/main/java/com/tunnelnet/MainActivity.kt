@@ -164,7 +164,18 @@ class MainActivity : ComponentActivity() {
                 Surface(Modifier.fillMaxSize()) {
                     val lang by I18n.lang.collectAsState()
                     var screen by remember { mutableStateOf(start) }
-                    key(lang) { App(screen) { screen = it } }
+                    var splash by remember { mutableStateOf(savedInstanceState == null) }
+                    LaunchedEffect(Unit) { delay(1600); splash = false }
+                    Box(Modifier.fillMaxSize()) {
+                        key(lang) { App(screen) { screen = it } }
+                        if (splash) {
+                            Image(
+                                androidx.compose.ui.res.painterResource(R.drawable.splash), null,
+                                Modifier.fillMaxSize().background(Color(0xFF0A3FCC)),
+                                contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -518,7 +529,7 @@ fun HostScreen(onBack: () -> Unit) {
             prefs.edit().putBoolean("creator_ok", true).apply(); creator = true; askCreator = false
         }
         running || mode != LicenseManager.Mode.NONE -> HostPanel(onBack, mode, now)
-        else -> LicenseScreen(onBack, onCreator = { askCreator = true })
+        else -> LicenseScreen(onBack, onCreator = { prefs.edit().putBoolean("creator_ok", true).apply(); creator = true })
     }
 }
 
@@ -915,7 +926,8 @@ fun LicenseScreen(onBack: () -> Unit, onCreator: () -> Unit) {
     var confirm by remember { mutableStateOf(false) }
     var trialAsk by remember { mutableStateOf(false) }
     var msg by remember { mutableStateOf<String?>(null) }
-    val check = remember(code) { if (code.isBlank()) null else LicenseManager.check(code) }
+    val master = remember(code) { code.isNotBlank() && Creator.check(code) }
+    val check = remember(code, master) { if (code.isBlank() || master) null else LicenseManager.check(code) }
     val parsed = check?.first
     val err = check?.second
     val myId = LicenseCore.prettyDeviceId(LicenseManager.deviceId)
@@ -962,6 +974,11 @@ fun LicenseScreen(onBack: () -> Unit, onCreator: () -> Unit) {
             Spacer(Modifier.height(6.dp))
             OutlinedButton(onClick = { clip.getText()?.text?.let { code = it; msg = null } }) { Text(t("btn.paste")) }
             Spacer(Modifier.height(6.dp))
+            if (master) {
+                StatusPill(t("lic.master.ok"), Green)
+                Spacer(Modifier.height(8.dp))
+                Button(onClick = { code = ""; onCreator(); toast(ctx, t("lic.activated")) }, modifier = Modifier.fillMaxWidth()) { Text(t("lic.btn.activate")) }
+            }
             if (err != null) Text(err, color = Red, fontSize = 13.sp)
             if (parsed != null) {
                 StatusPill(t("lic.code.valid", parsed.nights, parsed.maxClients), Green)
@@ -973,7 +990,6 @@ fun LicenseScreen(onBack: () -> Unit, onCreator: () -> Unit) {
             msg?.let { Text(it, color = Red, fontSize = 13.sp) }
         }
 
-        TextButton(onClick = onCreator, modifier = Modifier.padding(horizontal = 12.dp)) { Text(t("lic.creator")) }
         LogsSection()
         Spacer(Modifier.height(24.dp))
     }

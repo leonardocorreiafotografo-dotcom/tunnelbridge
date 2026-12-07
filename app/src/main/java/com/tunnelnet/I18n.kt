@@ -309,6 +309,7 @@ object I18n {
         m["lic.id.desc"] = "Informe este ID na compra. O código de licença é feito só para este aparelho."
         m["lic.id.share"] = "Meu ID da Base TunnelNet: {0}"
         m["lic.id.title"] = "ID desta Base"
+        m["lic.master.ok"] = "Código mestre reconhecido: libera a Base sem limite de tempo"
         m["lic.subtitle"] = "Teste grátis ou licença de 10/20 noites"
         m["lic.title"] = "Ativar a Base"
         m["log.alert"] = "Alerta: consumo chegou a {0}"
@@ -376,9 +377,9 @@ object I18n {
         m["mesh.loc.denied"] = "Sem a permissão de localização não dá para usar o GPS."
         m["mesh.loc.off"] = "Desligada"
         m["mesh.loc.off.desc"] = "Ninguém vê sua posição e você não vê a seta para os outros."
-        m["mesh.loc.see"] = "Só ver"
     }
     private fun pt4(m: HashMap<String, String>) {
+        m["mesh.loc.see"] = "Só ver"
         m["mesh.loc.see.desc"] = "Usa o GPS só neste aparelho, para mostrar a seta e a distância até quem compartilha. Sua posição NÃO é enviada."
         m["mesh.loc.share"] = "Compartilhar"
         m["mesh.loc.share.desc"] = "Sua posição é enviada, cifrada, aos aparelhos do grupo, também pela malha. Só o grupo lê. Desligue quando quiser."
@@ -458,9 +459,9 @@ object I18n {
         m["risk.accept"] = "Aceito os riscos"
         m["risk.checkbox"] = "Li e aceito os Termos de Uso e a Política de Privacidade, e declaro que não utilizarei o aplicativo em locais, redes ou serviços onde o compartilhamento de conexão viole os contratos ou regras que aceitei."
         m["risk.text"] = "Ao continuar, você declara que entende e aceita que:\n\n• O TunnelNet atua apenas como ferramenta técnica de comunicação local (malha Bluetooth) e de gerenciamento do seu próprio compartilhamento de internet (Base + até 3 aparelhos); é proibido usá-lo para contornar restrições contratuais ou acessar redes de terceiros sem autorização.\n• O app usa navegação segura e criptografada entre os aparelhos, mas o compartilhamento de internet pode violar o contrato da sua operadora ou as regras da rede que você está usando.\n• A operadora ou a rede pode limitar a velocidade, bloquear o acesso, suspender o plano ou cobrar valores extras e multas.\n• Uso alto de dados pode gerar cobranças.\n• Você é o único responsável por verificar e respeitar os termos de uso da rede/operadora à qual está conectado antes de compartilhar a conexão.\n• Se os termos da rede não permitirem compartilhamento, não utilize o app nessa rede.\n• O app é fornecido como está, sem garantia de funcionamento em todas as redes."
-        m["risk.title"] = "Riscos de uso"
     }
     private fun pt5(m: HashMap<String, String>) {
+        m["risk.title"] = "Riscos de uso"
         m["scan.prompt"] = "Aponte para o QR Code mostrado na Base"
         m["settings.subtitle"] = "Malha, bateria, avançado e logs"
         m["settings.title"] = "Configurações"
@@ -540,9 +541,9 @@ object I18n {
         m["traffic.all.desc"] = "Libera TODOS os apps pela Base, inclusive os que mais consomem dados (vídeo, jogos, downloads). Aumenta a chance de a operadora notar o uso."
         m["traffic.all.name"] = "Todos os apps (sem limite)"
         m["traffic.essential.desc"] = "Por padrão, só os apps mais comuns passam pela Base: WhatsApp, Instagram e outros apps gerais do dia a dia (navegador, e-mail, mapas). O resto usa a rede normal do aparelho. Deixa o consumo parecido com o uso comum de um celular."
-        m["traffic.essential.name"] = "Essencial (recomendado)"
     }
     private fun pt6(m: HashMap<String, String>) {
+        m["traffic.essential.name"] = "Essencial (recomendado)"
         m["traffic.reconnect"] = "Desconecte e conecte de novo para aplicar."
         m["traffic.risk.accept"] = "Sim, liberar tudo"
         m["traffic.risk.text"] = "Com todos os apps liberados, qualquer aplicativo do aparelho (inclusive os que gastam muito dado, como vídeo e jogos) vai passar pela conexão da Base. Isso pode fazer o consumo parecer muito maior que o de um celular comum, e a operadora ou a rede pode notar, limitar ou cobrar por excesso. Só libere se tiver certeza do que vai usar."
@@ -827,6 +828,7 @@ object I18n {
         m["lic.id.desc"] = "Provide this ID when buying. The license code is made for this device only."
         m["lic.id.share"] = "My TunnelNet Base ID: {0}"
         m["lic.id.title"] = "This Base's ID"
+        m["lic.master.ok"] = "Master code recognized: unlocks the Base with no time limit"
         m["lic.subtitle"] = "Free trial or 10/20-night license"
         m["lic.title"] = "Activate the Base"
         m["log.alert"] = "Alert: usage reached {0}"
@@ -894,9 +896,9 @@ object I18n {
         m["mesh.loc.denied"] = "Without location permission GPS can't be used."
         m["mesh.loc.off"] = "Off"
         m["mesh.loc.off.desc"] = "No one sees your position and you won't see the arrow to others."
-        m["mesh.loc.see"] = "View only"
     }
     private fun en4(m: HashMap<String, String>) {
+        m["mesh.loc.see"] = "View only"
         m["mesh.loc.see.desc"] = "Uses GPS only on this device to show the arrow and distance to those who share. Your position is NOT sent."
         m["mesh.loc.share"] = "Share"
         m["mesh.loc.share.desc"] = "Your position is sent, encrypted, to the group's devices, also over the mesh. Only the group can read it. Turn it off any time."
@@ -976,9 +978,9 @@ object I18n {
         m["risk.accept"] = "I accept the risks"
         m["risk.checkbox"] = "I have read and accept the Terms of Use and Privacy Policy, and I confirm I will not use the app in places, networks or services where sharing a connection would violate the contracts or rules I have agreed to."
         m["risk.text"] = "By continuing, you confirm you understand and accept that:\n\n• TunnelNet acts only as a technical tool for local communication (Bluetooth mesh) and for managing your own internet sharing (Base + up to 3 devices); using it to bypass contractual restrictions or access third-party networks without authorization is prohibited.\n• TunnelNet uses secure, encrypted navigation between devices, but sharing internet may violate your carrier contract or the rules of the network you are using.\n• The carrier or network may throttle, block access, suspend your plan or charge extra fees and fines.\n• Heavy data use may result in charges.\n• You alone are responsible for checking and following the terms of use of the network/carrier you are connected to before sharing the connection.\n• If the network's terms do not allow sharing, do not use the app on that network.\n• The app is provided as is, with no guarantee it works on every network."
-        m["risk.title"] = "Usage risks"
     }
     private fun en5(m: HashMap<String, String>) {
+        m["risk.title"] = "Usage risks"
         m["scan.prompt"] = "Point at the QR code shown on the Base"
         m["settings.subtitle"] = "Mesh, battery, advanced options and logs"
         m["settings.title"] = "Settings"
@@ -1058,9 +1060,9 @@ object I18n {
         m["traffic.all.desc"] = "Opens up ALL apps through the Base, including the ones that use the most data (video, games, downloads). Increases the chance your carrier notices the usage."
         m["traffic.all.name"] = "All apps (no limit)"
         m["traffic.essential.desc"] = "By default, only the most common apps go through the Base: WhatsApp, Instagram and other everyday general apps (browser, email, maps). Everything else uses the device's normal network. Keeps usage looking like ordinary phone use."
-        m["traffic.essential.name"] = "Essential (recommended)"
     }
     private fun en6(m: HashMap<String, String>) {
+        m["traffic.essential.name"] = "Essential (recommended)"
         m["traffic.reconnect"] = "Disconnect and reconnect to apply."
         m["traffic.risk.accept"] = "Yes, open it all up"
         m["traffic.risk.text"] = "With all apps open, every app on the device (including heavy ones like video and games) will go through the Base's connection. This can make usage look much bigger than a normal phone's, and your carrier or network may notice, throttle or charge for the excess. Only open this up if you're sure what you'll be using it for."
@@ -1345,6 +1347,7 @@ object I18n {
         m["lic.id.desc"] = "Indica este ID al comprar. El código de licencia es solo para este equipo."
         m["lic.id.share"] = "Mi ID de Base TunnelNet: {0}"
         m["lic.id.title"] = "ID de esta Base"
+        m["lic.master.ok"] = "Código maestro reconocido: libera la Base sin límite de tiempo"
         m["lic.subtitle"] = "Prueba gratis o licencia de 10/20 noches"
         m["lic.title"] = "Activar la Base"
         m["log.alert"] = "Alerta: el consumo llegó a {0}"
@@ -1412,9 +1415,9 @@ object I18n {
         m["mesh.loc.denied"] = "Sin el permiso de ubicación no se puede usar el GPS."
         m["mesh.loc.off"] = "Apagada"
         m["mesh.loc.off.desc"] = "Nadie ve tu posición y tú no ves la flecha hacia otros."
-        m["mesh.loc.see"] = "Solo ver"
     }
     private fun es4(m: HashMap<String, String>) {
+        m["mesh.loc.see"] = "Solo ver"
         m["mesh.loc.see.desc"] = "Usa el GPS solo en este equipo para mostrar la flecha y la distancia hasta quien comparte. Tu posición NO se envía."
         m["mesh.loc.share"] = "Compartir"
         m["mesh.loc.share.desc"] = "Tu posición se envía, cifrada, a los equipos del grupo, también por la malla. Solo el grupo la lee. Apágalo cuando quieras."
@@ -1494,9 +1497,9 @@ object I18n {
         m["risk.accept"] = "Acepto los riesgos"
         m["risk.checkbox"] = "He leído y acepto los Términos de Uso y la Política de Privacidad, y declaro que no usaré la app en lugares, redes o servicios donde compartir la conexión viole los contratos o reglas que acepté."
         m["risk.text"] = "Al continuar, declaras que entiendes y aceptas que:\n\n• TunnelNet funciona solo como herramienta técnica de comunicación local (malla Bluetooth) y de gestión de tu propio uso compartido de internet (Base + hasta 3 equipos); está prohibido usarlo para eludir restricciones contractuales o acceder a redes de terceros sin autorización.\n• La app usa navegación segura y cifrada entre los equipos, pero compartir internet puede violar el contrato de tu operadora o las reglas de la red que estás usando.\n• La operadora o la red puede limitar la velocidad, bloquear el acceso, suspender el plan o cobrar cargos extra y multas.\n• El uso alto de datos puede generar cobros.\n• Eres el único responsable de verificar y respetar los términos de uso de la red/operadora a la que estás conectado antes de compartir la conexión.\n• Si los términos de la red no permiten compartir, no uses la app en esa red.\n• La app se ofrece tal cual, sin garantía de funcionar en todas las redes."
-        m["risk.title"] = "Riesgos de uso"
     }
     private fun es5(m: HashMap<String, String>) {
+        m["risk.title"] = "Riesgos de uso"
         m["scan.prompt"] = "Apunta al QR que muestra la Base"
         m["settings.subtitle"] = "Malla, batería, opciones avanzadas y registros"
         m["settings.title"] = "Ajustes"
@@ -1576,9 +1579,9 @@ object I18n {
         m["traffic.all.desc"] = "Libera TODAS las apps por la Base, incluidas las que más consumen datos (video, juegos, descargas). Aumenta la chance de que la operadora note el uso."
         m["traffic.all.name"] = "Todas las apps (sin límite)"
         m["traffic.essential.desc"] = "Por defecto, solo las apps más comunes pasan por la Base: WhatsApp, Instagram y otras apps generales del día a día (navegador, correo, mapas). El resto usa la red normal del equipo. Mantiene el consumo parecido al uso común de un celular."
-        m["traffic.essential.name"] = "Esencial (recomendado)"
     }
     private fun es6(m: HashMap<String, String>) {
+        m["traffic.essential.name"] = "Esencial (recomendado)"
         m["traffic.reconnect"] = "Desconecta y conecta de nuevo para aplicar."
         m["traffic.risk.accept"] = "Sí, liberar todo"
         m["traffic.risk.text"] = "Con todas las apps liberadas, cualquier app del equipo (incluidas las que más gastan datos, como video y juegos) pasará por la conexión de la Base. Esto puede hacer que el consumo parezca mucho mayor que el de un celular común, y la operadora o la red puede notarlo, limitarlo o cobrar por el exceso. Libera esto solo si estás seguro de lo que vas a usar."
