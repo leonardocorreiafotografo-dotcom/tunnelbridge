@@ -167,7 +167,7 @@ object AppState {
         val nowMs = System.currentTimeMillis()
         fresh.filter { it.kind == "buzz" && it.from != deviceName && nowMs - it.time < 15_000 }.forEach { Alerts.buzzOnce(it.uid) }
         fresh.filter { it.fromId != deviceId && it.from != deviceName && nowMs - it.time < 90_000 && (it.to.isEmpty() || it.to == deviceId) }
-            .forEach { Notif.incoming(notifCtx, it.uid, it.from, it.text, if (it.photo != null && it.kind == "text") "photo" else it.kind) }
+            .forEach { Notif.incoming(notifCtx, it.uid, it.from, it.text, if (it.photoId != null && it.kind == "text") "photo" else it.kind) }
         clientChat.value = (clientChat.value + fresh).takeLast(200)
         clientLastChat = fresh.last().id
     }
