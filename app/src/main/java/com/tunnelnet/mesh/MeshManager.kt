@@ -127,6 +127,14 @@ object MeshManager {
         cryptoKey = k
         crypto = if (k.isBlank()) null else MeshCrypto(k)
         if (k.isBlank()) AppState.log(t("log.mesh.nokey"))
+        else { lastPres = 0L; if (active) presenceNow() } // novo grupo: reanuncia na hora
+    }
+
+    /** Chamado quando o grupo muda (criar/entrar): garante que a malha pegue a chave nova e reanuncie já. */
+    fun onGroupChanged() {
+        if (!active) return
+        work.execute { refreshKey() }
+        main.post { presenceNow() }
     }
 
     /** Roda a cada poucos segundos na thread principal: presença, limpeza, notificação. */
@@ -134,7 +142,7 @@ object MeshManager {
         if (!active) return
         val now = System.currentTimeMillis()
         refreshKey()
-        if (now - lastPres > 20_000) presenceNow()
+        if (now - lastPres > 8_000) presenceNow()
         if (socialOn() && now - lastSocPres > 20_000) socialPresenceNow()
         if (now - lastAnon > 30_000) anonPresenceNow(now)
         AppState.anonPeers.value = AppState.anonPeers.value.filterValues { now - it.lastSeen < 3 * 60_000L }

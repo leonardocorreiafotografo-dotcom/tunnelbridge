@@ -39,6 +39,7 @@ import androidx.compose.material.icons.filled.Keyboard
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.Photo
+import androidx.compose.material.icons.filled.QrCode2
 import androidx.compose.material.icons.filled.PersonAdd
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
@@ -126,6 +127,7 @@ private fun GroupChatHome(onOpen: (String) -> Unit) {
     val unread by ChatStore.unread.collectAsState()
     var tick by remember { mutableLongStateOf(System.currentTimeMillis()) }
     var invite by remember { mutableStateOf(false) }
+    var share by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { while (true) { delay(5000); tick = System.currentTimeMillis() } }
     val list = members.values.sortedWith(compareByDescending<GroupMember> { Group.isOnline(it, tick) }.thenBy { it.name.lowercase() })
     val online = list.count { Group.isOnline(it, tick) }
@@ -141,6 +143,12 @@ private fun GroupChatHome(onOpen: (String) -> Unit) {
                 }
                 Spacer(Modifier.height(8.dp))
                 BigButton(t("invite.addMembers"), { invite = true }, icon = Icons.Filled.PersonAdd, color = Brand.Green)
+                Spacer(Modifier.height(6.dp))
+                Row(Modifier.fillMaxWidth().clickable { share = true }.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Filled.QrCode2, null, tint = Brand.Blue, modifier = Modifier.size(20.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(t("share.cta.chat"), color = Brand.Blue, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                }
             }
         }
         item {
@@ -168,6 +176,17 @@ private fun GroupChatHome(onOpen: (String) -> Unit) {
         item { Spacer(Modifier.height(16.dp)) }
     }
     if (invite) InviteDialog { invite = false }
+    if (share) {
+        Dialog(onDismissRequest = { share = false }) {
+            Column(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Brand.Bg).padding(vertical = 10.dp)
+                    .verticalScroll(rememberScrollState()),
+            ) {
+                ShareAppSection()
+                TextButton(onClick = { share = false }, modifier = Modifier.align(Alignment.CenterHorizontally)) { Text(t("btn.close")) }
+            }
+        }
+    }
 }
 
 private fun preview(m: ChatMsg): String = when {

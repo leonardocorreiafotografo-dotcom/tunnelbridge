@@ -104,6 +104,7 @@ object Group {
         }
         if (!keepMembers) { members.value = emptyMap(); bases.value = emptyMap(); ChatStore.clearGroup() }
         current.value = g
+        try { com.tunnelnet.mesh.MeshManager.onGroupChanged() } catch (_: Exception) { }
     }
 
     fun isOnline(m: GroupMember, now: Long = System.currentTimeMillis()) = now - m.lastSeen < ONLINE_MS
