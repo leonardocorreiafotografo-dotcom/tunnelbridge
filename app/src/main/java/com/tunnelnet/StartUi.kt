@@ -122,7 +122,7 @@ private fun LanguagePick(onDone: () -> Unit) {
             Modifier.size(96.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(22.dp)),
         )
         Spacer(Modifier.height(16.dp))
-        Text("TunnelNet", color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.ExtraBold)
+        Text("TunnelBox", color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.ExtraBold)
         Spacer(Modifier.height(4.dp))
         Text(t("ob.lang.desc"), color = Color(0xFFD6E4FF), fontSize = 14.sp, textAlign = TextAlign.Center)
         Spacer(Modifier.height(24.dp))
@@ -169,7 +169,7 @@ fun Onboarding(onDone: () -> Unit) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Image(painterResource(R.drawable.logo), null, Modifier.size(84.dp).clip(RoundedCornerShape(20.dp)))
                 Spacer(Modifier.height(10.dp))
-                Text("TunnelNet", color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold)
+                Text("TunnelBox", color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold)
                 Text(t("ob.tagline"), color = Color(0xFFD6E4FF), fontSize = 13.sp, textAlign = TextAlign.Center)
             }
         }
@@ -302,7 +302,7 @@ fun GroupWelcome() {
         if (g == null) Toast.makeText(ctx, t("group.qr.invalid"), Toast.LENGTH_LONG).show() else inv = g
     }
     Column(Modifier.fillMaxSize().background(Brand.Bg).verticalScroll(rememberScrollState())) {
-        BrandBar("TunnelNet", t("group.welcome.sub"))
+        BrandBar("TunnelBox", t("group.welcome.sub"))
         UCard {
             CardTitle(t("group.join.title"), Icons.Filled.QrCodeScanner)
             Hint(t("group.join.desc"))

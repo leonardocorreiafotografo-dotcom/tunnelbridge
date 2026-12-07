@@ -42,14 +42,14 @@ data class GroupInvite(val id: String, val key: String, val name: String, val le
 
 object GroupQr {
     fun build(id: String, key: String, name: String): String = JSONObject()
-        .put("app", "TunnelNet").put("v", 4).put("t", "g")
+        .put("app", "TunnelBox").put("v", 4).put("t", "g")
         .put("g", id).put("k", key).put("n", name.take(40))
         .toString()
 
     /** Aceita o convite novo (v4) e também o QR antigo da Base (v3), que vira um grupo com a mesma chave. */
     fun parse(text: String?): GroupInvite? {
         val o = try { JSONObject(text ?: return null) } catch (_: Exception) { return null }
-        if (o.optString("app") != "TunnelNet") return null
+        val appTag = o.optString("app"); if (appTag != "TunnelBox" && appTag != "TunnelNet") return null
         return when {
             o.optInt("v") >= 4 && o.optString("t") == "g" -> {
                 val id = o.optString("g"); val k = o.optString("k")

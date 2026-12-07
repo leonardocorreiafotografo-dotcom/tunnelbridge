@@ -24,10 +24,10 @@ object Notif {
     fun ensureChannel(ctx: Context) {
         val nm = ctx.getSystemService(NotificationManager::class.java)
         if (nm.getNotificationChannel(CHANNEL) == null) {
-            nm.createNotificationChannel(NotificationChannel(CHANNEL, "TunnelNet", NotificationManager.IMPORTANCE_LOW))
+            nm.createNotificationChannel(NotificationChannel(CHANNEL, "TunnelBox", NotificationManager.IMPORTANCE_LOW))
         }
         if (nm.getNotificationChannel(CHANNEL_ALERT) == null) {
-            nm.createNotificationChannel(NotificationChannel(CHANNEL_ALERT, "TunnelNet alerts", NotificationManager.IMPORTANCE_HIGH))
+            nm.createNotificationChannel(NotificationChannel(CHANNEL_ALERT, "TunnelBox alerts", NotificationManager.IMPORTANCE_HIGH))
         }
     }
 
@@ -92,7 +92,7 @@ object Notif {
         ensureChannel(c)
         val b = NotificationCompat.Builder(c, CHANNEL_ALERT)
             .setSmallIcon(R.drawable.ic_stat)
-            .setContentTitle(from.ifBlank { "TunnelNet" })
+            .setContentTitle(from.ifBlank { "TunnelBox" })
             .setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
             .setCategory(NotificationCompat.CATEGORY_MESSAGE)

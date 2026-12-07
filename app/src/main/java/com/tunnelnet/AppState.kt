@@ -118,7 +118,7 @@ object AppState {
     fun hhmm(ms: Long): String = synchronized(hm) { hm.format(Date(ms)) }
 
     fun log(msg: String) {
-        Log.i("TunnelNet", msg)
+        Log.i("TunnelBox", msg)
         val line = "${now()}  $msg"
         logs.update { (listOf(line) + it).take(300) }
     }

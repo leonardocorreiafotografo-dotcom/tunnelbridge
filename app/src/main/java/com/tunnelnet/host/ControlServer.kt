@@ -82,7 +82,7 @@ class ControlServer(val port: Int, private val socksPort: Int, private val epoch
                 r += n
             }
             if (method == "GET") {
-                respond(s, 200, JSONObject().put("ok", true).put("app", "TunnelNet"))
+                respond(s, 200, JSONObject().put("ok", true).put("app", "TunnelBox"))
                 return
             }
             val ip = s.inetAddress.hostAddress ?: "?"

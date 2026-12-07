@@ -171,7 +171,7 @@ class ClientVpnService : VpnService() {
 
     private fun startTunnel(s: Session, hostIp: String): Boolean {
         val b = Builder()
-            .setSession("TunnelNet")
+            .setSession("TunnelBox")
             .setMtu(MTU)
             .addAddress("198.18.0.1", 32)
             .addAddress("fc00::1", 128)

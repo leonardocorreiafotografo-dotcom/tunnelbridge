@@ -19,7 +19,7 @@ import java.util.concurrent.Executors
  * Desliga sozinho depois de 15 minutos.
  */
 object AppShare {
-    const val FILE_NAME = "TunnelNet.apk"
+    const val FILE_NAME = "TunnelBox.apk"
     private const val AUTO_STOP_MS = 15 * 60_000L
 
     val running = MutableStateFlow(false)
@@ -121,7 +121,7 @@ object AppShare {
                     out.flush()
                 }
                 else -> {
-                    val bb = ("TunnelNet: \"" + esc(path) + "\" não encontrado (404). Volte e toque no link mostrado na Base.").toByteArray(Charsets.UTF_8)
+                    val bb = ("TunnelBox: \"" + esc(path) + "\" não encontrado (404). Volte e toque no link mostrado na Base.").toByteArray(Charsets.UTF_8)
                     out.write(("HTTP/1.1 404 Not Found\r\nContent-Type: text/plain; charset=utf-8\r\n" +
                         "Content-Length: ${bb.size}\r\nConnection: close\r\n\r\n").toByteArray(Charsets.ISO_8859_1))
                     out.write(bb)
@@ -140,12 +140,12 @@ object AppShare {
         val size = NetUtils.human(apk?.length() ?: 0L)
         val steps = t("share.page.steps").split("\n").joinToString("") { "<li>${esc(it)}</li>" }
         return """<!DOCTYPE html><html><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>TunnelNet</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>TunnelBox</title>
 <style>body{font-family:sans-serif;margin:0;background:#f4f6fb;color:#222}
 header{background:#0B3D91;color:#fff;padding:20px}h1{margin:0;font-size:24px}
 main{padding:20px}a.btn{display:block;text-align:center;background:#0B3D91;color:#fff;padding:18px;
 border-radius:12px;font-size:20px;text-decoration:none;margin:16px 0}li{margin:8px 0}small{color:#666}</style>
-</head><body><header><h1>TunnelNet</h1><div>${esc(t("share.page.subtitle"))}</div></header><main>
+</head><body><header><h1>TunnelBox</h1><div>${esc(t("share.page.subtitle"))}</div></header><main>
 <a class="btn" href="/$FILE_NAME">${esc(t("share.page.button"))} ($size)</a>
 <ol>$steps</ol><small>${esc(t("share.page.note"))}</small></main></body></html>"""
     }

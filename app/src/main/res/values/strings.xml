@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">TunnelNet</string>
+    <string name="app_name">TunnelBox</string>
     <!-- AdMob: IDs oficiais de TESTE do Google. Trocar pelos do app quando a conta AdMob estiver criada
          (aqui e em Ads.BANNER_ID). Com IDs de teste o banner aparece com a etiqueta "Test Ad" e não gera receita. -->
     <string name="admob_app_id" translatable="false">ca-app-pub-3940256099942544~3347511713</string>

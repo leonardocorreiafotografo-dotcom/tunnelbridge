@@ -18,7 +18,7 @@ data class Session(
     val family: Boolean = false,
 ) {
     fun toJson(): String = JSONObject()
-        .put("app", "TunnelNet")
+        .put("app", "TunnelBox")
         .put("v", 3)
         .put("b", baseId)
         .put("k", key)
@@ -32,7 +32,7 @@ data class Session(
     companion object {
         fun parse(text: String?): Session? = try {
             val o = JSONObject(text ?: "")
-            if (o.optString("app") != "TunnelNet" || o.optInt("v") < 3) null else {
+            if ((o.optString("app") != "TunnelBox" && o.optString("app") != "TunnelNet") || o.optInt("v") < 3) null else {
                 val arr = o.getJSONArray("ips")
                 Session(
                     baseId = o.getString("b"),

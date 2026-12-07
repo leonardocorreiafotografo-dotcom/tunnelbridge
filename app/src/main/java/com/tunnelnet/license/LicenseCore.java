@@ -19,7 +19,7 @@ import javax.crypto.spec.PBEKeySpec;
 import javax.crypto.spec.SecretKeySpec;
 
 /**
- * Licenças offline do TunnelNet (sem servidor).
+ * Licenças offline do TunnelBox (sem servidor).
  *
  * - Cada código é assinado com ECDSA P-256. O app só traz a chave PÚBLICA para conferir.
  * - A chave PRIVADA vai no app apenas criptografada (AES-GCM com chave derivada da senha

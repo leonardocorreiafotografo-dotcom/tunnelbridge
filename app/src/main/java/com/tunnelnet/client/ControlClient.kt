@@ -123,7 +123,7 @@ object ControlClient {
                 if (sp.has("ac")) sp.optInt("ac") else null, 0, "wifi",
             )
         }
-        if (j.optBoolean("ring")) { Alerts.ring(); com.tunnelnet.Notif.incoming(AppState.notifCtx, "", "TunnelNet", "", "ring") }
+        if (j.optBoolean("ring")) { Alerts.ring(); com.tunnelnet.Notif.incoming(AppState.notifCtx, "", "TunnelBox", "", "ring") }
     }
 
     /** Procura a Base nos IPs do QR e nos gateways das redes locais. */
