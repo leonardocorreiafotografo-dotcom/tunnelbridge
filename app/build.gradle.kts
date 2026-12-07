@@ -29,8 +29,8 @@ android {
         applicationId = "com.tunnelnet"
         minSdk = 26          // Android 8.0
         targetSdk = 34
-        versionCode = 36
-        versionName = "7.2.0"
+        versionCode = 37
+        versionName = "7.2.1"
     }
 
     signingConfigs {

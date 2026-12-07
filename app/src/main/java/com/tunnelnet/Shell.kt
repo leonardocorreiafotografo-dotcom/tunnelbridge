@@ -87,6 +87,19 @@ fun AppRoot() {
     val prefs = ctx.getSharedPreferences("tb", Context.MODE_PRIVATE)
     var onboarded by remember { mutableStateOf(prefs.getBoolean("onboarded", false)) }
     val g by Group.current.collectAsState()
+    // A malha é essencial para conversa e radar e NÃO depende da Base. Enquanto houver um grupo e o
+    // app estiver aberto, garante que ela esteja rodando (e volta sozinha se o serviço cair).
+    LaunchedEffect(g?.id) {
+        while (true) {
+            val has = g != null
+            if (has && com.tunnelnet.mesh.MeshManager.wantedOn() &&
+                MeshPerms.btMissing(ctx).isEmpty() && !com.tunnelnet.mesh.MeshManager.isActive()
+            ) {
+                com.tunnelnet.mesh.MeshService.start(ctx, "client")
+            }
+            kotlinx.coroutines.delay(10_000)
+        }
+    }
     when {
         !onboarded -> Onboarding { onboarded = true }
         g == null -> GroupWelcome()
