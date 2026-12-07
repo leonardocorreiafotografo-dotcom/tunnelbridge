@@ -51,3 +51,12 @@
 -keepclassmembers enum * { *; }
 
 -dontwarn kotlinx.coroutines.**
+
+# ---- Google AdMob / Play Services Ads (avisos de classes novas do Android e reflexão)
+-keep class com.google.android.gms.ads.** { *; }
+-dontwarn com.google.android.gms.**
+-dontwarn android.media.LoudnessCodecController
+-dontwarn android.media.LoudnessCodecController$OnLoudnessCodecUpdateListener
+
+# Nossas classes de dados/JSON usadas via reflexão da org.json ou por nome pela atualização.
+-keep class com.tunnelnet.RestartReceiver { *; }
