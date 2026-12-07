@@ -13,7 +13,8 @@ val ksProps = Properties().apply {
     val f = rootProject.file("keystore.properties")
     if (f.exists()) f.inputStream().use { load(it) }
 }
-fun cfg(env: String, key: String): String? = System.getenv(env) ?: ksProps.getProperty(key)
+fun cfg(env: String, key: String): String? =
+    (System.getenv(env) ?: ksProps.getProperty(key))?.takeIf { it.isNotBlank() }
 val relStoreFile = cfg("TUNNELNET_STORE_FILE", "storeFile")
 val relStorePass = cfg("TUNNELNET_STORE_PASSWORD", "storePassword")
 val relKeyAlias = cfg("TUNNELNET_KEY_ALIAS", "keyAlias")

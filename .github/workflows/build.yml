@@ -26,9 +26,24 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
+      - name: Preparar assinatura de release (keystore anônima, se os segredos existirem)
+        env:
+          KS_B64: ${{ secrets.TUNNELNET_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KS_B64" ]; then
+            echo "$KS_B64" | base64 -d > app/tunnelnet-release.jks
+            echo "Keystore de release decodificada ($(wc -c < app/tunnelnet-release.jks) bytes)."
+          else
+            echo "Sem segredo de keystore: release será assinado com a chave de desenvolvimento."
+          fi
       - name: Testes automáticos (JVM)
         run: gradle --no-daemon --stacktrace :app:testDebugUnitTest
       - name: Compilar APK
+        env:
+          TUNNELNET_STORE_FILE: ${{ secrets.TUNNELNET_KEYSTORE_B64 != '' && 'tunnelnet-release.jks' || '' }}
+          TUNNELNET_STORE_PASSWORD: ${{ secrets.TUNNELNET_STORE_PASSWORD }}
+          TUNNELNET_KEY_ALIAS: ${{ secrets.TUNNELNET_KEY_ALIAS || 'tunnelnet' }}
+          TUNNELNET_KEY_PASSWORD: ${{ secrets.TUNNELNET_KEY_PASSWORD }}
         run: gradle --no-daemon --stacktrace :app:assembleDebug :app:assembleRelease
       - name: Renomear
         run: |
