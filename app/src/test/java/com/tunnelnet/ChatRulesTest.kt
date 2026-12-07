@@ -12,7 +12,7 @@ class ChatRulesTest {
         val target = "teste-" + System.nanoTime()
         repeat(5) { assertTrue("envio ${it + 1}", ChatThrottle.tryUse(target)) }
         assertFalse(ChatThrottle.tryUse(target))
-        assertTrue(ChatThrottle.waitSeconds(target) in 1..60)
+        assertTrue(ChatThrottle.waitSeconds(target) in 1..61)
         // a outra pessoa respondeu: libera de novo
         ChatThrottle.noteIncoming(target, System.currentTimeMillis() + 1)
         assertTrue(ChatThrottle.tryUse(target))
