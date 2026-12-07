@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- Base: HTTPS com TLS moderno (âncoras do sistema) para servidores na internet.
+         O canal local Base<->membros (http://IP-da-rede-local) precisa de cleartext e é
+         permitido abaixo; mesmo assim o conteúdo já vai cifrado na camada do app (AES-256-GCM),
+         então nada trafega legível na rede local. -->
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+
+    <!-- Servidor de licenças: nunca em texto puro, só HTTPS. -->
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="true">hostingersite.com</domain>
+    </domain-config>
+</network-security-config>

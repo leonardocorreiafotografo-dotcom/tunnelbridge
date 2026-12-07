@@ -1,8 +1,24 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
 }
+
+// Assinatura de release: lê de variáveis de ambiente (CI/GitHub Secrets) ou de keystore.properties
+// (fora do Git). Se nada estiver configurado, cai na chave de desenvolvimento comitada, para o
+// build de CI continuar funcionando. A senha NUNCA fica no código nem é comitada.
+val ksProps = Properties().apply {
+    val f = rootProject.file("keystore.properties")
+    if (f.exists()) f.inputStream().use { load(it) }
+}
+fun cfg(env: String, key: String): String? = System.getenv(env) ?: ksProps.getProperty(key)
+val relStoreFile = cfg("TUNNELNET_STORE_FILE", "storeFile")
+val relStorePass = cfg("TUNNELNET_STORE_PASSWORD", "storePassword")
+val relKeyAlias = cfg("TUNNELNET_KEY_ALIAS", "keyAlias")
+val relKeyPass = cfg("TUNNELNET_KEY_PASSWORD", "keyPassword")
+val hasRelease = relStoreFile != null && relStorePass != null && relKeyAlias != null && relKeyPass != null
 
 android {
     namespace = "com.tunnelnet"
@@ -12,22 +28,31 @@ android {
         applicationId = "com.tunnelnet"
         minSdk = 26          // Android 8.0
         targetSdk = 34
-        versionCode = 30
-        versionName = "7.0.0"
+        versionCode = 31
+        versionName = "7.1.0"
     }
 
     signingConfigs {
-        create("fixa") {
+        // Chave de desenvolvimento (comitada) — usada quando não há chave de release configurada.
+        create("dev") {
             storeFile = file("tunnelbridge.jks")
             storePassword = "tunnelbridge"
             keyAlias = "tunnelbridge"
             keyPassword = "tunnelbridge"
         }
+        if (hasRelease) {
+            create("release") {
+                storeFile = file(relStoreFile!!)
+                storePassword = relStorePass
+                keyAlias = relKeyAlias
+                keyPassword = relKeyPass
+            }
+        }
     }
 
     buildTypes {
         debug {
-            signingConfig = signingConfigs.getByName("fixa")
+            signingConfig = signingConfigs.getByName("dev")
         }
         release {
             isMinifyEnabled = true
@@ -35,9 +60,16 @@ android {
             isDebuggable = false
             isJniDebuggable = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            // Chave fixa: novas versões instalam por cima da anterior
-            signingConfig = signingConfigs.getByName("fixa")
+            // Chave fixa: novas versões instalam por cima da anterior.
+            signingConfig = signingConfigs.getByName(if (hasRelease) "release" else "dev")
+            vcsInfo { include = false }
         }
+    }
+
+    // Não embute informações de dependências (lista legível) no APK/bundle.
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
     }
 
     compileOptions {
@@ -49,9 +81,21 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
     packaging {
         jniLibs { useLegacyPackaging = true }
+        resources {
+            // Remove metadados de build/depuração que revelam o ambiente de compilação.
+            excludes += setOf(
+                "META-INF/version-control-info.textproto",
+                "META-INF/com/android/build/gradle/app-metadata.properties",
+                "META-INF/*.version",
+                "META-INF/*.kotlin_module",
+                "DebugProbesKt.bin",
+                "kotlin-tooling-metadata.json",
+            )
+        }
     }
 }
 

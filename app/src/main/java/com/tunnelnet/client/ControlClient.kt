@@ -67,6 +67,7 @@ object ControlClient {
 
     /** Pedido à Base. Vai e volta cifrado com a chave do grupo ([com.tunnelnet.ChannelCrypto]). */
     fun post(ip: String, s: Session, path: String, body: JSONObject = JSONObject(), timeoutMs: Int = 4000): JSONObject {
+        appCtx?.let { if (!com.tunnelnet.IntegrityGuard.trustworthy(it)) throw IllegalStateException(t("err.busy")) }
         body.put("deviceId", AppState.deviceId).put("device", deviceName)
             .put("since", AppState.clientLastChat)
         val cc = com.tunnelnet.ChannelCrypto(s.key)

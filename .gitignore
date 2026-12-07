@@ -9,3 +9,8 @@ server/license-api/.env
 server/license-api/data/
 server/license-api/node_modules/
 scripts/__pycache__/
+
+# Assinatura de release (nunca comitar)
+keystore.properties
+*.jks.release
+tunnelnet-release.jks

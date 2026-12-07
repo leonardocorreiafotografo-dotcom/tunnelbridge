@@ -15,8 +15,8 @@ import java.net.URL
  * pagamento é confirmado.
  */
 object PurchaseApi {
-    /** Endereço do servidor de licenças (Hostinger). */
-    var baseUrl: String = "https://tranquil-darkblue-gnu-48.hostingersite.com"
+    /** Endereço do servidor de licenças (guardado em XOR, montado em runtime — ver com.tunnelnet.Obf). */
+    var baseUrl: String = com.tunnelnet.Obf.LICENSE_BASE
 
     class ApiException(message: String) : Exception(message)
 

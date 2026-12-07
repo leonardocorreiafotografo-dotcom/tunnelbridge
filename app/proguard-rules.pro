@@ -60,3 +60,9 @@
 
 # Nossas classes de dados/JSON usadas via reflexão da org.json ou por nome pela atualização.
 -keep class com.tunnelnet.RestartReceiver { *; }
+
+# Remove println() além dos Log.* no release.
+-assumenosideeffects class java.io.PrintStream {
+    public void println(...);
+    public void print(...);
+}
