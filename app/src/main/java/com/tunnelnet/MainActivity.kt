@@ -26,6 +26,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -47,6 +48,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -221,6 +223,18 @@ fun Section(title: String, content: @Composable () -> Unit) {
     }
 }
 
+/** Perguntas frequentes — mesma seção usada na tela da Base e na do Cliente. */
+@Composable
+fun FaqSection() {
+    Section(t("faq.title")) {
+        listOf(1, 2, 3, 4, 5, 6).forEachIndexed { i, n ->
+            if (i > 0) Spacer(Modifier.height(10.dp))
+            Text(t("faq.q$n"), fontWeight = FontWeight.Bold, fontSize = 13.sp)
+            Text(t("faq.a$n"), fontSize = 13.sp, color = Color.Gray)
+        }
+    }
+}
+
 /** Barra de 3 abas (teto pedido pela reorganização de interface): Conversa, Achar, Rede.
  * Cada aba mostra só o essencial do dia a dia — o resto fica em "Configurações" (⚙). */
 @Composable
@@ -325,11 +339,22 @@ fun rememberNotifPermission(): () -> Unit {
 
 @Composable
 fun RiskDialog(onAccept: () -> Unit, onCancel: () -> Unit) {
+    var checked by remember { mutableStateOf(false) }
     AlertDialog(
         onDismissRequest = onCancel,
         title = { Text(t("risk.title")) },
-        text = { Column(Modifier.verticalScroll(rememberScrollState())) { Text(t("risk.text"), fontSize = 14.sp) } },
-        confirmButton = { TextButton(onClick = onAccept) { Text(t("risk.accept")) } },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                Text(t("risk.text"), fontSize = 14.sp)
+                Spacer(Modifier.height(12.dp))
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.clickable { checked = !checked }) {
+                    Checkbox(checked = checked, onCheckedChange = { checked = it })
+                    Spacer(Modifier.width(4.dp))
+                    Text(t("risk.checkbox"), fontSize = 13.sp)
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onAccept, enabled = checked) { Text(t("risk.accept")) } },
         dismissButton = { TextButton(onClick = onCancel) { Text(t("btn.cancel")) } },
     )
 }
@@ -705,6 +730,8 @@ fun HostPanel(onBack: () -> Unit, mode: LicenseManager.Mode, now: Long) {
                                 Text(t("vpnhelp.limits"), fontSize = 12.sp, color = Color.Gray)
                                 OutlinedButton(onClick = { startActivityVpn(ctx) }, modifier = Modifier.fillMaxWidth()) { Text(t("vpnhelp.open")) }
                             }
+
+                            FaqSection()
 
                             Section(t("family.title")) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1235,6 +1262,8 @@ fun ClientScreen(onBack: () -> Unit, onBrowser: () -> Unit) {
                             Spacer(Modifier.height(6.dp))
                             Button(onClick = onBrowser, modifier = Modifier.fillMaxWidth()) { Text(t("browser.open")) }
                         }
+
+                        FaqSection()
                         Spacer(Modifier.height(24.dp))
                     }
                 }

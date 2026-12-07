@@ -151,7 +151,10 @@ private fun PhotoView(id: String, loadPhoto: suspend (String) -> ByteArray?, onO
     )
 }
 
-/** Reduz a foto (lado maior 1024 px, JPEG até ~500 KB) para trafegar rápido pela rede local. */
+/** Reduz a foto para uso no chat: JPEG qualidade 80, lado maior até 800 px, com
+ * degradação extra apenas se o arquivo ainda assim ficar grande demais (> ~500 KB)
+ * para trafegar rápido pela rede local. Quando a entrega só é possível pela malha
+ * Bluetooth (sem Wi-Fi com a Base), [mesh.MeshPhoto] reduz ainda mais este resultado. */
 @Suppress("DEPRECATION")
 fun scalePhoto(ctx: Context, uri: Uri): ByteArray? = try {
     scalePhotoImpl(ctx, uri)
@@ -174,9 +177,10 @@ private fun scalePhotoImpl(ctx: Context, uri: Uri): ByteArray? {
             }
         } ?: 0f
     } catch (_: Exception) { 0f }
-    val scale = 1024f / max(bm.width, bm.height).toFloat()
+    val scale = 800f / max(bm.width, bm.height).toFloat()
     val m = Matrix().apply { if (scale < 1f) postScale(scale, scale); if (rot != 0f) postRotate(rot) }
     bm = Bitmap.createBitmap(bm, 0, 0, bm.width, bm.height, m, true)
+    // Qualidade-alvo: 80. Só cai abaixo disso se o JPEG ainda assim ficar grande demais.
     var q = 80
     var out = ByteArray(0)
     do {
