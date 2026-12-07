@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TunnelBox — Radar e chat em grupo sem internet | App Android</title>
+<meta name="description" content="Veja onde está cada pessoa do seu grupo e converse sem internet. Bluetooth e rede em malha para shows, eventos e hotéis. Baixe o TunnelBox para Android.">
+<link rel="canonical" href="https://thankful-wheat-fly-16.hostingersite.com/">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0B3D91">
+<meta name="author" content="TunnelBox">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="alternate" hreflang="pt-BR" href="https://thankful-wheat-fly-16.hostingersite.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TunnelBox">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="TunnelBox — Radar e chat em grupo sem internet">
+<meta property="og:description" content="Radar do grupo e chat por Bluetooth e rede em malha, mesmo com a rede lotada. Radar, chat e malha grátis.">
+<meta property="og:url" content="https://thankful-wheat-fly-16.hostingersite.com/">
+<meta property="og:image" content="https://thankful-wheat-fly-16.hostingersite.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="TunnelBox — Radar e chat em grupo sem internet">
+<meta name="twitter:description" content="Encontre seu grupo e converse sem depender da internet. Bluetooth + rede em malha.">
+<meta name="twitter:image" content="https://thankful-wheat-fly-16.hostingersite.com/og.png">
+<style>
+:root{--blue:#0B3D91;--blue2:#082d6b;--yellow:#FFC107;--ink:#13203a;--mut:#51607a;--bg:#f6f8fc;--card:#fff;--line:#e2e8f2;--r:16px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:#fff}
+a{color:var(--blue)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+header.top{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.96);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;height:60px;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;color:var(--blue);text-decoration:none;font-size:20px}
+.brand svg{width:34px;height:34px}
+nav a{margin-left:18px;text-decoration:none;color:var(--mut);font-weight:600;font-size:15px}
+nav a:hover{color:var(--blue)}
+.btn{display:inline-block;background:var(--yellow);color:#1b1b1b;font-weight:800;padding:14px 26px;border-radius:999px;text-decoration:none;border:0;font-size:17px;box-shadow:0 4px 14px rgba(11,61,145,.18)}
+.btn:hover{filter:brightness(.96)}
+.btn.sec{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.7);box-shadow:none}
+.hero{background:linear-gradient(160deg,var(--blue),var(--blue2));color:#fff;padding:64px 0 72px}
+.hero .wrap{display:grid;grid-template-columns:1.15fr .85fr;gap:36px;align-items:center}
+.hero h1{font-size:clamp(30px,5vw,48px);line-height:1.12;margin:0 0 16px;letter-spacing:-.5px}
+.hero p{font-size:19px;color:#dbe6ff;margin:0 0 24px}
+.hero .cta{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.hero small{display:block;margin-top:14px;color:#b8caf0;font-size:14px}
+.radar{width:100%;max-width:340px;margin:0 auto}
+section{padding:56px 0}
+section.alt{background:var(--bg)}
+h2{font-size:clamp(24px,3.6vw,34px);line-height:1.2;margin:0 0 10px;color:var(--blue2);letter-spacing:-.3px}
+.lead{color:var(--mut);max-width:720px;margin:0 0 28px;font-size:18px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px}
+.card h3{margin:0 0 6px;font-size:18px;color:var(--blue2)}
+.card p{margin:0;color:var(--mut);font-size:16px}
+.num{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--blue);color:#fff;font-weight:800;margin-bottom:10px}
+.two{display:grid;gap:28px;grid-template-columns:1fr 1fr;align-items:center}
+.box{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:22px}
+.note{border-left:4px solid var(--yellow);background:#fffaf0;padding:14px 16px;border-radius:8px;color:#5b4a14;font-size:16px;margin-top:16px}
+ol.steps{padding-left:0;list-style:none;margin:0;counter-reset:s}
+ol.steps li{counter-increment:s;padding:10px 0 10px 46px;position:relative;border-bottom:1px dashed var(--line)}
+ol.steps li:last-child{border:0}
+ol.steps li:before{content:counter(s);position:absolute;left:0;top:10px;width:32px;height:32px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:800;font-size:15px}
+details{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-bottom:10px}
+summary{cursor:pointer;font-weight:700;color:var(--blue2)}
+details p{margin:10px 0 0;color:var(--mut)}
+.dl{background:linear-gradient(160deg,var(--blue),var(--blue2));color:#fff;border-radius:22px;padding:34px;text-align:center}
+.dl h2{color:#fff}
+.dl p{color:#dbe6ff;max-width:640px;margin:0 auto 20px}
+.meta{margin-top:16px;font-size:14px;color:#b8caf0;word-break:break-all}
+.price{display:flex;flex-wrap:wrap;gap:16px;align-items:center;background:#fff;border:2px solid var(--yellow);border-radius:var(--r);padding:20px 22px;margin:18px 0}.price strong.v{font-size:34px;color:var(--blue2);line-height:1}.price span.s{color:var(--mut)}
+code{background:#eef2fa;padding:2px 6px;border-radius:6px;font-size:14px}
+.dl code{background:rgba(255,255,255,.14);color:#fff}
+footer{padding:34px 0;background:#0a1730;color:#9db0d6;font-size:15px}
+footer a{color:#cfe0ff}
+@media(max-width:760px){.hero .wrap,.two{grid-template-columns:1fr}.hero{padding:44px 0 52px}nav{display:none}.radar{max-width:260px}section{padding:42px 0}}
+@media(prefers-reduced-motion:no-preference){.sweep{transform-origin:150px 150px;animation:sw 4s linear infinite}@keyframes sw{to{transform:rotate(360deg)}}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="#topo" aria-label="TunnelBox">
+<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0B3D91"/><rect x="12" y="14" width="8" height="30" rx="2" fill="#fff"/><rect x="44" y="14" width="8" height="30" rx="2" fill="#fff"/><path d="M8 40 Q32 14 56 40" fill="none" stroke="#FFC107" stroke-width="6" stroke-linecap="round"/><rect x="8" y="42" width="48" height="6" rx="3" fill="#FFC107"/></svg>
+TunnelBox</a>
+<nav aria-label="Principal"><a href="#como">Como funciona</a><a href="#malha">Rede em malha</a><a href="#exemplo">Exemplo</a><a href="#faq">Dúvidas</a></nav>
+<a class="btn" href="#baixar" style="padding:9px 18px;font-size:15px">Baixar</a>
+</div></header>
+
+<main id="topo">
+<div class="hero"><div class="wrap">
+<div>
+<h1>Seu grupo não se perde, mesmo com a rede lotada</h1>
+<p>O TunnelBox mostra no radar onde está cada pessoa do seu grupo e deixa todos conversarem por Bluetooth, sem depender de internet.</p>
+<div class="cta"><a class="btn" href="#baixar">Baixar para Android</a><a class="btn sec" href="#como">Ver como funciona</a></div>
+<small>Radar, chat e rede em malha grátis · Android · 4,4 MB</small>
+</div>
+<svg class="radar" viewBox="0 0 300 300" role="img" aria-label="Radar mostrando quatro membros do grupo ao redor de você">
+<circle cx="150" cy="150" r="140" fill="#0a2f73" stroke="#4d73b8"/><circle cx="150" cy="150" r="95" fill="none" stroke="#4d73b8" stroke-dasharray="4 5"/><circle cx="150" cy="150" r="50" fill="none" stroke="#4d73b8" stroke-dasharray="4 5"/>
+<line x1="150" y1="10" x2="150" y2="290" stroke="#2a54a0"/><line x1="10" y1="150" x2="290" y2="150" stroke="#2a54a0"/>
+<path class="sweep" d="M150 150 L150 10 A140 140 0 0 1 250 51 Z" fill="#FFC107" opacity=".18"/>
+<circle cx="150" cy="150" r="9" fill="#fff"/>
+<circle cx="205" cy="92" r="8" fill="#FFC107"/><circle cx="92" cy="118" r="8" fill="#FFC107"/><circle cx="118" cy="214" r="8" fill="#FFC107"/><circle cx="232" cy="190" r="8" fill="#FFC107"/>
+</svg>
+</div></div>
+
+<section id="problema"><div class="wrap">
+<h2>Em lugar cheio, achar o grupo vira um problema</h2>
+<p class="lead">Show, festival, feira, congresso, hotel, estádio. Milhares de pessoas no mesmo lugar, a rede do celular congestionada e as mensagens demorando. Você pergunta “onde vocês estão?” e a resposta não chega.</p>
+</div></section>
+
+<section class="alt" id="como"><div class="wrap">
+<h2>Radar e chat que não dependem da internet</h2>
+<p class="lead">O TunnelBox conecta os celulares do seu grupo por Bluetooth. Você vê a direção e a distância aproximada de cada membro e conversa com todos, sem usar dados móveis nem Wi-Fi.</p>
+<div class="grid">
+<div class="card"><span class="num">1</span><h3>Crie o grupo</h3><p>Qualquer membro cria o grupo no app e escolhe o nome.</p></div>
+<div class="card"><span class="num">2</span><h3>Entre pelo QR Code</h3><p>Quem já está no grupo mostra o código. O novo membro lê com o celular e entra.</p></div>
+<div class="card"><span class="num">3</span><h3>Use no local</h3><p>Perto, a conexão é direta por Bluetooth. Em local com muitos celulares com o app, a malha repassa por eles e amplia o alcance.</p></div>
+</div>
+</div></section>
+
+<section id="recursos"><div class="wrap">
+<h2>O que você ganha</h2>
+<p class="lead">Todos os participantes são membros iguais. Qualquer um cria um grupo e convida os outros.</p>
+<div class="grid">
+<div class="card"><h3>Radar do grupo</h3><p>Direção e distância aproximada de cada membro, com aviso quando a precisão do GPS está baixa.</p></div>
+<div class="card"><h3>Chat do grupo</h3><p>Conversa com todos, no estilo dos aplicativos de mensagem. Guarda as últimas 24 horas.</p></div>
+<div class="card"><h3>Chat privado</h3><p>Conversa direta com um membro, histórico completo, emojis e botão para excluir de vez.</p></div>
+<div class="card"><h3>Chamar atenção</h3><p>Alerta de 5 segundos no celular do outro, que também aparece como notificação.</p></div>
+<div class="card"><h3>Tudo criptografado</h3><p>Mensagens e localizações do grupo viajam criptografadas.</p></div>
+<div class="card"><h3>Radar, chat e malha grátis</h3><p>Grupo, radar, chat e rede em malha não têm custo. O app exibe um banner de publicidade.</p></div>
+</div>
+</div></section>
+
+<section class="alt" id="malha"><div class="wrap two">
+<div>
+<h2>Como o alcance chega longe: a rede em malha</h2>
+<p class="lead" style="margin-bottom:14px">A conexão direta por Bluetooth tem alcance limitado: cerca de <strong>10 a 15 metros em área livre</strong>, podendo ser menor com barreiras, como paredes, estruturas e multidões.</p>
+<p style="color:var(--mut);margin:0 0 12px">A rede em malha só funciona bem em locais com grande fluxo de pessoas com o app instalado: nesses lugares, outros celulares com o TunnelBox, inclusive de pessoas de outros grupos, servem de ponte e repassam a mensagem até o seu grupo. Quanto mais celulares com o app por perto, mais longe a conversa chega.</p>
+<p style="color:var(--mut);margin:0">As mensagens seguem criptografadas: quem repassa não consegue lê-las.</p>
+<div class="note">Sem outros celulares com o app por perto, a conexão fica limitada à distância direta do Bluetooth entre os membros do grupo.</div>
+</div>
+<svg viewBox="0 0 320 220" role="img" aria-label="Você, dois celulares de outros grupos como ponte e um membro do seu grupo, ligados em cadeia" style="width:100%;max-width:420px;margin:0 auto">
+<g stroke="#0B3D91" stroke-width="3" stroke-dasharray="6 5" fill="none"><path d="M50 110 L120 70"/><path d="M120 70 L205 120"/><path d="M205 120 L270 80"/></g>
+<g font-size="12" text-anchor="middle" fill="#13203a" font-family="system-ui,sans-serif">
+<circle cx="50" cy="110" r="22" fill="#FFC107"/><text x="50" y="148">Você</text>
+<circle cx="120" cy="70" r="18" fill="#c8d4ee"/><text x="120" y="40">Outro grupo</text>
+<circle cx="205" cy="120" r="18" fill="#c8d4ee"/><text x="205" y="156">Outro grupo</text>
+<circle cx="270" cy="80" r="22" fill="#FFC107"/><text x="270" y="118">Seu grupo</text>
+</g></svg>
+</div></section>
+
+<section id="exemplo"><div class="wrap">
+<h2>Exemplo prático: show lotado</h2>
+<p class="lead">Quatro amigos vão a um show com 20 mil pessoas e o sinal do celular está fraco.</p>
+<div class="box"><ol class="steps">
+<li><strong>Antes de entrar:</strong> a Marina cria o grupo “Show sábado” e os outros três entram lendo o QR Code.</li>
+<li><strong>No local:</strong> cada um vai para um lado, comprar bebida, ir ao banheiro, ficar perto do palco.</li>
+<li><strong>Achar o grupo:</strong> o Rafael abre o radar e vê a direção e a distância aproximada de cada amigo. Quem está perto aparece por conexão direta de Bluetooth.</li>
+<li><strong>Quem está longe:</strong> a Marina está do outro lado da pista. Como há várias pessoas com o app no meio do público, os celulares delas repassam a mensagem do Rafael até ela.</li>
+<li><strong>Conversa:</strong> o Rafael escreve no chat “Estou na entrada B, vamos nos encontrar na saída” e todos recebem.</li>
+<li><strong>Chamar atenção:</strong> se alguém não olha o celular, o alerta de 5 segundos avisa.</li>
+</ol></div>
+<p style="color:var(--mut);margin-top:16px">O mesmo vale para festivais, feiras, congressos, hotéis grandes e estádios, locais com grande fluxo de pessoas usando o app. Onde há poucos celulares com o app, o alcance fica na distância direta do Bluetooth entre os membros do grupo.</p>
+</div></section>
+
+<section class="alt" id="internet"><div class="wrap">
+<h2>Internet compartilhada (opcional)</h2>
+<p class="lead">Se quiser, você pode compartilhar a internet do seu celular com até 3 membros do grupo, de forma limitada e sempre seguindo as regras e os termos do seu plano de internet.</p>
+<div class="price"><strong class="v">R$ 25,00</strong><span class="s">por 30 dias corridos, pagos por Pix, para liberar o compartilhamento de internet (Base).</span></div>
+<p style="color:var(--mut);margin:0 0 10px"><strong>Teste antes de pagar:</strong> você tem 1 hora para testar o compartilhamento, limitada a 50 MB de uso e 1 aparelho, o que ocorrer primeiro. Só depois decide se quer contratar.</p>
+<p style="color:var(--mut);margin:0 0 10px"><strong>Gratuito:</strong> radar, chat e rede em malha não dependem da Base e não têm custo. A Base serve só para internet.</p>
+<p style="color:var(--mut);margin:0">Para contratar, escreva para <a href="mailto:tunnelBoxnet@gmail.com">tunnelBoxnet@gmail.com</a>.</p>
+</div></section>
+
+<section id="seguranca"><div class="wrap">
+<h2>Seguro e privado</h2>
+<div class="grid">
+<div class="card"><h3>Criptografia</h3><p>Mensagens e localizações do grupo viajam criptografadas.</p></div>
+<div class="card"><h3>Chat privado</h3><p>Usa troca de chaves entre os dois aparelhos.</p></div>
+<div class="card"><h3>Histórico protegido</h3><p>O que fica no celular é guardado no cofre de chaves do Android.</p></div>
+<div class="card"><h3>Grupo fechado</h3><p>Só entra quem lê o QR Code de um membro.</p></div>
+</div>
+</div></section>
+
+<section class="alt" id="baixar"><div class="wrap">
+<div class="dl">
+<h2>Baixe o TunnelBox</h2>
+<p>Aplicativo para Android. O download é direto deste site, em um arquivo de 4,4 MB, leve para quem está com internet limitada.</p>
+<a class="btn" href="/dl/TunnelBox.apk" download>Baixar TunnelBox 7.3.2 (APK)</a>
+<div class="meta">Versão 7.3.2 · Android · SHA-256: <code>1c9f5745c4e3a0a7f7215f9600bafdf5cad08aadafd14a76ea31dfa5644807a0</code></div>
+</div>
+<h3 style="margin:28px 0 8px;color:var(--blue2)">Como instalar</h3>
+<ol class="steps">
+<li>Toque em “Baixar” e abra o arquivo <code>TunnelBox.apk</code> quando terminar.</li>
+<li>Se o Android avisar sobre fontes desconhecidas, permita a instalação para o navegador ou gerenciador de arquivos que você está usando.</li>
+<li>Abra o app, aceite as permissões de Bluetooth e localização (necessárias para o radar e a malha) e crie ou entre em um grupo.</li>
+<li>Para atualizar, instale a nova versão por cima: seus grupos e conversas são mantidos.</li>
+</ol>
+<p style="color:var(--mut);font-size:15px">Dica: o arquivo pode ser enviado de um celular para outro por Bluetooth ou por qualquer aplicativo de arquivos, útil onde a internet está limitada.</p>
+</div></section>
+
+<section id="faq"><div class="wrap">
+<h2>Dúvidas frequentes</h2>
+<details><summary>O TunnelBox funciona sem internet?</summary><p>Sim. O radar e o chat do grupo usam Bluetooth, sem depender de dados móveis ou Wi-Fi. O alcance é o do Bluetooth entre os celulares do grupo e, em locais com muitos celulares com o app, a rede em malha o amplia.</p></details>
+<details><summary>Qual é o alcance do Bluetooth?</summary><p>A conexão direta alcança cerca de 10 a 15 metros em área livre, e pode ser menor com barreiras. A rede em malha só amplia esse alcance em locais com grande fluxo de celulares com o app instalado; sem eles, vale apenas a distância direta entre os membros do grupo.</p></details>
+<details><summary>Quem repassa minha mensagem consegue ler?</summary><p>Não. As mensagens do grupo viajam criptografadas; os celulares que servem de ponte apenas repassam.</p></details>
+<details><summary>Quanto custa?</summary><p>Radar, chat e rede em malha são gratuitos. A função opcional de compartilhar internet (Base) custa R$ 25,00 por 30 dias corridos, com pagamento por Pix.</p></details>
+<details><summary>Posso testar o compartilhamento antes de pagar?</summary><p>Sim. Você tem 1 hora de teste, limitada a 50 MB de uso e 1 aparelho, o que ocorrer primeiro. Depois disso, é preciso contratar para continuar compartilhando.</p></details>
+<details><summary>Como entro em um grupo?</summary><p>Qualquer membro cria o grupo e mostra um QR Code; quem lê o código entra.</p></details>
+<details><summary>A precisão do radar é exata?</summary><p>Não. O app usa o GPS com a maior precisão possível e avisa quando ela está baixa. Use o radar como guia para se aproximar.</p></details>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+<strong style="color:#fff">TunnelBox</strong> · Radar e chat em grupo sem internet<br>
+Contato: <a href="mailto:tunnelBoxnet@gmail.com">tunnelBoxnet@gmail.com</a>
+</div></footer>
+<script src="/reg.js" defer></script>
+</body>
+</html>
