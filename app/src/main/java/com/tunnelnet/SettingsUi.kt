@@ -88,7 +88,7 @@ fun SettingsTab() {
             CardTitle(t("set.group"), Icons.Filled.Groups)
             Text(g?.name ?: "", fontWeight = FontWeight.Bold, fontSize = 17.sp)
             Spacer(Modifier.height(8.dp))
-            BigButton(t("invite.btn"), { invite = true })
+            BigButton(t("invite.addMembers"), { invite = true }, icon = androidx.compose.material.icons.Icons.Filled.PersonAdd, color = Brand.Green)
             Spacer(Modifier.height(6.dp))
             Row {
                 TextButton(onClick = { rename = true }) { Text(t("set.group.rename")) }

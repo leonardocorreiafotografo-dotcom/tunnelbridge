@@ -470,6 +470,7 @@ object I18n {
         m["mesh.status.off"] = "Malha: desligada"
         m["mesh.status.on"] = "Malha: ligada (veja a seção Malha abaixo)"
         m["mesh.title"] = "Malha Bluetooth (alcance maior)"
+        m["nav.addMembers"] = "Adicionar membros"
         m["nav.chat"] = "Conversa"
         m["nav.find"] = "Achar"
         m["nav.internet"] = "Internet"
@@ -540,9 +541,9 @@ object I18n {
         m["plan.creator"] = "Modo criador — sem prazo, até {0} aparelhos"
         m["plan.devices"] = "Até {0} aparelhos conectados"
         m["plan.elapsed"] = "Dia {0} de {1}"
-        m["plan.none"] = "Sem licença ativa"
     }
     private fun pt6(m: HashMap<String, String>) {
+        m["plan.none"] = "Sem licença ativa"
         m["plan.pending"] = "Licença ativada: {0} noites, {1} aparelhos"
         m["plan.pending.hint"] = "A contagem começa quando você tocar em Iniciar Base."
         m["plan.remaining"] = "Restam {0} (conta mesmo com a Base desligada)"
@@ -622,9 +623,9 @@ object I18n {
         m["settings.subtitle"] = "Malha, bateria, avançado e logs"
         m["settings.title"] = "Configurações"
         m["share.desc"] = "Envie o TunnelNet pela conexão entre os aparelhos (hotspot, Bluetooth ou cabo), sem internet e sem loja."
-        m["share.downloads"] = "Downloads nesta sessão: {0} · desliga sozinho em 15 min"
     }
     private fun pt7(m: HashMap<String, String>) {
+        m["share.downloads"] = "Downloads nesta sessão: {0} · desliga sozinho em 15 min"
         m["share.fail"] = "Não foi possível compartilhar o app"
         m["share.howto"] = "No outro celular: DESLIGUE os dados móveis (rede de dados) e qualquer VPN, conecte-se à rede desta Base, aponte a câmera para o QR (ou digite o endereço no navegador), toque em Baixar e depois em Instalar. Se pedir, permita instalar apps desta fonte. Os dados móveis desligados garantem que o download venha por esta rede, e não da internet."
         m["share.noNet"] = "Ligue o hotspot, Bluetooth ou cabo para gerar o endereço"
@@ -704,9 +705,9 @@ object I18n {
         m["traffic.risk.accept"] = "Sim, liberar tudo"
         m["traffic.risk.text"] = "Com todos os apps liberados, qualquer aplicativo do aparelho (inclusive os que gastam muito dado, como vídeo e jogos) vai passar pela conexão da Base. Isso pode fazer o consumo parecer muito maior que o de um celular comum, e a operadora ou a rede pode notar, limitar ou cobrar por excesso. Só libere se tiver certeza do que vai usar."
         m["traffic.risk.title"] = "Liberar todos os apps?"
-        m["traffic.title"] = "Apps permitidos"
     }
     private fun pt8(m: HashMap<String, String>) {
+        m["traffic.title"] = "Apps permitidos"
         m["trial.btn"] = "Começar teste de 1 hora"
         m["trial.confirm"] = "A hora começa a contar agora e não pausa, mesmo com a Base desligada. O teste não pode ser repetido neste celular."
         m["trial.desc"] = "Teste a Base por 1 hora, com 1 aparelho conectado e até 50 MB. Só pode ser usado uma vez neste celular."
@@ -1163,6 +1164,7 @@ object I18n {
         m["mesh.status.off"] = "Mesh: off"
         m["mesh.status.on"] = "Mesh: on (see the Mesh section below)"
         m["mesh.title"] = "Bluetooth mesh (longer reach)"
+        m["nav.addMembers"] = "Add members"
         m["nav.chat"] = "Chat"
         m["nav.find"] = "Find"
         m["nav.internet"] = "Internet"
@@ -1233,9 +1235,9 @@ object I18n {
         m["plan.creator"] = "Creator mode — no time limit, up to {0} devices"
         m["plan.devices"] = "Up to {0} connected devices"
         m["plan.elapsed"] = "Day {0} of {1}"
-        m["plan.none"] = "No active license"
     }
     private fun en6(m: HashMap<String, String>) {
+        m["plan.none"] = "No active license"
         m["plan.pending"] = "License activated: {0} nights, {1} devices"
         m["plan.pending.hint"] = "The countdown starts when you tap Start Base."
         m["plan.remaining"] = "{0} left (counts even with the Base off)"
@@ -1315,9 +1317,9 @@ object I18n {
         m["settings.subtitle"] = "Mesh, battery, advanced options and logs"
         m["settings.title"] = "Settings"
         m["share.desc"] = "Send TunnelNet over the connection between the devices (hotspot, Bluetooth or cable), with no internet or store."
-        m["share.downloads"] = "Downloads this session: {0} · turns off by itself in 15 min"
     }
     private fun en7(m: HashMap<String, String>) {
+        m["share.downloads"] = "Downloads this session: {0} · turns off by itself in 15 min"
         m["share.fail"] = "Couldn't share the app"
         m["share.howto"] = "On the other phone: TURN OFF mobile data and any VPN, connect to this Base's network, point the camera at the QR (or type the address in the browser), tap Download, then Install. If asked, allow installing apps from this source. Mobile data off makes sure the download comes over this network, not the internet."
         m["share.noNet"] = "Turn on hotspot, Bluetooth or cable to get the address"
@@ -1397,9 +1399,9 @@ object I18n {
         m["traffic.risk.accept"] = "Yes, open it all up"
         m["traffic.risk.text"] = "With all apps open, every app on the device (including heavy ones like video and games) will go through the Base's connection. This can make usage look much bigger than a normal phone's, and your carrier or network may notice, throttle or charge for the excess. Only open this up if you're sure what you'll be using it for."
         m["traffic.risk.title"] = "Open up all apps?"
-        m["traffic.title"] = "Allowed apps"
     }
     private fun en8(m: HashMap<String, String>) {
+        m["traffic.title"] = "Allowed apps"
         m["trial.btn"] = "Start 1-hour trial"
         m["trial.confirm"] = "The hour starts now and doesn't pause, even with the Base off. The trial can't be repeated on this phone."
         m["trial.desc"] = "Try the Base for 1 hour, with 1 connected device and up to 50 MB. Can be used only once on this phone."
@@ -1856,6 +1858,7 @@ object I18n {
         m["mesh.status.off"] = "Malla: apagada"
         m["mesh.status.on"] = "Malla: activa (mira la sección Malla abajo)"
         m["mesh.title"] = "Malla Bluetooth (más alcance)"
+        m["nav.addMembers"] = "Agregar miembros"
         m["nav.chat"] = "Chat"
         m["nav.find"] = "Buscar"
         m["nav.internet"] = "Internet"
@@ -1926,9 +1929,9 @@ object I18n {
         m["plan.creator"] = "Modo creador — sin plazo, hasta {0} equipos"
         m["plan.devices"] = "Hasta {0} equipos conectados"
         m["plan.elapsed"] = "Día {0} de {1}"
-        m["plan.none"] = "Sin licencia activa"
     }
     private fun es6(m: HashMap<String, String>) {
+        m["plan.none"] = "Sin licencia activa"
         m["plan.pending"] = "Licencia activada: {0} noches, {1} equipos"
         m["plan.pending.hint"] = "El conteo empieza al tocar Iniciar Base."
         m["plan.remaining"] = "Quedan {0} (cuenta aunque la Base esté apagada)"
@@ -2008,9 +2011,9 @@ object I18n {
         m["settings.subtitle"] = "Malla, batería, opciones avanzadas y registros"
         m["settings.title"] = "Ajustes"
         m["share.desc"] = "Envía TunnelNet por la conexión entre los equipos (hotspot, Bluetooth o cable), sin internet ni tienda."
-        m["share.downloads"] = "Descargas en esta sesión: {0} · se apaga solo en 15 min"
     }
     private fun es7(m: HashMap<String, String>) {
+        m["share.downloads"] = "Descargas en esta sesión: {0} · se apaga solo en 15 min"
         m["share.fail"] = "No se pudo compartir la app"
         m["share.howto"] = "En el otro teléfono: APAGA los datos móviles y cualquier VPN, conéctate a la red de esta Base, apunta la cámara al QR (o escribe la dirección en el navegador), toca Descargar y luego Instalar. Si lo pide, permite instalar apps de esta fuente. Con los datos móviles apagados, la descarga llega por esta red y no por internet."
         m["share.noNet"] = "Activa hotspot, Bluetooth o cable para generar la dirección"
@@ -2090,9 +2093,9 @@ object I18n {
         m["traffic.risk.accept"] = "Sí, liberar todo"
         m["traffic.risk.text"] = "Con todas las apps liberadas, cualquier app del equipo (incluidas las que más gastan datos, como video y juegos) pasará por la conexión de la Base. Esto puede hacer que el consumo parezca mucho mayor que el de un celular común, y la operadora o la red puede notarlo, limitarlo o cobrar por el exceso. Libera esto solo si estás seguro de lo que vas a usar."
         m["traffic.risk.title"] = "¿Liberar todas las apps?"
-        m["traffic.title"] = "Apps permitidas"
     }
     private fun es8(m: HashMap<String, String>) {
+        m["traffic.title"] = "Apps permitidas"
         m["trial.btn"] = "Empezar prueba de 1 hora"
         m["trial.confirm"] = "La hora empieza ahora y no se pausa, aunque la Base esté apagada. La prueba no se puede repetir en este teléfono."
         m["trial.desc"] = "Prueba la Base durante 1 hora, con 1 equipo conectado y hasta 50 MB. Solo se puede usar una vez en este teléfono."

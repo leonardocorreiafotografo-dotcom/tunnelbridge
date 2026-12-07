@@ -96,7 +96,6 @@ object MeshManager {
     fun start(ctx: Context, @Suppress("UNUSED_PARAMETER") role: String = "client") {
         init(ctx)
         if (active) return
-        if (!com.tunnelnet.IntegrityGuard.trustworthy(ctx)) { AppState.log(t("log.mesh.off")); return }
         active = true
         budgetDay = System.currentTimeMillis() / 86_400_000L
         refreshKey()

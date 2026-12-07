@@ -267,6 +267,7 @@ S = {
 "group.switch.ok": ("Trocar de grupo", "Switch group", "Cambiar de grupo"),
 "group.switch.title": ("Trocar de grupo?", "Switch group?", "¿Cambiar de grupo?"),
 "group.welcome.sub": ("Comunicação do seu grupo, com ou sem internet", "Your group's communication, with or without internet", "Comunicación de tu grupo, con o sin internet"),
+"nav.addMembers": ("Adicionar membros", "Add members", "Agregar miembros"),
 "invite.addMembers": ("Adicionar membros ao grupo", "Add members to the group", "Agregar miembros al grupo"),
 "ob.lang.title": ("Idioma / Language / Idioma", "Idioma / Language / Idioma", "Idioma / Language / Idioma"),
 "ob.lang.desc": ("Escolha o idioma do app.", "Choose the app language.", "Elige el idioma de la app."),

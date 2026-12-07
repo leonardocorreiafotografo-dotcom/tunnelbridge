@@ -6,6 +6,8 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -39,6 +41,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.AdSize
@@ -109,7 +112,11 @@ private fun MainShell() {
     Column(Modifier.fillMaxSize()) {
         val title = when (tab) { Tab.CHAT -> t("nav.chat"); Tab.RADAR -> t("nav.radar"); Tab.NET -> t("nav.internet"); Tab.SETTINGS -> t("nav.settings") }
         BrandBar(title, g?.name) {
-            IconButton(onClick = { invite = true }) { Icon(Icons.Filled.PersonAdd, t("invite.btn"), tint = Color.White) }
+            androidx.compose.material3.TextButton(onClick = { invite = true }) {
+                Icon(Icons.Filled.PersonAdd, null, tint = Color.White, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(4.dp))
+                Text(t("nav.addMembers"), color = Color.White, fontSize = 13.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
+            }
         }
         Box(Modifier.weight(1f)) {
             when (tab) {
