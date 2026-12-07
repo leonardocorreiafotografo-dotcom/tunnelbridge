@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -214,6 +215,27 @@ fun Banner(text: String, color: Color = Brand.Amber, action: String? = null, onA
         Text(text, Modifier.weight(1f), color = color, fontSize = 13.sp)
         if (action != null && onAction != null) {
             Text(action, Modifier.clickable(onClick = onAction).padding(start = 10.dp), color = Brand.Blue, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+        }
+    }
+}
+
+/** Balão de mensagem no estilo WhatsApp, usado no chat do grupo e no da malha (mesmo visual). */
+@Composable
+fun MsgBubble(from: String, fromKey: String, text: String, mine: Boolean, showName: Boolean, hhmm: String, buzz: Boolean = false) {
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 2.dp),
+        horizontalArrangement = if (mine) Arrangement.End else Arrangement.Start,
+    ) {
+        Column(
+            Modifier.widthIn(max = 290.dp)
+                .clip(RoundedCornerShape(topStart = 14.dp, topEnd = 14.dp, bottomStart = if (mine) 14.dp else 4.dp, bottomEnd = if (mine) 4.dp else 14.dp))
+                .background(if (buzz) Color(0xFFFFE9A8) else if (mine) Brand.MyBubble else Color.White)
+                .padding(horizontal = 10.dp, vertical = 6.dp),
+        ) {
+            if (!mine && showName) Text(from, color = colorOf(fromKey), fontWeight = FontWeight.Bold, fontSize = 13.sp)
+            if (buzz) Text("🔔 $text", fontWeight = FontWeight.Bold, fontSize = 15.sp)
+            else if (text.isNotBlank()) Text(text, fontSize = 15.sp, lineHeight = 20.sp)
+            Text(hhmm, Modifier.align(Alignment.End), fontSize = 10.sp, color = Brand.Grey)
         }
     }
 }

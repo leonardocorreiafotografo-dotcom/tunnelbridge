@@ -645,6 +645,7 @@ object I18n {
         m["share.title"] = "Instalar o app em outro celular"
         m["share.vpn.warn"] = "Se o outro celular tiver uma VPN própria ligada, desligue-a antes: ela impede o download pela rede local."
         m["social.enable"] = "Participar do mural social agora"
+        m["social.enable.off"] = "Desligar"
         m["social.gate.accept"] = "Confirmar"
         m["social.gate.body"] = "Essa área coloca você em contato com qualquer pessoa por perto que use o app, mesmo de outro grupo — não só o seu. É só texto (sem fotos), com filtro automático de palavrão, e conversa privada só começa se a outra pessoa aceitar o convite."
         m["social.gate.checkbox"] = "Declaro que sou maior de idade."
@@ -704,9 +705,9 @@ object I18n {
         m["traffic.all.desc"] = "Libera TODOS os apps pela Base, inclusive os que mais consomem dados (vídeo, jogos, downloads). Aumenta a chance de a operadora notar o uso."
         m["traffic.all.name"] = "Todos os apps (sem limite)"
         m["traffic.essential.desc"] = "Por padrão, só os apps mais comuns passam pela Base: WhatsApp, Instagram e outros apps gerais do dia a dia (navegador, e-mail, mapas). O resto usa a rede normal do aparelho. Deixa o consumo parecido com o uso comum de um celular."
-        m["traffic.essential.name"] = "Essencial (recomendado)"
     }
     private fun pt8(m: HashMap<String, String>) {
+        m["traffic.essential.name"] = "Essencial (recomendado)"
         m["traffic.reconnect"] = "Desconecte e conecte de novo para aplicar."
         m["traffic.risk.accept"] = "Sim, liberar tudo"
         m["traffic.risk.text"] = "Com todos os apps liberados, qualquer aplicativo do aparelho (inclusive os que gastam muito dado, como vídeo e jogos) vai passar pela conexão da Base. Isso pode fazer o consumo parecer muito maior que o de um celular comum, e a operadora ou a rede pode notar, limitar ou cobrar por excesso. Só libere se tiver certeza do que vai usar."
@@ -1343,6 +1344,7 @@ object I18n {
         m["share.title"] = "Install the app on another phone"
         m["share.vpn.warn"] = "If the other phone has its own VPN on, turn it off first: it blocks the download over the local network."
         m["social.enable"] = "Join the social mural now"
+        m["social.enable.off"] = "Turn off"
         m["social.gate.accept"] = "Confirm"
         m["social.gate.body"] = "This area puts you in touch with anyone nearby using the app, even from another group — not just yours. It's text only (no photos), with an automatic profanity filter, and a private chat only starts if the other person accepts the invite."
         m["social.gate.checkbox"] = "I declare that I am an adult."
@@ -1402,9 +1404,9 @@ object I18n {
         m["traffic.all.desc"] = "Opens up ALL apps through the Base, including the ones that use the most data (video, games, downloads). Increases the chance your carrier notices the usage."
         m["traffic.all.name"] = "All apps (no limit)"
         m["traffic.essential.desc"] = "By default, only the most common apps go through the Base: WhatsApp, Instagram and other everyday general apps (browser, email, maps). Everything else uses the device's normal network. Keeps usage looking like ordinary phone use."
-        m["traffic.essential.name"] = "Essential (recommended)"
     }
     private fun en8(m: HashMap<String, String>) {
+        m["traffic.essential.name"] = "Essential (recommended)"
         m["traffic.reconnect"] = "Disconnect and reconnect to apply."
         m["traffic.risk.accept"] = "Yes, open it all up"
         m["traffic.risk.text"] = "With all apps open, every app on the device (including heavy ones like video and games) will go through the Base's connection. This can make usage look much bigger than a normal phone's, and your carrier or network may notice, throttle or charge for the excess. Only open this up if you're sure what you'll be using it for."
@@ -2041,6 +2043,7 @@ object I18n {
         m["share.title"] = "Instalar la app en otro teléfono"
         m["share.vpn.warn"] = "Si el otro teléfono tiene una VPN propia activa, apágala antes: impide la descarga por la red local."
         m["social.enable"] = "Participar del mural social ahora"
+        m["social.enable.off"] = "Apagar"
         m["social.gate.accept"] = "Confirmar"
         m["social.gate.body"] = "Esta área te pone en contacto con cualquier persona cerca que use la app, aunque sea de otro grupo — no solo el tuyo. Es solo texto (sin fotos), con filtro automático de palabrotas, y el chat privado solo empieza si la otra persona acepta la invitación."
         m["social.gate.checkbox"] = "Declaro que soy mayor de edad."
@@ -2100,9 +2103,9 @@ object I18n {
         m["traffic.all.desc"] = "Libera TODAS las apps por la Base, incluidas las que más consumen datos (video, juegos, descargas). Aumenta la chance de que la operadora note el uso."
         m["traffic.all.name"] = "Todas las apps (sin límite)"
         m["traffic.essential.desc"] = "Por defecto, solo las apps más comunes pasan por la Base: WhatsApp, Instagram y otras apps generales del día a día (navegador, correo, mapas). El resto usa la red normal del equipo. Mantiene el consumo parecido al uso común de un celular."
-        m["traffic.essential.name"] = "Esencial (recomendado)"
     }
     private fun es8(m: HashMap<String, String>) {
+        m["traffic.essential.name"] = "Esencial (recomendado)"
         m["traffic.reconnect"] = "Desconecta y conecta de nuevo para aplicar."
         m["traffic.risk.accept"] = "Sí, liberar todo"
         m["traffic.risk.text"] = "Con todas las apps liberadas, cualquier app del equipo (incluidas las que más gastan datos, como video y juegos) pasará por la conexión de la Base. Esto puede hacer que el consumo parezca mucho mayor que el de un celular común, y la operadora o la red puede notarlo, limitarlo o cobrar por el exceso. Libera esto solo si estás seguro de lo que vas a usar."

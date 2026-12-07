@@ -122,8 +122,8 @@ fun rememberMeshController(role: String): MeshController {
 
 // ------------------------------------------------------------------ utilidades de exibição
 
-private val animals = listOf("🐙", "🦊", "🐼", "🐸", "🦄", "🐯", "🐵", "🦉", "🐧", "🦁")
-private fun animal(name: String) = animals[(name.hashCode() and 0x7fffffff) % animals.size]
+internal val animals = listOf("🐙", "🦊", "🐼", "🐸", "🦄", "🐯", "🐵", "🦉", "🐧", "🦁")
+internal fun animal(name: String) = animals[(name.hashCode() and 0x7fffffff) % animals.size]
 
 /** Nível pelo sinal Bluetooth: 0 = pertinho ... 4 = no limite. */
 fun bleLevel(rssi: Int): Int = when {

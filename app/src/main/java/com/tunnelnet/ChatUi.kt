@@ -8,6 +8,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -77,6 +78,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.tunnelnet.client.ControlClient
+import com.tunnelnet.mesh.MeshManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -114,7 +116,174 @@ fun ChatTab(onOpen: (String) -> Unit) {
     Column(Modifier.fillMaxSize().background(Brand.Bg)) {
         SubTabs(listOf(t("chat.tab.group"), t("chat.tab.mesh")), sub) { sub = it }
         if (sub == 0) GroupChatHome(onOpen)
-        else Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) { SocialSection(); Spacer(Modifier.height(16.dp)) }
+        else MeshChatScreen()
+    }
+}
+
+/** Chat da malha (conhecer gente por perto) no MESMO estilo do chat do grupo: balões + barra de escrever. */
+@Composable
+private fun MeshChatScreen() {
+    val ctx = LocalContext.current
+    var ageOk by remember { mutableStateOf(MeshManager.socialAgeOk()) }
+    var on by remember { mutableStateOf(MeshManager.socialOn()) }
+    var ageDialog by remember { mutableStateOf(false) }
+
+    if (!ageOk) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+            UCard {
+                CardTitle(t("social.title"))
+                Hint(t("social.gate.desc"))
+                Spacer(Modifier.height(10.dp))
+                BigButton(t("social.gate.open"), { ageDialog = true })
+            }
+            UCard { Hint(t("social.privacy")) }
+        }
+        if (ageDialog) MeshAgeGate(onCancel = { ageDialog = false }) {
+            ageDialog = false; MeshManager.setSocialAgeOk(); MeshManager.setSocialOn(true); ageOk = true; on = true
+        }
+        return
+    }
+    if (!on) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+            UCard {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) { CardTitle(t("social.title")); Hint(t("social.off.hint")) }
+                    androidx.compose.material3.Switch(checked = false, onCheckedChange = { MeshManager.setSocialOn(true); on = true })
+                }
+            }
+        }
+        return
+    }
+    MeshChatBody(onTurnOff = { MeshManager.setSocialOn(false); on = false })
+}
+
+@Composable
+private fun MeshAgeGate(onCancel: () -> Unit, onAccept: () -> Unit) {
+    var checked by remember { mutableStateOf(false) }
+    AlertDialog(
+        onDismissRequest = onCancel,
+        title = { Text(t("social.gate.title")) },
+        text = {
+            Column {
+                Text(t("social.gate.body"), fontSize = 14.sp)
+                Spacer(Modifier.height(12.dp))
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.clickable { checked = !checked }) {
+                    Checkbox(checked = checked, onCheckedChange = { checked = it })
+                    Spacer(Modifier.width(4.dp))
+                    Text(t("social.gate.checkbox"), fontSize = 13.sp)
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onAccept, enabled = checked) { Text(t("social.gate.accept")) } },
+        dismissButton = { TextButton(onClick = onCancel) { Text(t("btn.cancel")) } },
+    )
+}
+
+@Composable
+private fun MeshChatBody(onTurnOff: () -> Unit) {
+    val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val mySocialId = remember { MeshManager.mySocialId() }
+    val msgs by AppState.socialChat.collectAsState()
+    val invitesIn by AppState.socialInvitesIn.collectAsState()
+    val accepted by AppState.socialAccepted.collectAsState()
+    val members by AppState.socialMembers.collectAsState()
+    var openPeer by remember { mutableStateOf<String?>(null) }
+    var invited by remember { mutableStateOf(setOf<String>()) }
+    var text by remember(openPeer) { mutableStateOf("") }
+    var emoji by remember { mutableStateOf(false) }
+    val listState = rememberLazyListState()
+
+    LaunchedEffect(msgs) {
+        msgs.forEach { m -> if (m.fromId.isNotEmpty() && m.fromId != mySocialId) ChatThrottle.noteIncoming("soc:" + if (m.to.isEmpty()) "" else m.fromId, m.time) }
+    }
+    fun nameOf(id: String) = members[id]?.name ?: msgs.lastOrNull { it.fromId == id }?.from ?: id
+    val peer = openPeer
+
+    val shown = if (peer == null) AppState.visibleTo(msgs, mySocialId).filter { it.to.isEmpty() && it.kind == "text" }
+    else msgs.filter { it.kind == "text" && ((it.to == peer && it.fromId == mySocialId) || (it.to == mySocialId && it.fromId == peer)) }
+    LaunchedEffect(shown.size) { if (shown.isNotEmpty()) listState.scrollToItem(0) }
+
+    fun send() {
+        val key = "soc:" + (peer ?: "")
+        if (text.isBlank()) return
+        if (!ChatThrottle.tryUse(key)) { Toast.makeText(ctx, t("chat.throttle", ChatThrottle.waitSeconds(key)), Toast.LENGTH_SHORT).show(); return }
+        val s = text.trim(); text = ""
+        scope.launch { withContext(Dispatchers.IO) { MeshManager.socialSend(s, peer ?: "") } }
+    }
+
+    Column(Modifier.fillMaxSize().background(Color(0xFFEAF0F8))) {
+        // cabeçalho
+        Row(Modifier.fillMaxWidth().background(Color.White).padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (peer != null) { IconButton(onClick = { openPeer = null }) { Icon(Icons.AutoMirrored.Filled.Send, null, tint = Color.Transparent) }; Text("←", Modifier.clickable { openPeer = null }.padding(end = 8.dp), fontSize = 20.sp, color = Brand.Blue) }
+            Column(Modifier.weight(1f)) {
+                Text(if (peer == null) t("social.title") else "🔒 " + nameOf(peer), fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                Text(if (peer == null) t("mesh.radar.count") + ": " + members.size else t("chat.e2e.note"), fontSize = 11.sp, color = Brand.Text2, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+            if (peer == null) TextButton(onClick = onTurnOff) { Text(t("social.enable.off"), fontSize = 12.sp) }
+        }
+        // convites recebidos
+        invitesIn.forEach { pid ->
+            Row(Modifier.fillMaxWidth().background(Color(0xFFFFF8E1)).padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(t("social.invite.from", nameOf(pid)), Modifier.weight(1f), fontSize = 13.sp)
+                TextButton(onClick = { MeshManager.socialAccept(pid) }) { Text(t("social.invite.accept")) }
+                TextButton(onClick = { MeshManager.socialDecline(pid) }) { Text(t("social.invite.decline")) }
+            }
+        }
+        if (peer == null && accepted.isNotEmpty()) {
+            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp, vertical = 4.dp)) {
+                accepted.forEach { pid ->
+                    Row(Modifier.padding(4.dp).clip(RoundedCornerShape(50)).background(Color.White).clickable { openPeer = pid }.padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text("🔒 " + nameOf(pid), fontSize = 12.sp, color = Brand.Blue, fontWeight = FontWeight.SemiBold)
+                    }
+                }
+            }
+        }
+        if (peer == null) Text(t("social.mural.hint"), Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 2.dp), fontSize = 11.sp, color = Brand.Text2)
+
+        LazyColumn(Modifier.weight(1f).fillMaxWidth(), state = listState, reverseLayout = true, contentPadding = androidx.compose.foundation.layout.PaddingValues(vertical = 8.dp)) {
+            val rev = shown.asReversed()
+            items(rev.size, key = { i -> rev[i].uid.ifEmpty { "i$i" } }) { i ->
+                val m = rev[i]
+                val mine = m.fromId == mySocialId
+                val older = rev.getOrNull(i + 1)
+                val showName = peer == null && !mine && (older == null || older.fromId != m.fromId)
+                Box(Modifier.clickable(enabled = peer == null && !mine) {
+                    when {
+                        m.fromId in accepted -> openPeer = m.fromId
+                        m.fromId in invited -> Toast.makeText(ctx, t("social.invite.waiting"), Toast.LENGTH_SHORT).show()
+                        else -> { MeshManager.socialInvite(m.fromId); invited = invited + m.fromId; Toast.makeText(ctx, t("social.invite.sent"), Toast.LENGTH_SHORT).show() }
+                    }
+                }) {
+                    MsgBubble(animal(m.from) + " " + m.from, m.fromId, m.text, mine, showName, AppState.hhmm(m.time))
+                }
+            }
+            if (shown.isEmpty()) item { Box(Modifier.fillMaxWidth().padding(30.dp), contentAlignment = Alignment.Center) { Hint(t("social.mural.empty")) } }
+        }
+
+        Row(Modifier.fillMaxWidth().padding(6.dp), verticalAlignment = Alignment.Bottom) {
+            Row(Modifier.weight(1f).clip(RoundedCornerShape(26.dp)).background(Color.White).padding(horizontal = 4.dp), verticalAlignment = Alignment.Bottom) {
+                IconButton(onClick = { emoji = !emoji }) { Icon(if (emoji) Icons.Filled.Keyboard else Icons.Filled.EmojiEmotions, t("chat.emoji"), tint = Brand.Grey) }
+                TextField(
+                    value = text, onValueChange = { text = it.take(ChatThrottle.CHAR_LIMIT) },
+                    modifier = Modifier.weight(1f).heightIn(min = 48.dp), maxLines = 5,
+                    placeholder = { Text(t("chat.input"), color = Brand.Grey) },
+                    colors = TextFieldDefaults.colors(
+                        focusedContainerColor = Color.White, unfocusedContainerColor = Color.White,
+                        focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent,
+                    ),
+                )
+            }
+            Spacer(Modifier.width(6.dp))
+            Box(Modifier.size(50.dp).clip(CircleShape).background(if (text.isNotBlank()) Brand.Blue else Brand.Grey).clickable(enabled = text.isNotBlank()) { send() }, contentAlignment = Alignment.Center) {
+                Icon(Icons.AutoMirrored.Filled.Send, t("chat.send"), tint = Color.White)
+            }
+        }
+        if (emoji) {
+            LazyVerticalGrid(GridCells.Fixed(8), Modifier.fillMaxWidth().height(230.dp).background(Color.White)) {
+                items(EMOJIS) { e -> Box(Modifier.size(44.dp).clickable { if (text.length + e.length <= ChatThrottle.CHAR_LIMIT) text += e }, contentAlignment = Alignment.Center) { Text(e, fontSize = 24.sp) } }
+            }
+        }
     }
 }
 
