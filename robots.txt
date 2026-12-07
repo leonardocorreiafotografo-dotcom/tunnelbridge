@@ -1,2 +1,5 @@
 User-agent: *
-Disallow: /
+Allow: /
+Disallow: /dl/
+
+Sitemap: https://thankful-wheat-fly-16.hostingersite.com/sitemap.xml
