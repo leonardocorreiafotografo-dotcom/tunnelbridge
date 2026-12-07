@@ -38,11 +38,19 @@ async function createCharge({ orderId, amountBRL, payerDocument }) {
     },
   });
   const data = res && res.data ? res.data : res;
+  // O nome que aparece pro pagador quando ele cola/escaneia o código no banco é o nome
+  // cadastrado na conta PixGo (não é algo que a gente define por transação). A PixGo
+  // pode devolver esse nome em campos diferentes conforme a versão da API — tentamos
+  // os nomes mais prováveis e, se nenhum vier, simplesmente não mostramos nada no app.
+  const receiverName =
+    data.receiver_name || data.recipient_name || data.merchant_name ||
+    data.beneficiary_name || data.payee_name || (data.receiver && data.receiver.name) || null;
   return {
     copyPaste: data.qr_code || null,
     qrImageUrl: data.qr_image_url || null,
     providerChargeId: data.payment_id || null,
     expiresAt: data.expires_at || null,
+    receiverName,
   };
 }
 
