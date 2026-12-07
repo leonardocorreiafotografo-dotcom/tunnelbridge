@@ -171,7 +171,6 @@ fun SettingsTab() {
             }
         }
 
-        ShareAppSection()
         BatterySection()
         if (LicenseManager.mode(ctx) == LicenseManager.Mode.CREATOR) GeneratorSection()
         UCard {

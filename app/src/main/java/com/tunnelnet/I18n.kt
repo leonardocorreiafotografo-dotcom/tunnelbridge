@@ -286,17 +286,20 @@ object I18n {
         m["gen.devices"] = "Internet: "
         m["gen.err.id"] = "ID da Base inválido (10 caracteres)"
         m["gen.err.locked"] = "Gerador bloqueado"
+        m["gen.help.body"] = "1) O cliente abre Internet → Ser a Base e te manda o ID da Base dele.\n2) Você cola o ID aqui, escolhe noites, aparelhos e prazo, e toca em Gerar.\n3) Você envia o código ao cliente; ele cola no mesmo campo e ativa.\nA contagem começa quando ele tocar em Iniciar Base. O código só funciona no aparelho daquele ID."
+        m["gen.help.show"] = "Ver como vender licença"
+        m["gen.help.title"] = "Como vender licença direto (sem o app cobrar)"
         m["gen.hint"] = "Peça ao comprador o ID da Base que aparece na tela de ativação."
         m["gen.issued"] = "Licenças geradas"
         m["gen.item"] = "{0} · {1} noites · até {2} c/ internet · {3} no chat"
         m["gen.item.sub"] = "Base {0} · gerada {1}"
         m["gen.locked"] = "Por segurança, o gerador pede a senha mestra a cada abertura do app."
         m["gen.name"] = "Nome do cliente"
+    }
+    private fun pt3(m: HashMap<String, String>) {
         m["gen.nights"] = "Plano: "
         m["gen.nightsN"] = "{0} noites"
         m["gen.open"] = "Abrir gerador"
-    }
-    private fun pt3(m: HashMap<String, String>) {
         m["gen.share"] = "TunnelNet — licença da Base para {0}\n{1} noites, até {2} aparelhos com internet (e até {3} no chat).\nAtive até {4}. A contagem começa quando você tocar em Iniciar Base.\nFunciona só na Base {5}.\n\nCódigo:\n{6}"
         m["gen.title"] = "Gerar licença (criador)"
         m["group.create.btn"] = "Criar grupo"
@@ -330,6 +333,7 @@ object I18n {
         m["host.stopped"] = "Base parada"
         m["host.subtitle"] = "Compartilha a conexão e controla os aparelhos"
         m["host.title"] = "Base"
+        m["invite.addMembers"] = "Adicionar membros ao grupo"
         m["invite.btn"] = "Convidar"
         m["invite.desc"] = "A pessoa abre o TunnelNet, toca em Ler QR Code do grupo e aponta para esta tela."
         m["invite.title"] = "Convite: {0}"
@@ -373,12 +377,12 @@ object I18n {
         m["log.host.ips"] = "IPs da Base: {0}"
         m["log.host.noIp"] = "Nenhuma rede local — ligue o hotspot, Bluetooth ou cabo"
         m["log.host.noLicense"] = "Base não iniciada: sem licença ou teste ativo"
+    }
+    private fun pt4(m: HashMap<String, String>) {
         m["log.host.ports"] = "Base ativa: SOCKS5 :{0}, controle :{1}"
         m["log.host.stopped"] = "Base parada"
         m["log.host.trialData"] = "Teste encerrado: limite de 50 MB atingido"
         m["log.host.trialEnded"] = "Teste de 1 hora encerrado"
-    }
-    private fun pt4(m: HashMap<String, String>) {
         m["log.lic.activated"] = "Licença ativada: {0} noites, até {1} aparelhos"
         m["log.lic.started"] = "Licença iniciada — válida até {0}"
         m["log.mesh.nokey"] = "Malha sem grupo: leia o QR da Base (ou inicie a Base) para conversar. Ainda assim este aparelho repassa pacotes."
@@ -455,12 +459,12 @@ object I18n {
         m["mesh.radar.title"] = "Malha Repetidora"
         m["mesh.relay.always"] = "Sempre"
         m["mesh.relay.charging"] = "Só carregando"
+    }
+    private fun pt5(m: HashMap<String, String>) {
         m["mesh.relay.desc"] = "A malha só funciona porque cada aparelho repassa pacotes cifrados dos outros. Você não lê nada e nenhuma internet passa por aqui."
         m["mesh.relay.title"] = "Repassar mensagens de outros"
         m["mesh.relayed"] = "Repassado hoje: {0}"
         m["mesh.ring"] = "Tocar o aparelho dele"
-    }
-    private fun pt5(m: HashMap<String, String>) {
         m["mesh.seen"] = "visto há {0}"
         m["mesh.stats"] = "Perto de você: {0} aparelhos com o app · No grupo: {1} · Repassou: {2} mensagens"
         m["mesh.status.off"] = "Malha: desligada"
@@ -486,6 +490,7 @@ object I18n {
         m["net.search"] = "Procurar a Base nesta rede"
         m["net.secure.desc"] = "Conversa, radar e controle entre a Base e os membros vão cifrados com a chave do grupo (AES-256). O Wi-Fi da Base tem senha (WPA2) e cada membro entra no túnel com uma senha própria. Sites com HTTPS já são cifrados de ponta a ponta."
         m["net.secure.title"] = "Segurança"
+        m["net.share.cta"] = "Instalar o TunnelNet em outro celular"
         m["net.slots"] = "Vagas de internet: {0} de {1} em uso"
         m["net.use.s1"] = "1. Entre no Wi-Fi da Base (leia o QR de Wi-Fi na aba Internet do celular dela)."
         m["net.use.s2"] = "2. Toque em Conectar."
@@ -507,6 +512,8 @@ object I18n {
         m["notif.ring"] = "Tocando seu aparelho"
         m["notif.stop"] = "Parar"
         m["ob.done"] = "Pronto, começar"
+        m["ob.lang.desc"] = "Escolha o idioma do app."
+        m["ob.lang.title"] = "Idioma / Language / Idioma"
         m["ob.nick.desc"] = "É assim que o grupo vai ver você no chat e no radar."
         m["ob.nick.title"] = "Seu nome no grupo"
         m["ob.req.allow"] = "Permitir e ligar tudo"
@@ -534,6 +541,8 @@ object I18n {
         m["plan.devices"] = "Até {0} aparelhos conectados"
         m["plan.elapsed"] = "Dia {0} de {1}"
         m["plan.none"] = "Sem licença ativa"
+    }
+    private fun pt6(m: HashMap<String, String>) {
         m["plan.pending"] = "Licença ativada: {0} noites, {1} aparelhos"
         m["plan.pending.hint"] = "A contagem começa quando você tocar em Iniciar Base."
         m["plan.remaining"] = "Restam {0} (conta mesmo com a Base desligada)"
@@ -541,8 +550,6 @@ object I18n {
         m["plan.title"] = "Plano"
         m["plan.trial"] = "Teste grátis — restam {0}"
         m["plan.trial.data"] = "Dados do teste: {0} de {1}"
-    }
-    private fun pt6(m: HashMap<String, String>) {
         m["plan.trial.limits"] = "No teste: 1 aparelho conectado, 50 MB, 1 hora, uma única vez."
         m["qr.baseIp"] = "IP da Base:"
         m["qr.hint"] = "Nos outros aparelhos: abra o app, toque em Conectar a uma Base e leia este QR. Depois do primeiro pareamento, eles reconectam sozinhos."
@@ -616,15 +623,15 @@ object I18n {
         m["settings.title"] = "Configurações"
         m["share.desc"] = "Envie o TunnelNet pela conexão entre os aparelhos (hotspot, Bluetooth ou cabo), sem internet e sem loja."
         m["share.downloads"] = "Downloads nesta sessão: {0} · desliga sozinho em 15 min"
+    }
+    private fun pt7(m: HashMap<String, String>) {
         m["share.fail"] = "Não foi possível compartilhar o app"
-        m["share.howto"] = "No outro celular, desligue qualquer VPN própria antes (senão o download trava), conecte-se à rede desta Base, aponte a câmera para o QR (ou digite o endereço no navegador), toque em Baixar e depois em Instalar. Se pedir, permita instalar apps desta fonte."
+        m["share.howto"] = "No outro celular: DESLIGUE os dados móveis (rede de dados) e qualquer VPN, conecte-se à rede desta Base, aponte a câmera para o QR (ou digite o endereço no navegador), toque em Baixar e depois em Instalar. Se pedir, permita instalar apps desta fonte. Os dados móveis desligados garantem que o download venha por esta rede, e não da internet."
         m["share.noNet"] = "Ligue o hotspot, Bluetooth ou cabo para gerar o endereço"
         m["share.notif.text"] = "Downloads: {0} · desliga sozinho em 15 min"
         m["share.notif.title"] = "Enviando o app"
         m["share.page.button"] = "Baixar TunnelNet"
         m["share.page.note"] = "O navegador pode avisar que o arquivo pode ser prejudicial: isso aparece para qualquer app instalado fora da loja."
-    }
-    private fun pt7(m: HashMap<String, String>) {
         m["share.page.steps"] = "Toque em Baixar TunnelNet.\nQuando terminar, abra o arquivo e toque em Instalar.\nSe o Android pedir, permita instalar apps desta fonte (navegador ou Arquivos) e volte.\nAbra o TunnelNet, escolha Conectar a uma Base e leia o QR Code da Base."
         m["share.page.subtitle"] = "Instalar o app"
         m["share.send"] = "Enviar arquivo por Quick Share / Bluetooth…"
@@ -698,6 +705,8 @@ object I18n {
         m["traffic.risk.text"] = "Com todos os apps liberados, qualquer aplicativo do aparelho (inclusive os que gastam muito dado, como vídeo e jogos) vai passar pela conexão da Base. Isso pode fazer o consumo parecer muito maior que o de um celular comum, e a operadora ou a rede pode notar, limitar ou cobrar por excesso. Só libere se tiver certeza do que vai usar."
         m["traffic.risk.title"] = "Liberar todos os apps?"
         m["traffic.title"] = "Apps permitidos"
+    }
+    private fun pt8(m: HashMap<String, String>) {
         m["trial.btn"] = "Começar teste de 1 hora"
         m["trial.confirm"] = "A hora começa a contar agora e não pausa, mesmo com a Base desligada. O teste não pode ser repetido neste celular."
         m["trial.desc"] = "Teste a Base por 1 hora, com 1 aparelho conectado e até 50 MB. Só pode ser usado uma vez neste celular."
@@ -705,8 +714,6 @@ object I18n {
         m["trial.used"] = "Teste grátis já usado neste aparelho"
         m["up.ethernet"] = "cabo"
         m["up.mobile"] = "dados móveis"
-    }
-    private fun pt8(m: HashMap<String, String>) {
         m["up.other"] = "outra"
         m["up.wifi"] = "Wi‑Fi"
         m["upd.auto"] = "O app procura versão nova sempre que é aberto."
@@ -972,17 +979,20 @@ object I18n {
         m["gen.devices"] = "Internet: "
         m["gen.err.id"] = "Invalid Base ID (10 characters)"
         m["gen.err.locked"] = "Generator locked"
+        m["gen.help.body"] = "1) The customer opens Internet → Be the Base and sends you their Base ID.\n2) Paste the ID here, pick nights, devices and deadline, tap Generate.\n3) Send the code to the customer; they paste it in the same field and activate.\nThe countdown starts when they tap Start Base. The code only works on that device ID."
+        m["gen.help.show"] = "See how to sell a license"
+        m["gen.help.title"] = "How to sell a license directly"
         m["gen.hint"] = "Ask the buyer for the Base ID shown on the activation screen."
         m["gen.issued"] = "Issued licenses"
         m["gen.item"] = "{0} · {1} nights · up to {2} online · {3} in chat"
         m["gen.item.sub"] = "Base {0} · issued {1}"
         m["gen.locked"] = "For safety, the generator asks for the master password every time the app opens."
         m["gen.name"] = "Customer name"
+    }
+    private fun en3(m: HashMap<String, String>) {
         m["gen.nights"] = "Plan: "
         m["gen.nightsN"] = "{0} nights"
         m["gen.open"] = "Open generator"
-    }
-    private fun en3(m: HashMap<String, String>) {
         m["gen.share"] = "TunnelNet — Base license for {0}\n{1} nights, up to {2} devices online (and up to {3} in chat).\nActivate by {4}. The countdown starts when you tap Start Base.\nWorks only on Base {5}.\n\nCode:\n{6}"
         m["gen.title"] = "Generate license (creator)"
         m["group.create.btn"] = "Create group"
@@ -1016,6 +1026,7 @@ object I18n {
         m["host.stopped"] = "Base stopped"
         m["host.subtitle"] = "Shares the connection and manages devices"
         m["host.title"] = "Base"
+        m["invite.addMembers"] = "Add members to the group"
         m["invite.btn"] = "Invite"
         m["invite.desc"] = "The person opens TunnelNet, taps Scan group QR Code and points at this screen."
         m["invite.title"] = "Invite: {0}"
@@ -1059,12 +1070,12 @@ object I18n {
         m["log.host.ips"] = "Base IPs: {0}"
         m["log.host.noIp"] = "No local network — turn on hotspot, Bluetooth or cable"
         m["log.host.noLicense"] = "Base not started: no active license or trial"
+    }
+    private fun en4(m: HashMap<String, String>) {
         m["log.host.ports"] = "Base running: SOCKS5 :{0}, control :{1}"
         m["log.host.stopped"] = "Base stopped"
         m["log.host.trialData"] = "Trial ended: 50 MB limit reached"
         m["log.host.trialEnded"] = "1-hour trial ended"
-    }
-    private fun en4(m: HashMap<String, String>) {
         m["log.lic.activated"] = "License activated: {0} nights, up to {1} devices"
         m["log.lic.started"] = "License started — valid until {0}"
         m["log.mesh.nokey"] = "Mesh without a group: scan the Base QR (or start the Base) to chat. This device still relays packets."
@@ -1141,12 +1152,12 @@ object I18n {
         m["mesh.radar.title"] = "Repeater mesh"
         m["mesh.relay.always"] = "Always"
         m["mesh.relay.charging"] = "Only when charging"
+    }
+    private fun en5(m: HashMap<String, String>) {
         m["mesh.relay.desc"] = "The mesh works because each device relays others' encrypted packets. You read nothing and no internet passes through here."
         m["mesh.relay.title"] = "Relay messages for others"
         m["mesh.relayed"] = "Relayed today: {0}"
         m["mesh.ring"] = "Make his device ring"
-    }
-    private fun en5(m: HashMap<String, String>) {
         m["mesh.seen"] = "seen {0} ago"
         m["mesh.stats"] = "Near you: {0} devices with the app · In the group: {1} · Relayed: {2} messages"
         m["mesh.status.off"] = "Mesh: off"
@@ -1172,6 +1183,7 @@ object I18n {
         m["net.search"] = "Search for the Base on this network"
         m["net.secure.desc"] = "Chat, radar and control between the Base and members are encrypted with the group key (AES-256). The Base Wi-Fi has a password (WPA2) and each member enters the tunnel with their own password. HTTPS sites are already end-to-end encrypted."
         m["net.secure.title"] = "Security"
+        m["net.share.cta"] = "Install TunnelNet on another phone"
         m["net.slots"] = "Internet slots: {0} of {1} in use"
         m["net.use.s1"] = "1. Join the Base's Wi-Fi (scan the Wi-Fi QR in the Internet tab on their phone)."
         m["net.use.s2"] = "2. Tap Connect."
@@ -1193,6 +1205,8 @@ object I18n {
         m["notif.ring"] = "Ringing your phone"
         m["notif.stop"] = "Stop"
         m["ob.done"] = "Done, let's go"
+        m["ob.lang.desc"] = "Choose the app language."
+        m["ob.lang.title"] = "Idioma / Language / Idioma"
         m["ob.nick.desc"] = "This is how the group will see you in the chat and radar."
         m["ob.nick.title"] = "Your name in the group"
         m["ob.req.allow"] = "Allow and turn everything on"
@@ -1220,6 +1234,8 @@ object I18n {
         m["plan.devices"] = "Up to {0} connected devices"
         m["plan.elapsed"] = "Day {0} of {1}"
         m["plan.none"] = "No active license"
+    }
+    private fun en6(m: HashMap<String, String>) {
         m["plan.pending"] = "License activated: {0} nights, {1} devices"
         m["plan.pending.hint"] = "The countdown starts when you tap Start Base."
         m["plan.remaining"] = "{0} left (counts even with the Base off)"
@@ -1227,8 +1243,6 @@ object I18n {
         m["plan.title"] = "Plan"
         m["plan.trial"] = "Free trial — {0} left"
         m["plan.trial.data"] = "Trial data: {0} of {1}"
-    }
-    private fun en6(m: HashMap<String, String>) {
         m["plan.trial.limits"] = "Trial: 1 connected device, 50 MB, 1 hour, one time only."
         m["qr.baseIp"] = "Base IP:"
         m["qr.hint"] = "On the other devices: open the app, tap Connect to a Base and scan this QR. After the first pairing, they reconnect on their own."
@@ -1302,15 +1316,15 @@ object I18n {
         m["settings.title"] = "Settings"
         m["share.desc"] = "Send TunnelNet over the connection between the devices (hotspot, Bluetooth or cable), with no internet or store."
         m["share.downloads"] = "Downloads this session: {0} · turns off by itself in 15 min"
+    }
+    private fun en7(m: HashMap<String, String>) {
         m["share.fail"] = "Couldn't share the app"
-        m["share.howto"] = "On the other phone, turn off any of its own VPN first (otherwise the download stalls), connect to this Base's network, point the camera at the QR (or type the address in the browser), tap Download, then Install. If asked, allow installing apps from this source."
+        m["share.howto"] = "On the other phone: TURN OFF mobile data and any VPN, connect to this Base's network, point the camera at the QR (or type the address in the browser), tap Download, then Install. If asked, allow installing apps from this source. Mobile data off makes sure the download comes over this network, not the internet."
         m["share.noNet"] = "Turn on hotspot, Bluetooth or cable to get the address"
         m["share.notif.text"] = "Downloads: {0} · turns off by itself in 15 min"
         m["share.notif.title"] = "Sharing the app"
         m["share.page.button"] = "Download TunnelNet"
         m["share.page.note"] = "The browser may warn the file could be harmful: this appears for any app installed outside the store."
-    }
-    private fun en7(m: HashMap<String, String>) {
         m["share.page.steps"] = "Tap Download TunnelNet.\nWhen it finishes, open the file and tap Install.\nIf Android asks, allow installing apps from this source (browser or Files) and go back.\nOpen TunnelNet, choose Connect to a Base and scan the Base's QR code."
         m["share.page.subtitle"] = "Install the app"
         m["share.send"] = "Send file via Quick Share / Bluetooth…"
@@ -1384,6 +1398,8 @@ object I18n {
         m["traffic.risk.text"] = "With all apps open, every app on the device (including heavy ones like video and games) will go through the Base's connection. This can make usage look much bigger than a normal phone's, and your carrier or network may notice, throttle or charge for the excess. Only open this up if you're sure what you'll be using it for."
         m["traffic.risk.title"] = "Open up all apps?"
         m["traffic.title"] = "Allowed apps"
+    }
+    private fun en8(m: HashMap<String, String>) {
         m["trial.btn"] = "Start 1-hour trial"
         m["trial.confirm"] = "The hour starts now and doesn't pause, even with the Base off. The trial can't be repeated on this phone."
         m["trial.desc"] = "Try the Base for 1 hour, with 1 connected device and up to 50 MB. Can be used only once on this phone."
@@ -1391,8 +1407,6 @@ object I18n {
         m["trial.used"] = "Free trial already used on this device"
         m["up.ethernet"] = "cable"
         m["up.mobile"] = "mobile data"
-    }
-    private fun en8(m: HashMap<String, String>) {
         m["up.other"] = "other"
         m["up.wifi"] = "Wi‑Fi"
         m["upd.auto"] = "The app looks for a new version every time it opens."
@@ -1658,17 +1672,20 @@ object I18n {
         m["gen.devices"] = "Internet: "
         m["gen.err.id"] = "ID de Base inválido (10 caracteres)"
         m["gen.err.locked"] = "Generador bloqueado"
+        m["gen.help.body"] = "1) El cliente abre Internet → Ser la Base y te envía su ID de Base.\n2) Pega el ID aquí, elige noches, equipos y plazo, y toca Generar.\n3) Envía el código al cliente; lo pega en el mismo campo y activa.\nEl conteo empieza al tocar Iniciar Base. El código solo funciona en ese ID."
+        m["gen.help.show"] = "Ver cómo vender licencia"
+        m["gen.help.title"] = "Cómo vender licencia directo"
         m["gen.hint"] = "Pide al comprador el ID de la Base que aparece en la pantalla de activación."
         m["gen.issued"] = "Licencias generadas"
         m["gen.item"] = "{0} · {1} noches · hasta {2} con internet · {3} en el chat"
         m["gen.item.sub"] = "Base {0} · generada {1}"
         m["gen.locked"] = "Por seguridad, el generador pide la contraseña maestra cada vez que se abre la app."
         m["gen.name"] = "Nombre del cliente"
+    }
+    private fun es3(m: HashMap<String, String>) {
         m["gen.nights"] = "Plan: "
         m["gen.nightsN"] = "{0} noches"
         m["gen.open"] = "Abrir generador"
-    }
-    private fun es3(m: HashMap<String, String>) {
         m["gen.share"] = "TunnelNet — licencia de Base para {0}\n{1} noches, hasta {2} equipos con internet (y hasta {3} en el chat).\nActiva antes del {4}. El conteo empieza al tocar Iniciar Base.\nSolo funciona en la Base {5}.\n\nCódigo:\n{6}"
         m["gen.title"] = "Generar licencia (creador)"
         m["group.create.btn"] = "Crear grupo"
@@ -1702,6 +1719,7 @@ object I18n {
         m["host.stopped"] = "Base detenida"
         m["host.subtitle"] = "Comparte la conexión y gestiona los equipos"
         m["host.title"] = "Base"
+        m["invite.addMembers"] = "Agregar miembros al grupo"
         m["invite.btn"] = "Invitar"
         m["invite.desc"] = "La persona abre TunnelNet, toca Leer QR del grupo y apunta a esta pantalla."
         m["invite.title"] = "Invitación: {0}"
@@ -1745,12 +1763,12 @@ object I18n {
         m["log.host.ips"] = "IPs de la Base: {0}"
         m["log.host.noIp"] = "Sin red local — activa hotspot, Bluetooth o cable"
         m["log.host.noLicense"] = "Base no iniciada: sin licencia ni prueba activa"
+    }
+    private fun es4(m: HashMap<String, String>) {
         m["log.host.ports"] = "Base activa: SOCKS5 :{0}, control :{1}"
         m["log.host.stopped"] = "Base detenida"
         m["log.host.trialData"] = "Prueba terminada: límite de 50 MB alcanzado"
         m["log.host.trialEnded"] = "Prueba de 1 hora terminada"
-    }
-    private fun es4(m: HashMap<String, String>) {
         m["log.lic.activated"] = "Licencia activada: {0} noches, hasta {1} equipos"
         m["log.lic.started"] = "Licencia iniciada — válida hasta {0}"
         m["log.mesh.nokey"] = "Malla sin grupo: lee el QR de la Base (o inicia la Base) para conversar. Aun así este equipo reenvía paquetes."
@@ -1827,12 +1845,12 @@ object I18n {
         m["mesh.radar.title"] = "Malla Repetidora"
         m["mesh.relay.always"] = "Siempre"
         m["mesh.relay.charging"] = "Solo cargando"
+    }
+    private fun es5(m: HashMap<String, String>) {
         m["mesh.relay.desc"] = "La malla funciona porque cada equipo reenvía paquetes cifrados de los otros. No lees nada y ninguna internet pasa por aquí."
         m["mesh.relay.title"] = "Reenviar mensajes de otros"
         m["mesh.relayed"] = "Reenviado hoy: {0}"
         m["mesh.ring"] = "Hacer sonar su equipo"
-    }
-    private fun es5(m: HashMap<String, String>) {
         m["mesh.seen"] = "visto hace {0}"
         m["mesh.stats"] = "Cerca de ti: {0} equipos con la app · En el grupo: {1} · Reenvió: {2} mensajes"
         m["mesh.status.off"] = "Malla: apagada"
@@ -1858,6 +1876,7 @@ object I18n {
         m["net.search"] = "Buscar la Base en esta red"
         m["net.secure.desc"] = "Chat, radar y control entre la Base y los miembros van cifrados con la llave del grupo (AES-256). El Wi-Fi de la Base tiene contraseña (WPA2) y cada miembro entra al túnel con su propia contraseña. Los sitios HTTPS ya van cifrados de extremo a extremo."
         m["net.secure.title"] = "Seguridad"
+        m["net.share.cta"] = "Instalar TunnelNet en otro teléfono"
         m["net.slots"] = "Lugares de internet: {0} de {1} en uso"
         m["net.use.s1"] = "1. Entra en el Wi-Fi de la Base (lee el QR de Wi-Fi en la pestaña Internet de su celular)."
         m["net.use.s2"] = "2. Toca Conectar."
@@ -1879,6 +1898,8 @@ object I18n {
         m["notif.ring"] = "Sonando tu teléfono"
         m["notif.stop"] = "Detener"
         m["ob.done"] = "Listo, empezar"
+        m["ob.lang.desc"] = "Elige el idioma de la app."
+        m["ob.lang.title"] = "Idioma / Language / Idioma"
         m["ob.nick.desc"] = "Así te verá el grupo en el chat y el radar."
         m["ob.nick.title"] = "Tu nombre en el grupo"
         m["ob.req.allow"] = "Permitir y encender todo"
@@ -1906,6 +1927,8 @@ object I18n {
         m["plan.devices"] = "Hasta {0} equipos conectados"
         m["plan.elapsed"] = "Día {0} de {1}"
         m["plan.none"] = "Sin licencia activa"
+    }
+    private fun es6(m: HashMap<String, String>) {
         m["plan.pending"] = "Licencia activada: {0} noches, {1} equipos"
         m["plan.pending.hint"] = "El conteo empieza al tocar Iniciar Base."
         m["plan.remaining"] = "Quedan {0} (cuenta aunque la Base esté apagada)"
@@ -1913,8 +1936,6 @@ object I18n {
         m["plan.title"] = "Plan"
         m["plan.trial"] = "Prueba gratis — quedan {0}"
         m["plan.trial.data"] = "Datos de la prueba: {0} de {1}"
-    }
-    private fun es6(m: HashMap<String, String>) {
         m["plan.trial.limits"] = "En la prueba: 1 equipo conectado, 50 MB, 1 hora, una sola vez."
         m["qr.baseIp"] = "IP de la Base:"
         m["qr.hint"] = "En los otros equipos: abre la app, toca Conectar a una Base y escanea este QR. Tras el primer emparejamiento, se reconectan solos."
@@ -1988,15 +2009,15 @@ object I18n {
         m["settings.title"] = "Ajustes"
         m["share.desc"] = "Envía TunnelNet por la conexión entre los equipos (hotspot, Bluetooth o cable), sin internet ni tienda."
         m["share.downloads"] = "Descargas en esta sesión: {0} · se apaga solo en 15 min"
+    }
+    private fun es7(m: HashMap<String, String>) {
         m["share.fail"] = "No se pudo compartir la app"
-        m["share.howto"] = "En el otro teléfono, apaga primero cualquier VPN propia (si no, la descarga se traba), conéctate a la red de esta Base, apunta la cámara al QR (o escribe la dirección en el navegador), toca Descargar y luego Instalar. Si lo pide, permite instalar apps de esta fuente."
+        m["share.howto"] = "En el otro teléfono: APAGA los datos móviles y cualquier VPN, conéctate a la red de esta Base, apunta la cámara al QR (o escribe la dirección en el navegador), toca Descargar y luego Instalar. Si lo pide, permite instalar apps de esta fuente. Con los datos móviles apagados, la descarga llega por esta red y no por internet."
         m["share.noNet"] = "Activa hotspot, Bluetooth o cable para generar la dirección"
         m["share.notif.text"] = "Descargas: {0} · se apaga solo en 15 min"
         m["share.notif.title"] = "Enviando la app"
         m["share.page.button"] = "Descargar TunnelNet"
         m["share.page.note"] = "El navegador puede avisar que el archivo podría ser dañino: aparece con cualquier app instalada fuera de la tienda."
-    }
-    private fun es7(m: HashMap<String, String>) {
         m["share.page.steps"] = "Toca Descargar TunnelNet.\nCuando termine, abre el archivo y toca Instalar.\nSi Android lo pide, permite instalar apps de esta fuente (navegador o Archivos) y vuelve.\nAbre TunnelNet, elige Conectar a una Base y escanea el QR de la Base."
         m["share.page.subtitle"] = "Instalar la app"
         m["share.send"] = "Enviar archivo por Quick Share / Bluetooth…"
@@ -2070,6 +2091,8 @@ object I18n {
         m["traffic.risk.text"] = "Con todas las apps liberadas, cualquier app del equipo (incluidas las que más gastan datos, como video y juegos) pasará por la conexión de la Base. Esto puede hacer que el consumo parezca mucho mayor que el de un celular común, y la operadora o la red puede notarlo, limitarlo o cobrar por el exceso. Libera esto solo si estás seguro de lo que vas a usar."
         m["traffic.risk.title"] = "¿Liberar todas las apps?"
         m["traffic.title"] = "Apps permitidas"
+    }
+    private fun es8(m: HashMap<String, String>) {
         m["trial.btn"] = "Empezar prueba de 1 hora"
         m["trial.confirm"] = "La hora empieza ahora y no se pausa, aunque la Base esté apagada. La prueba no se puede repetir en este teléfono."
         m["trial.desc"] = "Prueba la Base durante 1 hora, con 1 equipo conectado y hasta 50 MB. Solo se puede usar una vez en este teléfono."
@@ -2077,8 +2100,6 @@ object I18n {
         m["trial.used"] = "Prueba gratis ya usada en este equipo"
         m["up.ethernet"] = "cable"
         m["up.mobile"] = "datos móviles"
-    }
-    private fun es8(m: HashMap<String, String>) {
         m["up.other"] = "otra"
         m["up.wifi"] = "Wi‑Fi"
         m["upd.auto"] = "La app busca versión nueva cada vez que se abre."

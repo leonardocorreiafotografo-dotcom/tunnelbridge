@@ -161,7 +161,7 @@ class MainActivity : ComponentActivity() {
                             Image(
                                 androidx.compose.ui.res.painterResource(R.drawable.splash), null,
                                 Modifier.fillMaxSize().background(Color(0xFF0A3FCC)),
-                                contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                                contentScale = androidx.compose.ui.layout.ContentScale.Fit,
                             )
                         }
                     }
@@ -533,8 +533,9 @@ fun GeneratorSection() {
     var name by remember { mutableStateOf("") }
     var friendId by remember { mutableStateOf("") }
     var nights by remember { mutableStateOf(10) }
-    var maxClients by remember { mutableStateOf(4) }
-    var chatLimit by remember { mutableStateOf(4) }
+    var maxClients by remember { mutableStateOf(3) }
+    var chatLimit by remember { mutableStateOf(3) }
+    var showHelp by remember { mutableStateOf(false) }
     var deadline by remember { mutableStateOf(30) }
     var genErr by remember { mutableStateOf<String?>(null) }
     var created by remember { mutableStateOf<IssuedLicense?>(null) }
@@ -564,6 +565,12 @@ fun GeneratorSection() {
             }) { Text(if (busy) t("gen.checking") else t("gen.open")) }
             return@Section
         }
+        TextButton(onClick = { showHelp = !showHelp }) { Text(t("gen.help.show")) }
+        if (showHelp) {
+            Text(t("gen.help.title"), fontWeight = FontWeight.Bold, fontSize = 14.sp)
+            Text(t("gen.help.body"), fontSize = 13.sp, color = Color.Gray)
+            Spacer(Modifier.height(8.dp))
+        }
         Text(t("gen.hint"), fontSize = 13.sp, color = Color.Gray)
         OutlinedTextField(name, { name = it }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(t("gen.name")) })
         OutlinedTextField(friendId, { friendId = it; genErr = null }, Modifier.fillMaxWidth(), singleLine = true,
@@ -584,7 +591,7 @@ fun GeneratorSection() {
             Text(t("gen.devices"), fontWeight = FontWeight.SemiBold)
             OutlinedButton(onClick = { if (maxClients > 1) { maxClients--; if (chatLimit < maxClients) chatLimit = maxClients } }) { Text("−") }
             Text("  $maxClients  ", fontSize = 18.sp, fontWeight = FontWeight.Bold)
-            OutlinedButton(onClick = { if (maxClients < 10) { maxClients++; if (chatLimit < maxClients) chatLimit = maxClients } } ) { Text("+") }
+            OutlinedButton(onClick = { if (maxClients < 3) { maxClients++; if (chatLimit < maxClients) chatLimit = maxClients } } ) { Text("+") }
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(t("gen.chat"), fontWeight = FontWeight.SemiBold)

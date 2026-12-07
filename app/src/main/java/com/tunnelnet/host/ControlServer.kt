@@ -128,7 +128,7 @@ class ControlServer(val port: Int, private val socksPort: Int, private val epoch
                 fails.remove(ip)
                 val prev = seen[deviceId]
                 seen[deviceId] = Seen(device, ip, now, now)
-                com.tunnelnet.Group.touch(deviceId, device)
+                notePeer(req, deviceId, device)
                 if (prev == null || now - prev.lastSeen > 30_000) AppState.log(t("log.paired", device, ip))
                 respond(s, 200, base().put("host", Build.MODEL).put("socksPort", socksPort)
                     .put("used", Pairing.devices.value.size).put("limit", Pairing.limit()))
@@ -145,7 +145,7 @@ class ControlServer(val port: Int, private val socksPort: Int, private val epoch
             }
             val prev = seen[deviceId]
             seen[deviceId] = Seen(device, ip, prev?.since ?: now, now)
-            com.tunnelnet.Group.touch(deviceId, device)
+            notePeer(req, deviceId, device)
             val since = req.optInt("since", 0)
             val rtt = req.optLong("rtt", -1)
             if (rtt >= 0) AppState.pingMs.value = AppState.pingMs.value + (deviceId to rtt)
@@ -232,7 +232,30 @@ class ControlServer(val port: Int, private val socksPort: Int, private val epoch
         return a
     }
 
-    private fun base(): JSONObject = JSONObject().put("ok", true).put("epoch", epoch)
+    private fun base(): JSONObject = JSONObject().put("ok", true).put("epoch", epoch).put("self", selfPresence())
+
+    /** Presença da própria Base, para o membro ver a Base no radar e ter a chave dela (E2E). */
+    private fun selfPresence(): JSONObject {
+        val o = JSONObject()
+            .put("id", AppState.deviceId)
+            .put("name", com.tunnelnet.client.ControlClient.deviceName)
+            .put("base", true)
+            .put("pk", com.tunnelnet.Identity.pub)
+        val loc = AppState.myLoc.value
+        if (com.tunnelnet.mesh.MeshManager.locMode() == 2 && loc != null && System.currentTimeMillis() - loc.time < 5 * 60_000L) {
+            o.put("la", Math.round(loc.latitude * 1e6) / 1e6).put("lo", Math.round(loc.longitude * 1e6) / 1e6).put("ac", loc.accuracy.toInt())
+        }
+        return o
+    }
+
+    /** Registra a presença de um membro vinda pelo Wi-Fi (posição e chave E2E, para o radar/privado). */
+    private fun notePeer(req: JSONObject, deviceId: String, device: String) {
+        val pk = req.optString("pk").ifBlank { null }
+        val lat = if (req.has("la")) req.optDouble("la") else null
+        val lon = if (req.has("lo")) req.optDouble("lo") else null
+        val acc = if (req.has("ac")) req.optInt("ac") else null
+        com.tunnelnet.Group.onPresence(deviceId, device, pk, false, lat, lon, acc, 0, "wifi")
+    }
 
     /** Só as mensagens que `viewerId` pode ver: de grupo, ou um privado do qual ele participa. */
     private fun msgs(since: Int, viewerId: String): JSONArray {

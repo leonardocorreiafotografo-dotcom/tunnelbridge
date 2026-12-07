@@ -37,6 +37,7 @@ import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material.icons.filled.RadioButtonUnchecked
+import androidx.compose.material3.Button
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
@@ -107,6 +108,35 @@ object Essentials {
     }
 }
 
+/** Primeira tela de todas: escolher o idioma do app. */
+@Composable
+private fun LanguagePick(onDone: () -> Unit) {
+    val ctx = LocalContext.current
+    Column(
+        Modifier.fillMaxSize().background(Brand.Header).padding(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        androidx.compose.foundation.Image(
+            androidx.compose.ui.res.painterResource(R.drawable.logo), null,
+            Modifier.size(96.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(22.dp)),
+        )
+        Spacer(Modifier.height(16.dp))
+        Text("TunnelNet", color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.ExtraBold)
+        Spacer(Modifier.height(4.dp))
+        Text(t("ob.lang.desc"), color = Color(0xFFD6E4FF), fontSize = 14.sp, textAlign = TextAlign.Center)
+        Spacer(Modifier.height(24.dp))
+        listOf("pt" to "Português", "en" to "English", "es" to "Español", "system" to t("lang.system")).forEach { (code, label) ->
+            Button(
+                onClick = { I18n.set(ctx, code); onDone() },
+                modifier = Modifier.fillMaxWidth().height(54.dp).padding(vertical = 4.dp),
+                shape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp),
+                colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = Color.White),
+            ) { Text(label, color = Brand.Blue, fontSize = 17.sp, fontWeight = FontWeight.SemiBold) }
+        }
+    }
+}
+
 @Composable
 private fun ReqRow(icon: ImageVector, title: String, desc: String, done: Boolean) {
     Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -126,6 +156,8 @@ private fun ReqRow(icon: ImageVector, title: String, desc: String, done: Boolean
 @Composable
 fun Onboarding(onDone: () -> Unit) {
     val ctx = LocalContext.current
+    var langPicked by remember { mutableStateOf(ctx.getSharedPreferences("tb", Context.MODE_PRIVATE).getString("lang", null) != null) }
+    if (!langPicked) { LanguagePick { langPicked = true }; return }
     var step by remember { mutableIntStateOf(0) }
     var tick by remember { mutableIntStateOf(0) }
     LaunchedEffect(step) { while (step == 1) { delay(1200); tick++ } }

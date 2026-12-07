@@ -89,6 +89,7 @@ fun InternetTab(onBrowser: () -> Unit) {
             cliRun -> MemberConnected(onBrowser)
             else -> NetChooser(onLicense = { page = "license" })
         }
+        ShareAppSection()
         Spacer(Modifier.height(16.dp))
     }
 }

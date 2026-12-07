@@ -138,10 +138,9 @@ private fun GroupChatHome(onOpen: (String) -> Unit) {
                         Text(g?.name ?: "", fontWeight = FontWeight.Bold, fontSize = 18.sp)
                         Text(t("chat.online.count", online + 1, list.size + 1), color = Brand.Green, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                     }
-                    TextButton(onClick = { invite = true }) {
-                        Icon(Icons.Filled.PersonAdd, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text(t("invite.btn"))
-                    }
                 }
+                Spacer(Modifier.height(8.dp))
+                BigButton(t("invite.addMembers"), { invite = true }, icon = Icons.Filled.PersonAdd, color = Brand.Green)
             }
         }
         item {

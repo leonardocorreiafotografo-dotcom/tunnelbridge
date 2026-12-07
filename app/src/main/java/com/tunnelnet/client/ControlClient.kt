@@ -70,6 +70,11 @@ object ControlClient {
         appCtx?.let { if (!com.tunnelnet.IntegrityGuard.trustworthy(it)) throw IllegalStateException(t("err.busy")) }
         body.put("deviceId", AppState.deviceId).put("device", deviceName)
             .put("since", AppState.clientLastChat)
+            .put("pk", com.tunnelnet.Identity.pub)
+        val loc = AppState.myLoc.value
+        if (com.tunnelnet.mesh.MeshManager.locMode() == 2 && loc != null && System.currentTimeMillis() - loc.time < 5 * 60_000L) {
+            body.put("la", Math.round(loc.latitude * 1e6) / 1e6).put("lo", Math.round(loc.longitude * 1e6) / 1e6).put("ac", loc.accuracy.toInt())
+        }
         val cc = com.tunnelnet.ChannelCrypto(s.key)
         val wire = JSONObject().put("e", cc.sealJson(body))
         val c = URL("http://$ip:${s.ctlPort}$path").openConnection() as HttpURLConnection
@@ -111,7 +116,14 @@ object ControlClient {
             }
             AppState.clientPeers.value.filter { it.online }.forEach { p -> com.tunnelnet.Group.touch(p.id, p.name) }
         }
-        AppState.clientSession.value?.let { s -> if (s.baseId.isNotBlank()) com.tunnelnet.Group.touch(s.baseId, s.hostName, base = true) }
+        j.optJSONObject("self")?.let { sp ->
+            val id = sp.optString("id")
+            if (id.isNotBlank()) com.tunnelnet.Group.onPresence(
+                id, sp.optString("name"), sp.optString("pk").ifBlank { null }, sp.optBoolean("base", true),
+                if (sp.has("la")) sp.optDouble("la") else null, if (sp.has("lo")) sp.optDouble("lo") else null,
+                if (sp.has("ac")) sp.optInt("ac") else null, 0, "wifi",
+            )
+        }
         if (j.optBoolean("ring")) { Alerts.ring(); com.tunnelnet.Notif.incoming(AppState.notifCtx, "", "TunnelNet", "", "ring") }
     }
 
