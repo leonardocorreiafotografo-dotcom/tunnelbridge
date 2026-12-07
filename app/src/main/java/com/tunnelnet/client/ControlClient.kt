@@ -2,6 +2,7 @@ package com.tunnelnet.client
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.content.SharedPreferences
 import android.os.Build
 import android.provider.Settings
 import com.tunnelnet.Alerts
@@ -22,6 +23,7 @@ class AccessDenied(val code: String) : Exception(code)
 object ControlClient {
 
     private var appCtx: Context? = null
+    private var prefsRef: SharedPreferences? = null
 
     /** Sinal Wi-Fi atual em dBm (null se não estiver em Wi-Fi ou sem dado). */
     @Suppress("DEPRECATION")
@@ -31,16 +33,28 @@ object ControlClient {
         if (r != null && r in -120..-1) r else null
     } catch (_: Exception) { null }
 
-    val deviceName: String get() = "${Build.MANUFACTURER} ${Build.MODEL}"
+    /**
+     * Apelido escolhido pela pessoa (até 40 caracteres) — aparece no chat e na lista de
+     * aparelhos conectados da Base. Se vazio, usa o modelo do aparelho como antes.
+     */
+    var nickname: String
+        get() = prefsRef?.getString("nickname", "") ?: ""
+        set(value) {
+            prefsRef?.edit()?.putString("nickname", value.trim().take(40))?.apply()
+            AppState.deviceName = deviceName
+        }
+
+    val deviceName: String get() = nickname.ifBlank { "${Build.MANUFACTURER} ${Build.MODEL}" }
 
     /** Identificação estável do aparelho (vincula a vaga a este celular). */
     @SuppressLint("HardwareIds")
     fun initDeviceId(ctx: Context) {
         Alerts.init(ctx)
         appCtx = ctx.applicationContext
+        val p = ctx.getSharedPreferences("tb", Context.MODE_PRIVATE)
+        prefsRef = p
         AppState.deviceName = deviceName
         if (AppState.deviceId.isNotBlank()) return
-        val p = ctx.getSharedPreferences("tb", Context.MODE_PRIVATE)
         var id = p.getString("deviceId", null)
         if (id.isNullOrBlank()) {
             id = Settings.Secure.getString(ctx.contentResolver, Settings.Secure.ANDROID_ID)

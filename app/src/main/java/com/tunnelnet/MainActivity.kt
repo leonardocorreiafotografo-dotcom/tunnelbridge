@@ -748,6 +748,7 @@ fun HostSettingsScreen(
 ) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         Header(t("settings.title"), t("settings.subtitle"), onBack)
+        NicknameSection()
         MeshSection("base", true)
         Section(t("daily.title")) {
             Text(t("daily.desc"), fontSize = 13.sp)
@@ -891,6 +892,34 @@ fun LicenseScreen(onBack: () -> Unit, onCreator: () -> Unit) {
             confirmButton = { TextButton(onClick = { trialAsk = false; LicenseManager.startTrial() }) { Text(t("trial.btn")) } },
             dismissButton = { TextButton(onClick = { trialAsk = false }) { Text(t("btn.back")) } },
         )
+    }
+}
+
+// ------------------------------------------------------------------ apelido do aparelho
+
+/** Apelido que identifica este aparelho no chat e na lista de conectados da Base.
+ * Se a pessoa não definir um, o app continua usando o modelo do aparelho (como antes). */
+@Composable
+fun NicknameSection() {
+    var name by remember { mutableStateOf(com.tunnelnet.client.ControlClient.nickname) }
+    var saved by remember { mutableStateOf(false) }
+    Section(t("nick.title")) {
+        Text(t("nick.desc"), fontSize = 13.sp, color = Color.Gray)
+        Spacer(Modifier.height(6.dp))
+        OutlinedTextField(
+            name, { name = it.take(40); saved = false }, Modifier.fillMaxWidth(), singleLine = true,
+            label = { Text(t("nick.label")) },
+            placeholder = { Text(android.os.Build.MODEL) },
+        )
+        Spacer(Modifier.height(6.dp))
+        Button(onClick = {
+            com.tunnelnet.client.ControlClient.nickname = name
+            saved = true
+        }) { Text(t("nick.save")) }
+        if (saved) {
+            Spacer(Modifier.height(4.dp))
+            Text(t("nick.saved"), fontSize = 12.sp, color = Green)
+        }
     }
 }
 
@@ -1263,6 +1292,7 @@ fun ClientSettingsScreen(
 ) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         Header(t("settings.title"), t("settings.subtitle"), onBack)
+        NicknameSection()
         MeshSection("client", true)
         Section(t("traffic.title")) {
             Row(verticalAlignment = Alignment.CenterVertically) {

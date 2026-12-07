@@ -23,6 +23,7 @@ object PurchaseApi {
     data class OrderResult(
         val orderId: String,
         val pixCopyPaste: String?,
+        val pixReceiverName: String?,
         val checkoutUrl: String?,
         val testMode: Boolean = false,
     )
@@ -112,6 +113,7 @@ object PurchaseApi {
         return OrderResult(
             orderId = r.getString("orderId"),
             pixCopyPaste = pix?.optString("copyPaste")?.takeIf { it.isNotBlank() },
+            pixReceiverName = pix?.optString("receiverName")?.takeIf { it.isNotBlank() },
             checkoutUrl = r.optString("checkoutUrl").takeIf { it.isNotBlank() },
             testMode = r.optBoolean("testMode", false),
         )

@@ -104,6 +104,7 @@ object I18n {
         m["buy.err.payment"] = "Houve um problema com o pagamento. Tente de novo ou fale com o suporte."
         m["buy.intl.hint"] = "Toque para pagar com cartão numa página segura."
         m["buy.pix.hint"] = "Escaneie o QR Code ou copie o código Pix:"
+        m["buy.pix.receiver"] = "Ao colar ou escanear no banco, vai aparecer o nome: {0}"
         m["buy.plan.line1"] = "{0} — {1} noites"
         m["buy.plan.line2"] = "Até {0} aparelhos · R\$ {1} / US\$ {2}"
         m["buy.plan.line3"] = "Chat liberado para até {0} aparelhos"
@@ -130,9 +131,9 @@ object I18n {
         m["check.conc.unknown"] = "Wi‑Fi + hotspot juntos: o Android não informa neste aparelho — teste ligando os dois"
         m["check.conc.yes"] = "Este celular recebe Wi‑Fi e transmite hotspot ao mesmo tempo"
         m["check.hotspot.no"] = "Hotspot Wi‑Fi desligado"
-        m["check.hotspot.ok"] = "Hotspot Wi‑Fi ligado ({0})"
     }
     private fun pt1(m: HashMap<String, String>) {
+        m["check.hotspot.ok"] = "Hotspot Wi‑Fi ligado ({0})"
         m["check.internet.no"] = "Sem internet — ligue o Wi‑Fi ou os dados móveis"
         m["check.internet.ok"] = "Internet ativa ({0})"
         m["check.suggest"] = "Configure o hotspot uma vez no Android com:"
@@ -212,9 +213,9 @@ object I18n {
         m["find.hot"] = "🔥 Mais quente: você está chegando."
         m["find.nocompass"] = "Sem bússola neste aparelho. Rumo: {0} (com o topo do mapa no norte)."
         m["find.nopos.both"] = "Sem posição de nenhum dos dois. Escolha \"Só ver\" ou \"Compartilhar\" em Posição (GPS); ele também precisa compartilhar."
-        m["find.nopos.me"] = "Para ver a seta, escolha \"Só ver\" ou \"Compartilhar\" em Posição (GPS)."
     }
     private fun pt2(m: HashMap<String, String>) {
+        m["find.nopos.me"] = "Para ver a seta, escolha \"Só ver\" ou \"Compartilhar\" em Posição (GPS)."
         m["find.nopos.them"] = "Ele não está compartilhando a posição. Peça para escolher Compartilhar. Abaixo, o sinal Bluetooth ajuda de perto."
         m["find.pos.age"] = "Posição dele há {0}"
         m["find.same"] = "Mesma distância. Ande um pouco e veja."
@@ -294,9 +295,9 @@ object I18n {
         m["log.host.dailyCap"] = "Limite diário atingido ({0}) — Base parada. Volta a funcionar amanhã."
         m["log.host.expired"] = "Licença vencida — Base desligada. Ative um novo código."
         m["log.host.ips"] = "IPs da Base: {0}"
-        m["log.host.noIp"] = "Nenhuma rede local — ligue o hotspot, Bluetooth ou cabo"
     }
     private fun pt3(m: HashMap<String, String>) {
+        m["log.host.noIp"] = "Nenhuma rede local — ligue o hotspot, Bluetooth ou cabo"
         m["log.host.noLicense"] = "Base não iniciada: sem licença ou teste ativo"
         m["log.host.ports"] = "Base ativa: SOCKS5 :{0}, controle :{1}"
         m["log.host.stopped"] = "Base parada"
@@ -376,14 +377,19 @@ object I18n {
         m["mesh.seen"] = "visto há {0}"
         m["mesh.stats"] = "Perto de você: {0} aparelhos com o app · No grupo: {1} · Repassou: {2} mensagens"
         m["mesh.status.off"] = "Malha: desligada"
-        m["mesh.status.on"] = "Malha: ligada (veja a seção Malha abaixo)"
     }
     private fun pt4(m: HashMap<String, String>) {
+        m["mesh.status.on"] = "Malha: ligada (veja a seção Malha abaixo)"
         m["mesh.title"] = "Malha Bluetooth (alcance maior)"
         m["nav.chat"] = "Conversa"
         m["nav.find"] = "Achar"
         m["nav.network"] = "Rede"
         m["nav.settings"] = "Config."
+        m["nick.desc"] = "Como este aparelho aparece no chat e na lista de conectados da Base. Se deixar em branco, usa o modelo do aparelho."
+        m["nick.label"] = "Apelido"
+        m["nick.save"] = "Salvar apelido"
+        m["nick.saved"] = "Apelido salvo."
+        m["nick.title"] = "Apelido"
         m["notif.alert.text"] = "Já foram {0} nesta sessão. Uso alto pode levar a operadora ou a rede a limitar, bloquear ou cobrar."
         m["notif.alert.title"] = "TunnelNet — consumo alto"
         m["notif.client.title"] = "TunnelNet — aparelho conectado"
@@ -453,14 +459,14 @@ object I18n {
         m["step.btusb.no"] = "Bluetooth ou USB (alternativa ao Wi-Fi)"
         m["step.clients.hint"] = "Nos outros aparelhos: abrir o app > Cliente > Ler QR."
         m["step.clients.no"] = "Ler o QR nos outros aparelhos"
+    }
+    private fun pt5(m: HashMap<String, String>) {
         m["step.clients.ok"] = "{0} aparelho(s) conectado(s)"
         m["step.conc.hint"] = "Alguns aparelhos não ligam hotspot e Wi-Fi ao mesmo tempo; use dados móveis ou cabo."
         m["step.hotspot.hint"] = "Toque em \"Abrir configurações de hotspot\" abaixo e ligue o ponto de acesso."
         m["step.internet.hint"] = "Conecte este aparelho ao Wi-Fi ou aos dados móveis."
         m["step.legend"] = "Verde = OK · Amarelo = opcional · Vermelho = necessário e ainda não feito"
         m["step.mesh.hint"] = "Opcional. Veja a seção Malha mais abaixo."
-    }
-    private fun pt5(m: HashMap<String, String>) {
         m["step.mesh.no"] = "Ligar a malha Bluetooth (chat e localização sem Wi-Fi)"
         m["step.mesh.ok"] = "Malha Bluetooth ligada"
         m["step.missing"] = "Faltam {0} passo(s) necessário(s)."
@@ -566,6 +572,7 @@ object I18n {
         m["buy.err.payment"] = "There was a problem with the payment. Try again or contact support."
         m["buy.intl.hint"] = "Tap to pay by card on a secure page."
         m["buy.pix.hint"] = "Scan the QR Code or copy the Pix code:"
+        m["buy.pix.receiver"] = "When you paste or scan it in your bank app, it will show the name: {0}"
         m["buy.plan.line1"] = "{0} — {1} nights"
         m["buy.plan.line2"] = "Up to {0} devices · R\$ {1} / US\$ {2}"
         m["buy.plan.line3"] = "Chat open for up to {0} devices"
@@ -592,9 +599,9 @@ object I18n {
         m["check.conc.unknown"] = "Wi‑Fi + hotspot together: Android doesn't report it on this phone — test by turning both on"
         m["check.conc.yes"] = "This phone can use Wi‑Fi and share a hotspot at the same time"
         m["check.hotspot.no"] = "Wi‑Fi hotspot off"
-        m["check.hotspot.ok"] = "Wi‑Fi hotspot on ({0})"
     }
     private fun en1(m: HashMap<String, String>) {
+        m["check.hotspot.ok"] = "Wi‑Fi hotspot on ({0})"
         m["check.internet.no"] = "No internet — turn on Wi‑Fi or mobile data"
         m["check.internet.ok"] = "Internet on ({0})"
         m["check.suggest"] = "Set up the hotspot once in Android with:"
@@ -674,9 +681,9 @@ object I18n {
         m["find.hot"] = "🔥 Warmer: you're getting closer."
         m["find.nocompass"] = "No compass on this device. Heading: {0} (north up)."
         m["find.nopos.both"] = "No position from either. Choose \"View only\" or \"Share\" under Position (GPS); he must share too."
-        m["find.nopos.me"] = "To see the arrow choose \"View only\" or \"Share\" under Position (GPS)."
     }
     private fun en2(m: HashMap<String, String>) {
+        m["find.nopos.me"] = "To see the arrow choose \"View only\" or \"Share\" under Position (GPS)."
         m["find.nopos.them"] = "He isn't sharing position. Ask him to choose Share. Below, the Bluetooth signal helps up close."
         m["find.pos.age"] = "His position {0} ago"
         m["find.same"] = "Same distance. Walk a bit and see."
@@ -756,9 +763,9 @@ object I18n {
         m["log.host.dailyCap"] = "Daily cap reached ({0}) — Base stopped. Resumes tomorrow."
         m["log.host.expired"] = "License expired — Base stopped. Activate a new code."
         m["log.host.ips"] = "Base IPs: {0}"
-        m["log.host.noIp"] = "No local network — turn on hotspot, Bluetooth or cable"
     }
     private fun en3(m: HashMap<String, String>) {
+        m["log.host.noIp"] = "No local network — turn on hotspot, Bluetooth or cable"
         m["log.host.noLicense"] = "Base not started: no active license or trial"
         m["log.host.ports"] = "Base running: SOCKS5 :{0}, control :{1}"
         m["log.host.stopped"] = "Base stopped"
@@ -838,14 +845,19 @@ object I18n {
         m["mesh.seen"] = "seen {0} ago"
         m["mesh.stats"] = "Near you: {0} devices with the app · In the group: {1} · Relayed: {2} messages"
         m["mesh.status.off"] = "Mesh: off"
-        m["mesh.status.on"] = "Mesh: on (see the Mesh section below)"
     }
     private fun en4(m: HashMap<String, String>) {
+        m["mesh.status.on"] = "Mesh: on (see the Mesh section below)"
         m["mesh.title"] = "Bluetooth mesh (longer reach)"
         m["nav.chat"] = "Chat"
         m["nav.find"] = "Find"
         m["nav.network"] = "Network"
         m["nav.settings"] = "Settings"
+        m["nick.desc"] = "How this device shows up in chat and in the Base's connected-devices list. Leave it blank to use the device model instead."
+        m["nick.label"] = "Nickname"
+        m["nick.save"] = "Save nickname"
+        m["nick.saved"] = "Nickname saved."
+        m["nick.title"] = "Nickname"
         m["notif.alert.text"] = "{0} used this session. Heavy use may lead your carrier or network to throttle, block or charge you."
         m["notif.alert.title"] = "TunnelNet — high usage"
         m["notif.client.title"] = "TunnelNet — connected device"
@@ -915,14 +927,14 @@ object I18n {
         m["step.btusb.no"] = "Bluetooth or USB (alternative to Wi-Fi)"
         m["step.clients.hint"] = "On the other devices: open the app > Client > Scan QR."
         m["step.clients.no"] = "Scan the QR on the other devices"
+    }
+    private fun en5(m: HashMap<String, String>) {
         m["step.clients.ok"] = "{0} device(s) connected"
         m["step.conc.hint"] = "Some phones can't run hotspot and Wi-Fi together; use mobile data or a cable."
         m["step.hotspot.hint"] = "Tap \"Open hotspot settings\" below and turn the hotspot on."
         m["step.internet.hint"] = "Connect this device to Wi-Fi or mobile data."
         m["step.legend"] = "Green = OK · Yellow = optional · Red = required and not done yet"
         m["step.mesh.hint"] = "Optional. See the Mesh section below."
-    }
-    private fun en5(m: HashMap<String, String>) {
         m["step.mesh.no"] = "Turn on the Bluetooth mesh (chat and location without Wi-Fi)"
         m["step.mesh.ok"] = "Bluetooth mesh on"
         m["step.missing"] = "{0} required step(s) still missing."
@@ -1028,6 +1040,7 @@ object I18n {
         m["buy.err.payment"] = "Hubo un problema con el pago. Intenta de nuevo o contacta soporte."
         m["buy.intl.hint"] = "Toca para pagar con tarjeta en una página segura."
         m["buy.pix.hint"] = "Escanea el código QR o copia el código Pix:"
+        m["buy.pix.receiver"] = "Al pegar o escanear en el banco, aparecerá el nombre: {0}"
         m["buy.plan.line1"] = "{0} — {1} noches"
         m["buy.plan.line2"] = "Hasta {0} equipos · R\$ {1} / US\$ {2}"
         m["buy.plan.line3"] = "Chat habilitado para hasta {0} equipos"
@@ -1054,9 +1067,9 @@ object I18n {
         m["check.conc.unknown"] = "Wi‑Fi + hotspot a la vez: Android no lo informa en este equipo — prueba activando ambos"
         m["check.conc.yes"] = "Este teléfono puede usar Wi‑Fi y compartir hotspot a la vez"
         m["check.hotspot.no"] = "Hotspot Wi‑Fi apagado"
-        m["check.hotspot.ok"] = "Hotspot Wi‑Fi activo ({0})"
     }
     private fun es1(m: HashMap<String, String>) {
+        m["check.hotspot.ok"] = "Hotspot Wi‑Fi activo ({0})"
         m["check.internet.no"] = "Sin internet — activa el Wi‑Fi o los datos móviles"
         m["check.internet.ok"] = "Internet activa ({0})"
         m["check.suggest"] = "Configura el hotspot una vez en Android con:"
@@ -1136,9 +1149,9 @@ object I18n {
         m["find.hot"] = "🔥 Más caliente: te acercas."
         m["find.nocompass"] = "Sin brújula en este equipo. Rumbo: {0} (norte arriba)."
         m["find.nopos.both"] = "Sin posición de ninguno. Elige \"Solo ver\" o \"Compartir\" en Posición (GPS); él también debe compartir."
-        m["find.nopos.me"] = "Para ver la flecha elige \"Solo ver\" o \"Compartir\" en Posición (GPS)."
     }
     private fun es2(m: HashMap<String, String>) {
+        m["find.nopos.me"] = "Para ver la flecha elige \"Solo ver\" o \"Compartir\" en Posición (GPS)."
         m["find.nopos.them"] = "No comparte su posición. Pídele elegir Compartir. Abajo, la señal Bluetooth ayuda de cerca."
         m["find.pos.age"] = "Su posición hace {0}"
         m["find.same"] = "Misma distancia. Camina un poco y mira."
@@ -1218,9 +1231,9 @@ object I18n {
         m["log.host.dailyCap"] = "Límite diario alcanzado ({0}) — Base detenida. Vuelve a funcionar mañana."
         m["log.host.expired"] = "Licencia vencida — Base detenida. Activa un código nuevo."
         m["log.host.ips"] = "IPs de la Base: {0}"
-        m["log.host.noIp"] = "Sin red local — activa hotspot, Bluetooth o cable"
     }
     private fun es3(m: HashMap<String, String>) {
+        m["log.host.noIp"] = "Sin red local — activa hotspot, Bluetooth o cable"
         m["log.host.noLicense"] = "Base no iniciada: sin licencia ni prueba activa"
         m["log.host.ports"] = "Base activa: SOCKS5 :{0}, control :{1}"
         m["log.host.stopped"] = "Base detenida"
@@ -1300,14 +1313,19 @@ object I18n {
         m["mesh.seen"] = "visto hace {0}"
         m["mesh.stats"] = "Cerca de ti: {0} equipos con la app · En el grupo: {1} · Reenvió: {2} mensajes"
         m["mesh.status.off"] = "Malla: apagada"
-        m["mesh.status.on"] = "Malla: activa (mira la sección Malla abajo)"
     }
     private fun es4(m: HashMap<String, String>) {
+        m["mesh.status.on"] = "Malla: activa (mira la sección Malla abajo)"
         m["mesh.title"] = "Malla Bluetooth (más alcance)"
         m["nav.chat"] = "Chat"
         m["nav.find"] = "Buscar"
         m["nav.network"] = "Red"
         m["nav.settings"] = "Ajustes"
+        m["nick.desc"] = "Cómo aparece este equipo en el chat y en la lista de conectados de la Base. Si lo dejas en blanco, se usa el modelo del equipo."
+        m["nick.label"] = "Apodo"
+        m["nick.save"] = "Guardar apodo"
+        m["nick.saved"] = "Apodo guardado."
+        m["nick.title"] = "Apodo"
         m["notif.alert.text"] = "Ya van {0} en esta sesión. El uso alto puede hacer que la operadora o la red limite, bloquee o cobre."
         m["notif.alert.title"] = "TunnelNet — consumo alto"
         m["notif.client.title"] = "TunnelNet — equipo conectado"
@@ -1377,14 +1395,14 @@ object I18n {
         m["step.btusb.no"] = "Bluetooth o USB (alternativa al Wi-Fi)"
         m["step.clients.hint"] = "En los otros equipos: abrir la app > Cliente > Leer QR."
         m["step.clients.no"] = "Leer el QR en los otros equipos"
+    }
+    private fun es5(m: HashMap<String, String>) {
         m["step.clients.ok"] = "{0} equipo(s) conectado(s)"
         m["step.conc.hint"] = "Algunos equipos no activan hotspot y Wi-Fi a la vez; usa datos móviles o cable."
         m["step.hotspot.hint"] = "Toca en \"Abrir ajustes de hotspot\" abajo y activa el punto de acceso."
         m["step.internet.hint"] = "Conecta este equipo a Wi-Fi o datos móviles."
         m["step.legend"] = "Verde = OK · Amarillo = opcional · Rojo = necesario y aún no hecho"
         m["step.mesh.hint"] = "Opcional. Mira la sección Malla más abajo."
-    }
-    private fun es5(m: HashMap<String, String>) {
         m["step.mesh.no"] = "Activar la malla Bluetooth (chat y ubicación sin Wi-Fi)"
         m["step.mesh.ok"] = "Malla Bluetooth activa"
         m["step.missing"] = "Faltan {0} paso(s) necesario(s)."

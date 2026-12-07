@@ -35,6 +35,7 @@ import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import android.content.Context
@@ -130,6 +131,10 @@ fun PurchaseSection() {
                 val o = order!!
                 if (o.pixCopyPaste != null) {
                     Text(t("buy.pix.hint"))
+                    if (o.pixReceiverName != null) {
+                        Spacer(Modifier.height(4.dp))
+                        Text(t("buy.pix.receiver", o.pixReceiverName), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                    }
                     Spacer(Modifier.height(6.dp))
                     val qrBitmap = pixQrBitmap(o.pixCopyPaste)
                     if (qrBitmap != null) {
