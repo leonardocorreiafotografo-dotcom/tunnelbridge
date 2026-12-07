@@ -9,9 +9,12 @@
 //    está usando a internet (quem desconecta libera a vaga pro próximo do grupo
 //    que estiver ativo). Nunca pode ser menor que maxClients.
 //
-// Na primeira execução, semeia os dois planos padrão. Em instalações que já tinham
-// o plano "Padrão" antigo (antes de existirem planos múltiplos), ele é desativado
-// mas não apagado — pedidos antigos continuam com os valores que já tinham.
+// Na primeira execução, semeia o plano padrão único: 30 dias, Base+3 usando internet
+// ao mesmo tempo, mais até 16 aparelhos extras só no chat/mesh (19 no total além da
+// Base), por R$25,00 ou US$5,00. Em instalações que já tinham planos antigos (o
+// "Padrão" de antes dos planos múltiplos, ou os planos separados "Básico"/"Chat
+// Estendido" de uma versão intermediária), eles são desativados mas não apagados —
+// pedidos antigos continuam com os valores que já tinham.
 
 const crypto = require('crypto');
 const { makeStore } = require('./store');
@@ -26,14 +29,13 @@ function seedDefault(id, name, nights, maxClients, maxChat, priceBRL, priceUSD) 
 }
 
 function ensureSeeded() {
-  if (!plansStore.get('plano-basico')) {
-    seedDefault('plano-basico', 'Básico', 30, 3, 3, '5.00', '1.00');
+  if (!plansStore.get('plano-padrao-unico')) {
+    seedDefault('plano-padrao-unico', 'Padrão', 30, 3, 19, '25.00', '5.00');
   }
-  if (!plansStore.get('plano-chat-estendido')) {
-    seedDefault('plano-chat-estendido', 'Chat Estendido', 30, 3, 20, '10.00', '2.00');
+  for (const oldId of ['plano-padrao', 'plano-basico', 'plano-chat-estendido']) {
+    const old = plansStore.get(oldId);
+    if (old && old.active !== false) plansStore.update(oldId, { active: false });
   }
-  const old = plansStore.get('plano-padrao');
-  if (old && old.active !== false) plansStore.update('plano-padrao', { active: false });
 }
 ensureSeeded();
 
