@@ -124,36 +124,6 @@ private fun isOnlyEmoji(s: String): Boolean {
     return x.isNotEmpty() && x.codePointCount(0, x.length) <= 4 && x.none { it.isLetterOrDigit() }
 }
 
-/** Fotos já baixadas/decodificadas, por id. */
-private object PhotoCache { val map = HashMap<String, ImageBitmap>() }
-
-@Composable
-private fun Avatar(name: String) {
-    Box(Modifier.size(32.dp).background(Color.White, CircleShape), contentAlignment = Alignment.Center) {
-        Text(avatarOf(name), fontSize = 18.sp)
-    }
-}
-
-@Composable
-private fun PhotoView(id: String, loadPhoto: suspend (String) -> ByteArray?, onOpen: (ImageBitmap) -> Unit) {
-    var bmp by remember(id) { mutableStateOf(PhotoCache.map[id]) }
-    LaunchedEffect(id) {
-        var tries = 0
-        while (bmp == null && tries < 4) {
-            val b = withContext(Dispatchers.IO) {
-                loadPhoto(id)?.let { BitmapFactory.decodeByteArray(it, 0, it.size) }
-            }
-            if (b != null) { val ib = b.asImageBitmap(); PhotoCache.map[id] = ib; bmp = ib } else { tries++; delay(1500) }
-        }
-    }
-    val b = bmp
-    if (b == null) Text("📷 …", fontSize = 14.sp, color = Color.Gray)
-    else Image(
-        b, contentDescription = null, contentScale = ContentScale.Crop,
-        modifier = Modifier.size(200.dp).clip(RoundedCornerShape(10.dp)).clickable { onOpen(b) },
-    )
-}
-
 /** Reduz a foto para uso no chat: JPEG qualidade 80, lado maior até 800 px, com
  * degradação extra apenas se o arquivo ainda assim ficar grande demais (> ~500 KB)
  * para trafegar rápido pela rede local. Quando a entrega só é possível pela malha
