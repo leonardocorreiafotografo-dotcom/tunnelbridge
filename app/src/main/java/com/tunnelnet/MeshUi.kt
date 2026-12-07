@@ -15,6 +15,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -28,8 +29,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -465,4 +468,174 @@ fun MeshSection(role: String, advanced: Boolean) {
     }
 
     find?.let { FindDialog(it) { find = null } }
+}
+
+// ------------------------------------------------------------------ malha social (conhecer gente, fora do grupo)
+
+@Composable
+private fun AgeGateDialog(onAccept: () -> Unit, onCancel: () -> Unit) {
+    var checked by remember { mutableStateOf(false) }
+    AlertDialog(
+        onDismissRequest = onCancel,
+        title = { Text(t("social.gate.title")) },
+        text = {
+            Column {
+                Text(t("social.gate.body"), fontSize = 14.sp)
+                Spacer(Modifier.height(12.dp))
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.clickable { checked = !checked }) {
+                    Checkbox(checked = checked, onCheckedChange = { checked = it })
+                    Spacer(Modifier.width(4.dp))
+                    Text(t("social.gate.checkbox"), fontSize = 13.sp)
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onAccept, enabled = checked) { Text(t("social.gate.accept")) } },
+        dismissButton = { TextButton(onClick = onCancel) { Text(t("btn.cancel")) } },
+    )
+}
+
+/** Caixa de texto + envio, só texto (sem foto), com o mesmo limite de tamanho e anti-flood do chat do grupo. */
+@Composable
+private fun SocialComposer(target: String, onSend: (String) -> Unit) {
+    val ctx = LocalContext.current
+    var text by remember(target) { mutableStateOf("") }
+    val key = "soc:$target"
+    Spacer(Modifier.height(6.dp))
+    OutlinedTextField(
+        text, { text = it.take(ChatThrottle.CHAR_LIMIT) }, Modifier.fillMaxWidth(), maxLines = 3,
+        label = { Text(t("chat.input")) },
+    )
+    Text("${text.length}/${ChatThrottle.CHAR_LIMIT}", fontSize = 11.sp, color = Color.Gray, modifier = Modifier.fillMaxWidth())
+    Spacer(Modifier.height(6.dp))
+    Button(
+        enabled = text.isNotBlank(),
+        onClick = {
+            if (ChatThrottle.tryUse(key)) { onSend(text.trim()); text = "" }
+            else mToast(ctx, t("chat.throttle", ChatThrottle.waitSeconds(key)))
+        },
+        modifier = Modifier.fillMaxWidth(),
+    ) { Text(t("chat.send"), fontSize = 13.sp) }
+}
+
+@Composable
+private fun SocialBody() {
+    val ctx = LocalContext.current
+    val mySocialId = remember { MeshManager.mySocialId() }
+    val msgs by AppState.socialChat.collectAsState()
+    val invitesIn by AppState.socialInvitesIn.collectAsState()
+    val accepted by AppState.socialAccepted.collectAsState()
+    val members by AppState.socialMembers.collectAsState()
+    var openPeer by remember { mutableStateOf<String?>(null) }
+    var invited by remember { mutableStateOf(setOf<String>()) }
+
+    // conta as respostas pra destravar o anti-flood (mural = "", privado = id da outra pessoa)
+    LaunchedEffect(msgs) {
+        msgs.forEach { m -> if (m.fromId.isNotEmpty() && m.fromId != mySocialId) ChatThrottle.noteIncoming("soc:" + if (m.to.isEmpty()) "" else m.fromId, m.time) }
+    }
+
+    fun nameOf(id: String) = members[id]?.name ?: msgs.lastOrNull { it.fromId == id }?.from ?: id
+
+    if (invitesIn.isNotEmpty()) {
+        invitesIn.forEach { pid ->
+            Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(t("social.invite.from", nameOf(pid)), Modifier.weight(1f), fontSize = 13.sp)
+                TextButton(onClick = { MeshManager.socialAccept(pid) }) { Text(t("social.invite.accept")) }
+                TextButton(onClick = { MeshManager.socialDecline(pid) }) { Text(t("social.invite.decline")) }
+            }
+        }
+        Spacer(Modifier.height(4.dp))
+        HorizontalDivider()
+        Spacer(Modifier.height(4.dp))
+    }
+
+    val peer = openPeer
+    if (peer == null) {
+        Text(t("social.mural.hint"), fontSize = 12.sp, color = Color.Gray)
+        Spacer(Modifier.height(4.dp))
+        val mural = AppState.visibleTo(msgs, mySocialId).filter { it.to.isEmpty() && it.kind == "text" }
+        if (mural.isEmpty()) Text(t("social.mural.empty"), fontSize = 13.sp, color = Color.Gray)
+        mural.takeLast(30).forEach { m ->
+            val mine = m.fromId == mySocialId
+            Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), verticalAlignment = Alignment.Top) {
+                Text(
+                    animal(m.from) + " " + m.from,
+                    fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+                    color = if (mine) Color.Gray else MBlue,
+                    modifier = if (mine) Modifier else Modifier.clickable {
+                        when {
+                            m.fromId in accepted -> openPeer = m.fromId
+                            m.fromId in invited -> mToast(ctx, t("social.invite.waiting"))
+                            else -> { MeshManager.socialInvite(m.fromId); invited = invited + m.fromId; mToast(ctx, t("social.invite.sent")) }
+                        }
+                    },
+                )
+            }
+            Text(m.text, fontSize = 14.sp, modifier = Modifier.padding(start = 2.dp, bottom = 2.dp))
+        }
+        if (accepted.isNotEmpty()) {
+            Spacer(Modifier.height(6.dp))
+            HorizontalDivider()
+            Spacer(Modifier.height(6.dp))
+            Text(t("social.private.list"), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Color.Gray)
+            accepted.forEach { pid ->
+                Row(Modifier.fillMaxWidth().clickable { openPeer = pid }.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(animal(nameOf(pid)) + " " + nameOf(pid), Modifier.weight(1f), fontSize = 13.sp)
+                    Text("🔒", fontSize = 13.sp)
+                }
+            }
+        }
+        SocialComposer("") { txt -> MeshManager.socialSend(txt, "") }
+    } else {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            TextButton(onClick = { openPeer = null }) { Text("← " + t("btn.back")) }
+            Text("🔒 " + nameOf(peer), fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+        }
+        val thread = msgs.filter {
+            it.kind == "text" && ((it.to == peer && it.fromId == mySocialId) || (it.to == mySocialId && it.fromId == peer))
+        }
+        if (thread.isEmpty()) Text(t("social.mural.empty"), fontSize = 13.sp, color = Color.Gray)
+        thread.takeLast(30).forEach { m ->
+            val mine = m.fromId == mySocialId
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = if (mine) Arrangement.End else Arrangement.Start) {
+                Column(Modifier.widthIn(max = 260.dp).padding(vertical = 3.dp)) {
+                    Text(m.from, fontSize = 11.sp, color = Color.Gray)
+                    Text(m.text, fontSize = 14.sp)
+                }
+            }
+        }
+        SocialComposer(peer) { txt -> MeshManager.socialSend(txt, peer) }
+    }
+}
+
+/** Aba social da malha: conhecer gente nova por perto (qualquer app, de qualquer grupo), com
+ * declaração de maior de idade, filtro de palavrão automático e convite de conversa privada
+ * (só pedido tocando no nome de alguém no mural público). */
+@Composable
+fun SocialSection() {
+    val ageOk = MeshManager.socialAgeOk()
+    var ageDialog by remember { mutableStateOf(false) }
+    var on by remember { mutableStateOf(MeshManager.socialOn()) }
+
+    Section(t("social.title")) {
+        if (!ageOk) {
+            Text(t("social.gate.desc"), fontSize = 13.sp, color = Color.Gray)
+            Spacer(Modifier.height(8.dp))
+            OutlinedButton(onClick = { ageDialog = true }, modifier = Modifier.fillMaxWidth()) { Text(t("social.gate.open")) }
+        } else {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(t("social.enable"), Modifier.weight(1f), fontSize = 14.sp)
+                Switch(checked = on, onCheckedChange = { on = it; MeshManager.setSocialOn(it) })
+            }
+            if (on) { Spacer(Modifier.height(6.dp)); SocialBody() } else Text(t("social.off.hint"), fontSize = 12.sp, color = Color.Gray)
+        }
+        Spacer(Modifier.height(6.dp))
+        Text(t("social.privacy"), fontSize = 11.sp, color = Color.Gray)
+    }
+
+    if (ageDialog) {
+        AgeGateDialog(
+            onAccept = { ageDialog = false; MeshManager.setSocialAgeOk(); MeshManager.setSocialOn(true); on = true },
+            onCancel = { ageDialog = false },
+        )
+    }
 }

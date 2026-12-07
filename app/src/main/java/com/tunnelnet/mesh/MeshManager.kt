@@ -45,6 +45,15 @@ object MeshManager {
     private var lastPres = 0L
     private var lastNotif = 0L
 
+    // ------------------------------------------------------------ malha social (fora do grupo)
+
+    /** Chave pública fixa (não é um segredo de grupo): qualquer app consegue ler, serve só pra
+     * fechar o mural social pra quem não tem o app instalado. */
+    private val socialCrypto by lazy { MeshCrypto(Mesh.SOCIAL_KEY) }
+    /** Pseudônimo gerado à parte do deviceId real, pra não ligar a malha social ao grupo da pessoa. */
+    private var socialId = ""
+    private var lastSocPres = 0L
+
     // ------------------------------------------------------------ configuração (guardada em "tb")
 
     private fun prefs() = app?.getSharedPreferences("tb", Context.MODE_PRIVATE)
@@ -62,12 +71,21 @@ object MeshManager {
     fun wantedRole(): String = prefs()?.getString("meshRole", "client") ?: "client"
     fun setWanted(on: Boolean, role: String) { prefs()?.edit()?.putBoolean("meshOn", on)?.putString("meshRole", role)?.apply() }
 
+    /** Declaração de maior de idade (só isso, sem verificação real) pra acessar a malha social. */
+    fun socialAgeOk(): Boolean = prefs()?.getBoolean("social18", false) ?: false
+    fun setSocialAgeOk() { prefs()?.edit()?.putBoolean("social18", true)?.apply() }
+    fun socialOn(): Boolean = socialAgeOk() && (prefs()?.getBoolean("socialOn", false) ?: false)
+    fun setSocialOn(on: Boolean) { prefs()?.edit()?.putBoolean("socialOn", on)?.apply() }
+    fun mySocialId(): String = socialId
+
     fun init(ctx: Context) {
         if (app != null) return
         app = ctx.applicationContext
         Alerts.init(ctx)
         Pairing.init(ctx)
         ControlClient.initDeviceId(ctx)
+        socialId = prefs()?.getString("socialId", null)
+            ?: AppState.newUid().also { id -> prefs()?.edit()?.putString("socialId", id)?.apply() }
         // A Base espelha o chat dela na malha (e a malha no chat dela).
         AppState.chatHook = { m -> work.execute { mirrorFromBase(m) } }
     }
@@ -117,8 +135,10 @@ object MeshManager {
         val now = System.currentTimeMillis()
         refreshKey()
         if (now - lastPres > 20_000) presenceNow()
+        if (socialOn() && now - lastSocPres > 20_000) socialPresenceNow()
         // membros: junta o sinal Bluetooth de quem está ao alcance direto
         AppState.meshMembers.value = AppState.meshMembers.value.filterValues { now - it.lastSeen < 10 * 60_000L }
+        AppState.socialMembers.value = AppState.socialMembers.value.filterValues { now - it.lastSeen < 10 * 60_000L }
         val day = now / 86_400_000L
         if (day != budgetDay) { budgetDay = day; relayedBytes = 0; relayedMsgs = 0 }
         AppState.meshStats.value = MeshStats(
@@ -171,6 +191,38 @@ object MeshManager {
             } catch (e: Exception) { AppState.log("mesh: envio ${e.message}") }
         }
     }
+
+    /** Anuncia meu pseudônimo social (nome + id à parte, sem ligação com o grupo) pra quem estiver perto. */
+    fun socialPresenceNow() {
+        lastSocPres = System.currentTimeMillis()
+        work.execute {
+            try { publish(socialCrypto.seal(Mesh.T_SOC_PRES, MeshMsgs.socPres(socialId, myName()), ephemeral = true)) } catch (_: Exception) { }
+        }
+    }
+
+    /** Manda uma mensagem na malha social: mural (to="") ou direcionada (convite/aceite/privado). */
+    fun socialSend(text: String, to: String = "", kind: String = "text") {
+        work.execute {
+            try {
+                val name = myName()
+                val clean = if (kind == "text") com.tunnelnet.mesh.ProfanityFilter.censor(text) else text
+                val uid = AppState.newUid()
+                AppState.addSocial(name, socialId, clean, to, kind, uid)
+                publish(socialCrypto.seal(Mesh.T_SOC_CHAT, MeshMsgs.socChat(socialId, name, clean, to, kind), id = hexToBytes(uid)))
+            } catch (e: Exception) { AppState.log("social: envio ${e.message}") }
+        }
+    }
+
+    /** Convite de conversa privada: só pode ser pedido tocando no nome de alguém no mural público. */
+    fun socialInvite(peerId: String) { socialSend("", peerId, "invite") }
+
+    fun socialAccept(peerId: String) {
+        AppState.socialInvitesIn.value = AppState.socialInvitesIn.value - peerId
+        AppState.socialAccepted.value = AppState.socialAccepted.value + peerId
+        socialSend("", peerId, "accept")
+    }
+
+    fun socialDecline(peerId: String) { AppState.socialInvitesIn.value = AppState.socialInvitesIn.value - peerId }
 
     /** Faz outro aparelho do grupo (ou a Base, "base") tocar e vibrar. */
     fun sendRing(to: String) {
@@ -246,6 +298,8 @@ object MeshManager {
         val msg = crypto?.open(p)
         if (msg != null) {
             try { process(p, msg) } catch (e: Exception) { AppState.log("mesh: msg ${e.message}") }
+        } else if (socialOn()) {
+            socialCrypto.open(p)?.let { sm -> try { processSocial(sm) } catch (e: Exception) { AppState.log("social: msg ${e.message}") } }
         }
         p.nextHop()?.let { store.keep(it, mine = false) }
         transport?.kick()
@@ -291,6 +345,31 @@ object MeshManager {
                 if (System.currentTimeMillis() / 1000 - p.ts > 60) return
                 if (to == AppState.deviceId || (to == "base" && role == "base")) Alerts.ring()
                 else if (role == "base" && Pairing.isPaired(to)) AppState.ringQueue[to] = true
+            }
+        }
+    }
+
+    /** Mensagens da malha social: pseudônimo à parte, sem grupo — qualquer app por perto participa. */
+    private fun processSocial(m: Msg) {
+        val from = m.json.optString("d")
+        if (from.isBlank() || from == socialId) return
+        val name = m.json.optString("n", "?")
+        when (m.type) {
+            Mesh.T_SOC_PRES -> {
+                AppState.socialMembers.value = AppState.socialMembers.value + (from to AppState.SocialMember(from, name, System.currentTimeMillis()))
+            }
+            Mesh.T_SOC_CHAT -> {
+                val to = m.json.optString("to")
+                val kind = m.json.optString("k", "text")
+                val text = m.json.optString("x")
+                when (kind) {
+                    "invite" -> if (to == socialId) AppState.socialInvitesIn.value = AppState.socialInvitesIn.value + from
+                    "accept" -> if (to == socialId) AppState.socialAccepted.value = AppState.socialAccepted.value + from
+                }
+                AppState.addSocial(name, from, text, to, kind)
+                if (!AppState.appVisible && (to.isEmpty() || to == socialId)) {
+                    app?.let { Notif.alert(it, name, if (kind == "invite") t("social.notif.invite") else text.ifBlank { "…" }) }
+                }
             }
         }
     }

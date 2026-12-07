@@ -27,6 +27,13 @@ object Mesh {
     const val T_PRES = 1   // presença (nome, posição opcional)
     const val T_CHAT = 2   // mensagem / foto pequena / chamar atenção
     const val T_RING = 4   // tocar aparelho
+    const val T_SOC_PRES = 10  // presença na malha social (pseudônimo, sem grupo)
+    const val T_SOC_CHAT = 11  // mensagem da malha social (grupo aberto, convite ou privado)
+
+    /** Chave pública fixa (igual em todo app instalado) da malha social: não é um segredo de
+     * verdade — qualquer um com o app consegue derivar — só evita que alguém de fora, sem o app,
+     * leia o conteúdo ouvindo o Bluetooth. Ninguém precisa de QR nem de grupo pra participar. */
+    const val SOCIAL_KEY = "TBMESH-SOCIAL-PUBLICA-v1-2026"
 
     const val F_EPHEMERAL = 1
 
@@ -245,4 +252,14 @@ object MeshMsgs {
 
     fun ring(deviceId: String, name: String, to: String): JSONObject =
         JSONObject().put("d", deviceId).put("n", name.take(40)).put("to", to)
+
+    /** Presença na malha social: só um pseudônimo (gerado à parte do deviceId real) e um apelido. */
+    fun socPres(socialId: String, name: String): JSONObject =
+        JSONObject().put("d", socialId).put("n", name.take(30))
+
+    /** Mensagem social: `to` vazio = mural aberto pra todo mundo perto; preenchido = privado/convite. */
+    fun socChat(socialId: String, name: String, text: String, to: String, kind: String): JSONObject =
+        JSONObject().put("d", socialId).put("n", name.take(30)).put("x", text.take(500)).put("to", to).apply {
+            if (kind != "text") put("k", kind)
+        }
 }

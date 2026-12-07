@@ -626,7 +626,9 @@ fun HostPanel(onBack: () -> Unit, mode: LicenseManager.Mode, now: Long) {
                             },
                             loadPhoto = { AppState.photos[it] },
                             peers = paired.map { p -> Peer(p.deviceId, views[p.deviceId]?.name ?: p.name, null, true) },
+                            myId = "base",
                         )
+                        SocialSection()
                     } else NotRunningPlaceholder(t("nav.network")) { tab = MainTab.REDE }
 
                     MainTab.ACHAR -> if (running) Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
@@ -1282,7 +1284,9 @@ fun ClientScreen(onBack: () -> Unit, onBrowser: () -> Unit) {
                             onPhoto = { b, cap, to -> bg { MeshManager.clientSendPhoto(b, cap, to) } },
                             loadPhoto = { AppState.meshPhotos[it] ?: ControlClient.fetchPhoto(it) },
                             peers = peers, basePeerId = "base", baseLabel = t("radar.base"),
+                            myId = AppState.deviceId,
                         )
+                        SocialSection()
                     } else NotRunningPlaceholder(t("nav.network")) { tab = MainTab.REDE }
 
                     MainTab.ACHAR -> if (connected) Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {

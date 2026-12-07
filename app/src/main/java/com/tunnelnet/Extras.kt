@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Matrix
 import android.net.Uri
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.LinearEasing
@@ -162,6 +163,9 @@ fun scalePhoto(ctx: Context, uri: Uri): ByteArray? = try {
     scalePhotoImpl(ctx, uri)
 } catch (_: Exception) { null }
 
+/** Teto de uma foto do chat em grupo/privado (via Base): não pesar no 3G/4G de quem recebe. */
+private const val GROUP_PHOTO_MAX_BYTES = 50_000
+
 @Suppress("DEPRECATION")
 private fun scalePhotoImpl(ctx: Context, uri: Uri): ByteArray? {
     val cr = ctx.contentResolver
@@ -169,7 +173,7 @@ private fun scalePhotoImpl(ctx: Context, uri: Uri): ByteArray? {
     cr.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
     var sample = 1
     while (max(bounds.outWidth, bounds.outHeight) / sample > 2048) sample *= 2
-    var bm: Bitmap = cr.openInputStream(uri)?.use {
+    val orig: Bitmap = cr.openInputStream(uri)?.use {
         BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inSampleSize = sample })
     } ?: return null
     val rot = try {
@@ -179,18 +183,27 @@ private fun scalePhotoImpl(ctx: Context, uri: Uri): ByteArray? {
             }
         } ?: 0f
     } catch (_: Exception) { 0f }
-    val scale = 800f / max(bm.width, bm.height).toFloat()
-    val m = Matrix().apply { if (scale < 1f) postScale(scale, scale); if (rot != 0f) postRotate(rot) }
-    bm = Bitmap.createBitmap(bm, 0, 0, bm.width, bm.height, m, true)
-    // Qualidade-alvo: 80. Só cai abaixo disso se o JPEG ainda assim ficar grande demais.
-    var q = 80
+    // Vai encolhendo o tamanho (e, dentro de cada tamanho, a qualidade) até caber no teto; se nem
+    // no menor tamanho couber, fica com o melhor resultado conseguido (imagem bem detalhada).
+    var maxSide = 800f
     var out = ByteArray(0)
-    do {
-        val bos = ByteArrayOutputStream()
-        bm.compress(Bitmap.CompressFormat.JPEG, q, bos)
-        out = bos.toByteArray()
-        q -= 10
-    } while (out.size > 500_000 && q >= 30)
+    var attempt = 0
+    while (attempt < 6) {
+        val scale = maxSide / max(orig.width, orig.height).toFloat()
+        val m = Matrix().apply { if (scale < 1f) postScale(scale, scale); if (rot != 0f) postRotate(rot) }
+        val bm = Bitmap.createBitmap(orig, 0, 0, orig.width, orig.height, m, true)
+        var q = 80
+        do {
+            val bos = ByteArrayOutputStream()
+            bm.compress(Bitmap.CompressFormat.JPEG, q, bos)
+            out = bos.toByteArray()
+            q -= 10
+        } while (out.size > GROUP_PHOTO_MAX_BYTES && q >= 25)
+        if (bm !== orig) bm.recycle()
+        if (out.size <= GROUP_PHOTO_MAX_BYTES || maxSide <= 160f) break
+        maxSide *= 0.72f
+        attempt++
+    }
     return out
 }
 
@@ -206,6 +219,7 @@ fun ChatSection(
     peers: List<Peer> = emptyList(),
     basePeerId: String? = null,
     baseLabel: String = "",
+    myId: String = "",
 ) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -217,12 +231,23 @@ fun ChatSection(
     var pickTarget by remember { mutableStateOf(false) }
     fun nameOf(id: String) = if (id == "base") baseLabel.ifBlank { t("radar.base") } else peers.firstOrNull { it.id == id }?.name ?: id
 
+    // Anti-flood: conta as respostas de quem não sou eu, por destino (grupo = "", privado = id da outra pessoa).
+    LaunchedEffect(msgs, myId) {
+        msgs.forEach { m ->
+            if (m.fromId.isNotEmpty() && m.fromId != myId) ChatThrottle.noteIncoming(if (m.to.isEmpty()) "" else m.fromId, m.time)
+        }
+    }
+    fun gated(action: () -> Unit) {
+        if (ChatThrottle.tryUse(target)) action()
+        else Toast.makeText(ctx, t("chat.throttle", ChatThrottle.waitSeconds(target)), Toast.LENGTH_SHORT).show()
+    }
+
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         if (uri != null) scope.launch {
             busy = true
             val b = withContext(Dispatchers.IO) { scalePhoto(ctx, uri) }
             busy = false
-            if (b != null) { onPhoto(b, text.trim(), target); text = "" }
+            if (b != null) gated { onPhoto(b, text.trim(), target); text = "" }
         }
     }
 
@@ -278,14 +303,15 @@ fun ChatSection(
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
             listOf("😂", "👍", "❤️", "🎉", "🔥", "😮").forEach { e ->
-                TextButton(enabled = enabled, onClick = { onSend(e, target) }, contentPadding = androidx.compose.foundation.layout.PaddingValues(4.dp),
+                TextButton(enabled = enabled, onClick = { gated { onSend(e, target) } }, contentPadding = androidx.compose.foundation.layout.PaddingValues(4.dp),
                     modifier = Modifier.width(46.dp)) { Text(e, fontSize = 22.sp) }
             }
         }
         OutlinedTextField(
-            text, { text = it }, Modifier.fillMaxWidth(), enabled = enabled, maxLines = 4,
+            text, { text = it.take(ChatThrottle.CHAR_LIMIT) }, Modifier.fillMaxWidth(), enabled = enabled, maxLines = 4,
             label = { Text(t("chat.input")) },
         )
+        Text("${text.length}/${ChatThrottle.CHAR_LIMIT}", fontSize = 11.sp, color = Color.Gray, modifier = Modifier.fillMaxWidth())
         Spacer(Modifier.height(6.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             OutlinedButton(
@@ -293,11 +319,11 @@ fun ChatSection(
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 4.dp),
             ) { Text(if (busy) "…" else t("chat.photo"), fontSize = 13.sp) }
             OutlinedButton(
-                enabled = enabled, onClick = { onBuzz(target) }, modifier = Modifier.weight(1f),
+                enabled = enabled, onClick = { gated { onBuzz(target) } }, modifier = Modifier.weight(1f),
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 4.dp),
             ) { Text(t("chat.buzz"), fontSize = 13.sp) }
             Button(
-                enabled = enabled && text.isNotBlank(), onClick = { onSend(text.trim(), target); text = "" }, modifier = Modifier.weight(1f),
+                enabled = enabled && text.isNotBlank(), onClick = { gated { onSend(text.trim(), target); text = "" } }, modifier = Modifier.weight(1f),
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 4.dp),
             ) { Text(t("chat.send"), fontSize = 13.sp) }
         }

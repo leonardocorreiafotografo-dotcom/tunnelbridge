@@ -130,9 +130,10 @@ object I18n {
         m["chat.send"] = "Enviar"
         m["chat.target.group"] = "👥 Grupo"
         m["chat.target.to"] = "Só para {0}"
-        m["chat.title"] = "Chat do grupo"
+        m["chat.throttle"] = "Calma lá: espere {0}s ou a resposta da outra pessoa pra mandar mais."
     }
     private fun pt1(m: HashMap<String, String>) {
+        m["chat.title"] = "Chat do grupo"
         m["check.bt.off"] = "Bluetooth: desligado (opcional, alcance ~10 m)"
         m["check.bt.ok"] = "Compartilhamento por Bluetooth ligado ({0})"
         m["check.conc.no"] = "Este celular NÃO usa Wi‑Fi e hotspot juntos — compartilhe dados móveis, Bluetooth ou cabo"
@@ -212,9 +213,9 @@ object I18n {
         m["dev.traffic"] = "Enviou {0} · Recebeu {1}"
         m["err.busy"] = "A Base recusou (muitas tentativas) — aguarde 1 minuto"
         m["family.desc"] = "Para aparelhos de pessoas de confiança. Quem ler o QR aceita o aviso uma vez por Base, em vez de a cada conexão. Recomendado só para família."
-        m["family.switch"] = "Dispensar o aviso de risco a cada conexão"
     }
     private fun pt2(m: HashMap<String, String>) {
+        m["family.switch"] = "Dispensar o aviso de risco a cada conexão"
         m["family.title"] = "Modo família"
         m["faq.a1"] = "O app cria uma malha Bluetooth entre os aparelhos pareados. Mensagens de texto, fotos e a localização no radar saltam de aparelho em aparelho dentro do grupo (até 19 no total), funcionando mesmo sem sinal de operadora ou Wi-Fi."
         m["faq.a2"] = "O aparelho Base cria um túnel local seguro e permite que até 3 aparelhos naveguem ao mesmo tempo. Os demais (até 16) ficam na malha Bluetooth para chat e localização, e o administrador da Base pode alternar quem ocupa as 3 vagas a qualquer momento."
@@ -294,9 +295,9 @@ object I18n {
         m["lic.code.valid"] = "Código válido: {0} noites, até {1} aparelhos"
         m["lic.confirm"] = "A ativação é única e não pode ser desfeita.\n\n{0} noites, até {1} aparelhos. A contagem começa no primeiro Iniciar Base."
         m["lic.confirm.title"] = "Confirmar ativação"
-        m["lic.creator"] = "Sou o criador"
     }
     private fun pt3(m: HashMap<String, String>) {
+        m["lic.creator"] = "Sou o criador"
         m["lic.err.deadline"] = "O prazo para ativar terminou em {0}"
         m["lic.err.hasActive"] = "Já existe uma licença em uso neste aparelho"
         m["lic.err.invalid"] = "Código inválido (confira se copiou inteiro)"
@@ -376,9 +377,9 @@ object I18n {
         m["mesh.loc.off"] = "Desligada"
         m["mesh.loc.off.desc"] = "Ninguém vê sua posição e você não vê a seta para os outros."
         m["mesh.loc.see"] = "Só ver"
-        m["mesh.loc.see.desc"] = "Usa o GPS só neste aparelho, para mostrar a seta e a distância até quem compartilha. Sua posição NÃO é enviada."
     }
     private fun pt4(m: HashMap<String, String>) {
+        m["mesh.loc.see.desc"] = "Usa o GPS só neste aparelho, para mostrar a seta e a distância até quem compartilha. Sua posição NÃO é enviada."
         m["mesh.loc.share"] = "Compartilhar"
         m["mesh.loc.share.desc"] = "Sua posição é enviada, cifrada, aos aparelhos do grupo, também pela malha. Só o grupo lê. Desligue quando quiser."
         m["mesh.loc.title"] = "Posição (GPS)"
@@ -458,9 +459,9 @@ object I18n {
         m["risk.checkbox"] = "Li e aceito os Termos de Uso e a Política de Privacidade, e declaro que não utilizarei o aplicativo em locais, redes ou serviços onde o compartilhamento de conexão viole os contratos ou regras que aceitei."
         m["risk.text"] = "Ao continuar, você declara que entende e aceita que:\n\n• O TunnelNet atua apenas como ferramenta técnica de comunicação local (malha Bluetooth) e de gerenciamento do seu próprio compartilhamento de internet (Base + até 3 aparelhos); é proibido usá-lo para contornar restrições contratuais ou acessar redes de terceiros sem autorização.\n• O app usa navegação segura e criptografada entre os aparelhos, mas o compartilhamento de internet pode violar o contrato da sua operadora ou as regras da rede que você está usando.\n• A operadora ou a rede pode limitar a velocidade, bloquear o acesso, suspender o plano ou cobrar valores extras e multas.\n• Uso alto de dados pode gerar cobranças.\n• Você é o único responsável por verificar e respeitar os termos de uso da rede/operadora à qual está conectado antes de compartilhar a conexão.\n• Se os termos da rede não permitirem compartilhamento, não utilize o app nessa rede.\n• O app é fornecido como está, sem garantia de funcionamento em todas as redes."
         m["risk.title"] = "Riscos de uso"
-        m["scan.prompt"] = "Aponte para o QR Code mostrado na Base"
     }
     private fun pt5(m: HashMap<String, String>) {
+        m["scan.prompt"] = "Aponte para o QR Code mostrado na Base"
         m["settings.subtitle"] = "Malha, bateria, avançado e logs"
         m["settings.title"] = "Configurações"
         m["share.desc"] = "Envie o TunnelNet pela conexão entre os aparelhos (hotspot, Bluetooth ou cabo), sem internet e sem loja."
@@ -479,6 +480,25 @@ object I18n {
         m["share.stop"] = "Parar de compartilhar"
         m["share.title"] = "Instalar o app em outro celular"
         m["share.vpn.warn"] = "Se o outro celular tiver uma VPN própria ligada, desligue-a antes: ela impede o download pela rede local."
+        m["social.enable"] = "Participar do mural social agora"
+        m["social.gate.accept"] = "Confirmar"
+        m["social.gate.body"] = "Essa área coloca você em contato com qualquer pessoa por perto que use o app, mesmo de outro grupo — não só o seu. É só texto (sem fotos), com filtro automático de palavrão, e conversa privada só começa se a outra pessoa aceitar o convite."
+        m["social.gate.checkbox"] = "Declaro que sou maior de idade."
+        m["social.gate.desc"] = "Converse com qualquer pessoa por perto que também tenha o app — de qualquer grupo, pra fazer amizade. Precisa declarar que é maior de idade."
+        m["social.gate.open"] = "Quero participar"
+        m["social.gate.title"] = "Declaração de maior de idade"
+        m["social.invite.accept"] = "Aceitar"
+        m["social.invite.decline"] = "Recusar"
+        m["social.invite.from"] = "{0} quer conversar em privado"
+        m["social.invite.sent"] = "Convite enviado — aguardando aceite."
+        m["social.invite.waiting"] = "Convite já enviado, aguardando aceite."
+        m["social.mural.empty"] = "Ninguém escreveu nada ainda."
+        m["social.mural.hint"] = "Mural aberto a quem estiver por perto. Toque no nome de alguém pra pedir uma conversa privada."
+        m["social.notif.invite"] = "💬 Convite de conversa privada"
+        m["social.off.hint"] = "Desligado. Ninguém vê você nem você vê ninguém aqui até ligar."
+        m["social.privacy"] = "Separado do seu grupo: usa um apelido à parte, não o nome/posição do seu grupo. Qualquer pessoa com o app pode ler o mural e as conversas privadas daqui (não é uma malha cifrada por grupo como o chat normal)."
+        m["social.private.list"] = "Conversas privadas"
+        m["social.title"] = "Conhecer gente na malha"
         m["step.battery.no"] = "Liberar o app da otimização de bateria"
         m["step.battery.ok"] = "Bateria liberada para o app"
         m["step.btusb.hint"] = "Só se não puder usar o hotspot Wi-Fi."
@@ -521,6 +541,8 @@ object I18n {
         m["traffic.all.name"] = "Todos os apps (sem limite)"
         m["traffic.essential.desc"] = "Por padrão, só os apps mais comuns passam pela Base: WhatsApp, Instagram e outros apps gerais do dia a dia (navegador, e-mail, mapas). O resto usa a rede normal do aparelho. Deixa o consumo parecido com o uso comum de um celular."
         m["traffic.essential.name"] = "Essencial (recomendado)"
+    }
+    private fun pt6(m: HashMap<String, String>) {
         m["traffic.reconnect"] = "Desconecte e conecte de novo para aplicar."
         m["traffic.risk.accept"] = "Sim, liberar tudo"
         m["traffic.risk.text"] = "Com todos os apps liberados, qualquer aplicativo do aparelho (inclusive os que gastam muito dado, como vídeo e jogos) vai passar pela conexão da Base. Isso pode fazer o consumo parecer muito maior que o de um celular comum, e a operadora ou a rede pode notar, limitar ou cobrar por excesso. Só libere se tiver certeza do que vai usar."
@@ -541,8 +563,6 @@ object I18n {
         m["vpnhelp.s1"] = "Instale na Base um aplicativo de VPN de sua confiança e entre na sua conta."
         m["vpnhelp.s2"] = "Nas configurações do app de VPN, ative \"Permitir rede local\" (ou \"Excluir rede local\" / LAN). Sem isso os aparelhos B perdem a conexão com a Base."
         m["vpnhelp.s3"] = "Ligue a VPN na Base ANTES de tocar em \"Iniciar Base\"."
-    }
-    private fun pt6(m: HashMap<String, String>) {
         m["vpnhelp.s4"] = "Toque em \"Iniciar Base\" e confira se o B navega. Se não navegar, desligue a VPN ou procure outra que permita a rede local."
         m["vpnhelp.s5"] = "Nos aparelhos B não ligue VPN: o Android só aceita uma por aparelho, e o B já usa a Base."
         m["vpnhelp.title"] = "Como usar uma VPN na Base"
@@ -628,9 +648,10 @@ object I18n {
         m["chat.send"] = "Send"
         m["chat.target.group"] = "👥 Group"
         m["chat.target.to"] = "Only to {0}"
-        m["chat.title"] = "Group chat"
+        m["chat.throttle"] = "Easy there: wait {0}s or for the other person's reply to send more."
     }
     private fun en1(m: HashMap<String, String>) {
+        m["chat.title"] = "Group chat"
         m["check.bt.off"] = "Bluetooth: off (optional, ~10 m range)"
         m["check.bt.ok"] = "Bluetooth tethering on ({0})"
         m["check.conc.no"] = "This phone can NOT use Wi‑Fi and hotspot together — share mobile data, Bluetooth or cable"
@@ -710,9 +731,9 @@ object I18n {
         m["dev.traffic"] = "Sent {0} · Received {1}"
         m["err.busy"] = "The Base refused (too many attempts) — wait 1 minute"
         m["family.desc"] = "For devices of people you trust. Whoever scans the QR accepts the notice once per Base instead of on every connection. Recommended for family only."
-        m["family.switch"] = "Skip the risk notice on every connection"
     }
     private fun en2(m: HashMap<String, String>) {
+        m["family.switch"] = "Skip the risk notice on every connection"
         m["family.title"] = "Family mode"
         m["faq.a1"] = "The app creates a Bluetooth mesh between paired devices. Text messages, photos and the radar location hop from device to device within the group (up to 19 total), working even with no carrier signal or Wi-Fi."
         m["faq.a2"] = "The Base device creates a secure local tunnel and lets up to 3 devices browse at the same time. The rest (up to 16) stay on the Bluetooth mesh for chat and location, and the Base admin can switch who holds the 3 slots at any time."
@@ -792,9 +813,9 @@ object I18n {
         m["lic.code.valid"] = "Valid code: {0} nights, up to {1} devices"
         m["lic.confirm"] = "Activation is one-time and cannot be undone.\n\n{0} nights, up to {1} devices. The countdown starts at the first Start Base."
         m["lic.confirm.title"] = "Confirm activation"
-        m["lic.creator"] = "I'm the creator"
     }
     private fun en3(m: HashMap<String, String>) {
+        m["lic.creator"] = "I'm the creator"
         m["lic.err.deadline"] = "The activation deadline ended on {0}"
         m["lic.err.hasActive"] = "A license is already in use on this device"
         m["lic.err.invalid"] = "Invalid code (check you copied all of it)"
@@ -874,9 +895,9 @@ object I18n {
         m["mesh.loc.off"] = "Off"
         m["mesh.loc.off.desc"] = "No one sees your position and you won't see the arrow to others."
         m["mesh.loc.see"] = "View only"
-        m["mesh.loc.see.desc"] = "Uses GPS only on this device to show the arrow and distance to those who share. Your position is NOT sent."
     }
     private fun en4(m: HashMap<String, String>) {
+        m["mesh.loc.see.desc"] = "Uses GPS only on this device to show the arrow and distance to those who share. Your position is NOT sent."
         m["mesh.loc.share"] = "Share"
         m["mesh.loc.share.desc"] = "Your position is sent, encrypted, to the group's devices, also over the mesh. Only the group can read it. Turn it off any time."
         m["mesh.loc.title"] = "Position (GPS)"
@@ -956,9 +977,9 @@ object I18n {
         m["risk.checkbox"] = "I have read and accept the Terms of Use and Privacy Policy, and I confirm I will not use the app in places, networks or services where sharing a connection would violate the contracts or rules I have agreed to."
         m["risk.text"] = "By continuing, you confirm you understand and accept that:\n\n• TunnelNet acts only as a technical tool for local communication (Bluetooth mesh) and for managing your own internet sharing (Base + up to 3 devices); using it to bypass contractual restrictions or access third-party networks without authorization is prohibited.\n• TunnelNet uses secure, encrypted navigation between devices, but sharing internet may violate your carrier contract or the rules of the network you are using.\n• The carrier or network may throttle, block access, suspend your plan or charge extra fees and fines.\n• Heavy data use may result in charges.\n• You alone are responsible for checking and following the terms of use of the network/carrier you are connected to before sharing the connection.\n• If the network's terms do not allow sharing, do not use the app on that network.\n• The app is provided as is, with no guarantee it works on every network."
         m["risk.title"] = "Usage risks"
-        m["scan.prompt"] = "Point at the QR code shown on the Base"
     }
     private fun en5(m: HashMap<String, String>) {
+        m["scan.prompt"] = "Point at the QR code shown on the Base"
         m["settings.subtitle"] = "Mesh, battery, advanced options and logs"
         m["settings.title"] = "Settings"
         m["share.desc"] = "Send TunnelNet over the connection between the devices (hotspot, Bluetooth or cable), with no internet or store."
@@ -977,6 +998,25 @@ object I18n {
         m["share.stop"] = "Stop sharing"
         m["share.title"] = "Install the app on another phone"
         m["share.vpn.warn"] = "If the other phone has its own VPN on, turn it off first: it blocks the download over the local network."
+        m["social.enable"] = "Join the social mural now"
+        m["social.gate.accept"] = "Confirm"
+        m["social.gate.body"] = "This area puts you in touch with anyone nearby using the app, even from another group — not just yours. It's text only (no photos), with an automatic profanity filter, and a private chat only starts if the other person accepts the invite."
+        m["social.gate.checkbox"] = "I declare that I am an adult."
+        m["social.gate.desc"] = "Chat with anyone nearby who also has the app — from any group, to make friends. You need to declare you're an adult."
+        m["social.gate.open"] = "I want to join"
+        m["social.gate.title"] = "Age declaration"
+        m["social.invite.accept"] = "Accept"
+        m["social.invite.decline"] = "Decline"
+        m["social.invite.from"] = "{0} wants to chat privately"
+        m["social.invite.sent"] = "Invite sent — waiting for acceptance."
+        m["social.invite.waiting"] = "Invite already sent, waiting for acceptance."
+        m["social.mural.empty"] = "Nobody has written anything yet."
+        m["social.mural.hint"] = "Open mural for whoever is nearby. Tap someone's name to request a private chat."
+        m["social.notif.invite"] = "💬 Private chat invite"
+        m["social.off.hint"] = "Off. Nobody sees you and you see nobody here until you turn it on."
+        m["social.privacy"] = "Separate from your group: uses a different handle, not your group's name/location. Anyone with the app can read the mural and the private chats here (it isn't encrypted per-group like normal chat)."
+        m["social.private.list"] = "Private chats"
+        m["social.title"] = "Meet people in the mesh"
         m["step.battery.no"] = "Exempt the app from battery optimization"
         m["step.battery.ok"] = "Battery optimization off for the app"
         m["step.btusb.hint"] = "Only if you can't use the Wi-Fi hotspot."
@@ -1019,6 +1059,8 @@ object I18n {
         m["traffic.all.name"] = "All apps (no limit)"
         m["traffic.essential.desc"] = "By default, only the most common apps go through the Base: WhatsApp, Instagram and other everyday general apps (browser, email, maps). Everything else uses the device's normal network. Keeps usage looking like ordinary phone use."
         m["traffic.essential.name"] = "Essential (recommended)"
+    }
+    private fun en6(m: HashMap<String, String>) {
         m["traffic.reconnect"] = "Disconnect and reconnect to apply."
         m["traffic.risk.accept"] = "Yes, open it all up"
         m["traffic.risk.text"] = "With all apps open, every app on the device (including heavy ones like video and games) will go through the Base's connection. This can make usage look much bigger than a normal phone's, and your carrier or network may notice, throttle or charge for the excess. Only open this up if you're sure what you'll be using it for."
@@ -1039,8 +1081,6 @@ object I18n {
         m["vpnhelp.s1"] = "Install a VPN app you trust on the Base and sign in."
         m["vpnhelp.s2"] = "In the VPN app's settings, turn on \"Allow local network\" (or \"Exclude local network\" / LAN). Without it the B devices lose the connection to the Base."
         m["vpnhelp.s3"] = "Turn the VPN on at the Base BEFORE tapping \"Start Base\"."
-    }
-    private fun en6(m: HashMap<String, String>) {
         m["vpnhelp.s4"] = "Tap \"Start Base\" and check that B browses. If not, turn the VPN off or find one that allows the local network."
         m["vpnhelp.s5"] = "Don't turn on a VPN on the B devices: Android allows only one per device, and B already uses the Base."
         m["vpnhelp.title"] = "How to use a VPN on the Base"
@@ -1126,9 +1166,10 @@ object I18n {
         m["chat.send"] = "Enviar"
         m["chat.target.group"] = "👥 Grupo"
         m["chat.target.to"] = "Solo para {0}"
-        m["chat.title"] = "Chat del grupo"
+        m["chat.throttle"] = "Despacio: espera {0}s o la respuesta de la otra persona para mandar más."
     }
     private fun es1(m: HashMap<String, String>) {
+        m["chat.title"] = "Chat del grupo"
         m["check.bt.off"] = "Bluetooth: apagado (opcional, alcance ~10 m)"
         m["check.bt.ok"] = "Compartir por Bluetooth activo ({0})"
         m["check.conc.no"] = "Este teléfono NO puede usar Wi‑Fi y hotspot a la vez — comparte datos móviles, Bluetooth o cable"
@@ -1208,9 +1249,9 @@ object I18n {
         m["dev.traffic"] = "Envió {0} · Recibió {1}"
         m["err.busy"] = "La Base rechazó (demasiados intentos) — espera 1 minuto"
         m["family.desc"] = "Para equipos de personas de confianza. Quien lea el QR acepta el aviso una vez por Base, en lugar de en cada conexión. Recomendado solo para familia."
-        m["family.switch"] = "Omitir el aviso de riesgo en cada conexión"
     }
     private fun es2(m: HashMap<String, String>) {
+        m["family.switch"] = "Omitir el aviso de riesgo en cada conexión"
         m["family.title"] = "Modo familia"
         m["faq.a1"] = "La app crea una malla Bluetooth entre los equipos emparejados. Mensajes de texto, fotos y la ubicación del radar saltan de equipo en equipo dentro del grupo (hasta 19 en total), funcionando incluso sin señal de operadora o Wi-Fi."
         m["faq.a2"] = "El equipo Base crea un túnel local seguro y permite que hasta 3 equipos naveguen al mismo tiempo. Los demás (hasta 16) quedan en la malla Bluetooth para chat y ubicación, y el administrador de la Base puede alternar quién ocupa las 3 vacantes en cualquier momento."
@@ -1290,9 +1331,9 @@ object I18n {
         m["lic.code.valid"] = "Código válido: {0} noches, hasta {1} equipos"
         m["lic.confirm"] = "La activación es única y no se puede deshacer.\n\n{0} noches, hasta {1} equipos. El conteo empieza en el primer Iniciar Base."
         m["lic.confirm.title"] = "Confirmar activación"
-        m["lic.creator"] = "Soy el creador"
     }
     private fun es3(m: HashMap<String, String>) {
+        m["lic.creator"] = "Soy el creador"
         m["lic.err.deadline"] = "El plazo para activar terminó el {0}"
         m["lic.err.hasActive"] = "Ya hay una licencia en uso en este equipo"
         m["lic.err.invalid"] = "Código inválido (revisa que lo copiaste entero)"
@@ -1372,9 +1413,9 @@ object I18n {
         m["mesh.loc.off"] = "Apagada"
         m["mesh.loc.off.desc"] = "Nadie ve tu posición y tú no ves la flecha hacia otros."
         m["mesh.loc.see"] = "Solo ver"
-        m["mesh.loc.see.desc"] = "Usa el GPS solo en este equipo para mostrar la flecha y la distancia hasta quien comparte. Tu posición NO se envía."
     }
     private fun es4(m: HashMap<String, String>) {
+        m["mesh.loc.see.desc"] = "Usa el GPS solo en este equipo para mostrar la flecha y la distancia hasta quien comparte. Tu posición NO se envía."
         m["mesh.loc.share"] = "Compartir"
         m["mesh.loc.share.desc"] = "Tu posición se envía, cifrada, a los equipos del grupo, también por la malla. Solo el grupo la lee. Apágalo cuando quieras."
         m["mesh.loc.title"] = "Posición (GPS)"
@@ -1454,9 +1495,9 @@ object I18n {
         m["risk.checkbox"] = "He leído y acepto los Términos de Uso y la Política de Privacidad, y declaro que no usaré la app en lugares, redes o servicios donde compartir la conexión viole los contratos o reglas que acepté."
         m["risk.text"] = "Al continuar, declaras que entiendes y aceptas que:\n\n• TunnelNet funciona solo como herramienta técnica de comunicación local (malla Bluetooth) y de gestión de tu propio uso compartido de internet (Base + hasta 3 equipos); está prohibido usarlo para eludir restricciones contractuales o acceder a redes de terceros sin autorización.\n• La app usa navegación segura y cifrada entre los equipos, pero compartir internet puede violar el contrato de tu operadora o las reglas de la red que estás usando.\n• La operadora o la red puede limitar la velocidad, bloquear el acceso, suspender el plan o cobrar cargos extra y multas.\n• El uso alto de datos puede generar cobros.\n• Eres el único responsable de verificar y respetar los términos de uso de la red/operadora a la que estás conectado antes de compartir la conexión.\n• Si los términos de la red no permiten compartir, no uses la app en esa red.\n• La app se ofrece tal cual, sin garantía de funcionar en todas las redes."
         m["risk.title"] = "Riesgos de uso"
-        m["scan.prompt"] = "Apunta al QR que muestra la Base"
     }
     private fun es5(m: HashMap<String, String>) {
+        m["scan.prompt"] = "Apunta al QR que muestra la Base"
         m["settings.subtitle"] = "Malla, batería, opciones avanzadas y registros"
         m["settings.title"] = "Ajustes"
         m["share.desc"] = "Envía TunnelNet por la conexión entre los equipos (hotspot, Bluetooth o cable), sin internet ni tienda."
@@ -1475,6 +1516,25 @@ object I18n {
         m["share.stop"] = "Dejar de compartir"
         m["share.title"] = "Instalar la app en otro teléfono"
         m["share.vpn.warn"] = "Si el otro teléfono tiene una VPN propia activa, apágala antes: impide la descarga por la red local."
+        m["social.enable"] = "Participar del mural social ahora"
+        m["social.gate.accept"] = "Confirmar"
+        m["social.gate.body"] = "Esta área te pone en contacto con cualquier persona cerca que use la app, aunque sea de otro grupo — no solo el tuyo. Es solo texto (sin fotos), con filtro automático de palabrotas, y el chat privado solo empieza si la otra persona acepta la invitación."
+        m["social.gate.checkbox"] = "Declaro que soy mayor de edad."
+        m["social.gate.desc"] = "Conversa con cualquier persona cerca que también tenga la app — de cualquier grupo, para hacer amistad. Hay que declarar ser mayor de edad."
+        m["social.gate.open"] = "Quiero participar"
+        m["social.gate.title"] = "Declaración de mayoría de edad"
+        m["social.invite.accept"] = "Aceptar"
+        m["social.invite.decline"] = "Rechazar"
+        m["social.invite.from"] = "{0} quiere conversar en privado"
+        m["social.invite.sent"] = "Invitación enviada — esperando aceptación."
+        m["social.invite.waiting"] = "Invitación ya enviada, esperando aceptación."
+        m["social.mural.empty"] = "Nadie ha escrito nada todavía."
+        m["social.mural.hint"] = "Mural abierto a quien esté cerca. Toca el nombre de alguien para pedir un chat privado."
+        m["social.notif.invite"] = "💬 Invitación de chat privado"
+        m["social.off.hint"] = "Apagado. Nadie te ve ni tú ves a nadie aquí hasta que lo actives."
+        m["social.privacy"] = "Separado de tu grupo: usa un apodo aparte, no el nombre/ubicación de tu grupo. Cualquiera con la app puede leer el mural y los chats privados de aquí (no está cifrado por grupo como el chat normal)."
+        m["social.private.list"] = "Chats privados"
+        m["social.title"] = "Conocer gente en la malla"
         m["step.battery.no"] = "Liberar la app de la optimización de batería"
         m["step.battery.ok"] = "Batería liberada para la app"
         m["step.btusb.hint"] = "Solo si no puedes usar el hotspot Wi-Fi."
@@ -1517,6 +1577,8 @@ object I18n {
         m["traffic.all.name"] = "Todas las apps (sin límite)"
         m["traffic.essential.desc"] = "Por defecto, solo las apps más comunes pasan por la Base: WhatsApp, Instagram y otras apps generales del día a día (navegador, correo, mapas). El resto usa la red normal del equipo. Mantiene el consumo parecido al uso común de un celular."
         m["traffic.essential.name"] = "Esencial (recomendado)"
+    }
+    private fun es6(m: HashMap<String, String>) {
         m["traffic.reconnect"] = "Desconecta y conecta de nuevo para aplicar."
         m["traffic.risk.accept"] = "Sí, liberar todo"
         m["traffic.risk.text"] = "Con todas las apps liberadas, cualquier app del equipo (incluidas las que más gastan datos, como video y juegos) pasará por la conexión de la Base. Esto puede hacer que el consumo parezca mucho mayor que el de un celular común, y la operadora o la red puede notarlo, limitarlo o cobrar por el exceso. Libera esto solo si estás seguro de lo que vas a usar."
@@ -1537,8 +1599,6 @@ object I18n {
         m["vpnhelp.s1"] = "Instala en la Base una app de VPN de tu confianza e inicia sesión."
         m["vpnhelp.s2"] = "En los ajustes de la app de VPN, activa \"Permitir red local\" (o \"Excluir red local\" / LAN). Sin esto los equipos B pierden la conexión con la Base."
         m["vpnhelp.s3"] = "Activa la VPN en la Base ANTES de tocar \"Iniciar Base\"."
-    }
-    private fun es6(m: HashMap<String, String>) {
         m["vpnhelp.s4"] = "Toca \"Iniciar Base\" y comprueba que B navega. Si no, apaga la VPN o busca otra que permita la red local."
         m["vpnhelp.s5"] = "En los equipos B no actives VPN: Android solo acepta una por equipo y B ya usa la Base."
         m["vpnhelp.title"] = "Cómo usar una VPN en la Base"

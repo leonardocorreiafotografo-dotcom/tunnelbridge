@@ -91,6 +91,24 @@ object AppState {
     @Volatile var clientEpoch = 0L
     @Volatile var deviceId: String = ""
 
+    // ---- Malha social (conhecer gente nova, qualquer um por perto, fora do grupo)
+    data class SocialMember(val id: String, val name: String, val lastSeen: Long)
+    val socialMembers = MutableStateFlow<Map<String, SocialMember>>(emptyMap())
+    val socialChat = MutableStateFlow<List<ChatMsg>>(emptyList())
+    /** Convites de conversa privada recebidos e ainda não aceitos/recusados (id de quem convidou). */
+    val socialInvitesIn = MutableStateFlow<Set<String>>(emptySet())
+    /** Com quem já dá pra conversar em privado (convite aceito, de qualquer lado). */
+    val socialAccepted = MutableStateFlow<Set<String>>(emptySet())
+
+    @Synchronized
+    fun addSocial(from: String, fromId: String, text: String, to: String = "", kind: String = "text", uid: String = ""): ChatMsg {
+        if (validUid(uid)) socialChat.value.firstOrNull { it.uid == uid }?.let { return it }
+        val u = if (validUid(uid)) uid else newUid()
+        val m = ChatMsg((socialChat.value.lastOrNull()?.id ?: 0) + 1, from.take(30), text.take(500), System.currentTimeMillis(), null, kind, u, to.take(60), fromId.take(60))
+        socialChat.value = (socialChat.value + m).takeLast(200)
+        return m
+    }
+
     fun now(): String = synchronized(fmt) { fmt.format(Date()) }
     fun hhmm(ms: Long): String = synchronized(hm) { hm.format(Date(ms)) }
 
@@ -148,5 +166,46 @@ object AppState {
         fresh.filter { it.kind == "buzz" && it.from != deviceName && nowMs - it.time < 15_000 }.forEach { Alerts.buzzOnce(it.uid) }
         clientChat.value = (clientChat.value + fresh).takeLast(200)
         clientLastChat = fresh.last().id
+    }
+}
+
+/**
+ * Anti-flood dos chats (grupo, privado e social): no máximo 5 mensagens seguidas por destino
+ * (o grupo conta à parte de cada conversa privada). Depois de 5, só dá pra mandar mais uma vez
+ * que passar 1 minuto da última, ou que a outra pessoa responder antes disso. Mensagens também
+ * têm um tamanho curto, pra manter a conversa objetiva.
+ */
+object ChatThrottle {
+    const val CHAR_LIMIT = 140
+    private const val BURST = 5
+    private const val COOLDOWN_MS = 60_000L
+
+    private class St(var count: Int = 0, var lastAt: Long = 0L, var repliedAt: Long = 0L)
+    private val states = HashMap<String, St>()
+
+    @Synchronized private fun st(target: String) = states.getOrPut(target) { St() }
+
+    /** Chamar bem antes de enviar: true libera (e já conta o envio); false = bloqueado agora. */
+    @Synchronized
+    fun tryUse(target: String): Boolean {
+        val s = st(target)
+        val now = System.currentTimeMillis()
+        if (s.count >= BURST && now - s.lastAt < COOLDOWN_MS && s.repliedAt <= s.lastAt) return false
+        if (now - s.lastAt >= COOLDOWN_MS || s.repliedAt > s.lastAt) s.count = 0
+        s.count++; s.lastAt = now
+        return true
+    }
+
+    /** Chamar quando uma mensagem de alguém (não eu) aparecer nesse destino. */
+    @Synchronized
+    fun noteIncoming(target: String, at: Long) { val s = st(target); if (at > s.repliedAt) s.repliedAt = at }
+
+    /** Segundos que faltam para poder mandar de novo; 0 se já pode. */
+    @Synchronized
+    fun waitSeconds(target: String): Int {
+        val s = states[target] ?: return 0
+        if (s.count < BURST || s.repliedAt > s.lastAt) return 0
+        val left = COOLDOWN_MS - (System.currentTimeMillis() - s.lastAt)
+        return if (left > 0) (left / 1000 + 1).toInt() else 0
     }
 }
