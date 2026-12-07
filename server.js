@@ -113,7 +113,7 @@ async function handleCreateOrder(req, res, body) {
     if (region === 'br') {
       const charge = await pixgo.createCharge({ orderId: order.id, amountBRL: order.priceBRL, payerDocument });
       await store.update(order.id, { providerChargeId: charge.providerChargeId });
-      return send(res, 200, { orderId: order.id, pix: { copyPaste: charge.copyPaste, qrImageUrl: charge.qrImageUrl } });
+      return send(res, 200, { orderId: order.id, pix: { copyPaste: charge.copyPaste, qrImageUrl: charge.qrImageUrl, receiverName: charge.receiverName } });
     } else {
       const chk = onramp.createCheckout({ orderId: order.id, amountUSD: order.priceUSD, email });
       return send(res, 200, { orderId: order.id, checkoutUrl: chk.checkoutUrl });
