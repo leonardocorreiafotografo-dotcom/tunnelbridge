@@ -31,6 +31,8 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -197,23 +199,30 @@ fun ChatSection(
     msgs: List<ChatMsg>,
     enabled: Boolean,
     me: String,
-    onSend: (String) -> Unit,
-    onBuzz: () -> Unit,
-    onPhoto: (ByteArray, String) -> Unit,
+    onSend: (String, String) -> Unit,
+    onBuzz: (String) -> Unit,
+    onPhoto: (ByteArray, String, String) -> Unit,
     loadPhoto: suspend (String) -> ByteArray?,
+    peers: List<Peer> = emptyList(),
+    basePeerId: String? = null,
+    baseLabel: String = "",
 ) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     var text by remember { mutableStateOf("") }
     var viewer by remember { mutableStateOf<ImageBitmap?>(null) }
     var busy by remember { mutableStateOf(false) }
+    // "" = chat em grupo; senão, deviceId (ou "base") do destinatário do chat privado.
+    var target by remember { mutableStateOf("") }
+    var pickTarget by remember { mutableStateOf(false) }
+    fun nameOf(id: String) = if (id == "base") baseLabel.ifBlank { t("radar.base") } else peers.firstOrNull { it.id == id }?.name ?: id
 
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         if (uri != null) scope.launch {
             busy = true
             val b = withContext(Dispatchers.IO) { scalePhoto(ctx, uri) }
             busy = false
-            if (b != null) { onPhoto(b, text.trim()); text = "" }
+            if (b != null) { onPhoto(b, text.trim(), target); text = "" }
         }
     }
 
@@ -233,6 +242,12 @@ fun ChatSection(
                         .padding(10.dp),
                 ) {
                     Text("${m.from} · ${AppState.hhmm(m.time)}", fontSize = 11.sp, color = Color.DarkGray)
+                    if (m.to.isNotEmpty()) {
+                        Text(
+                            "🔒 " + if (mine) t("chat.private.to", nameOf(m.to)) else t("chat.private.tag"),
+                            fontSize = 11.sp, color = Color(0xFF8E24AA), fontWeight = FontWeight.SemiBold,
+                        )
+                    }
                     m.photoId?.let { id ->
                         Spacer(Modifier.height(4.dp))
                         PhotoView(id, loadPhoto) { viewer = it }
@@ -244,9 +259,26 @@ fun ChatSection(
             }
         }
         Spacer(Modifier.height(6.dp))
+        if (peers.isNotEmpty() || basePeerId != null) {
+            Box {
+                OutlinedButton(onClick = { pickTarget = true }, contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 10.dp)) {
+                    Text(if (target.isEmpty()) t("chat.target.group") else "🔒 " + t("chat.target.to", nameOf(target)), fontSize = 12.sp)
+                }
+                DropdownMenu(expanded = pickTarget, onDismissRequest = { pickTarget = false }) {
+                    DropdownMenuItem(text = { Text(t("chat.target.group")) }, onClick = { target = ""; pickTarget = false })
+                    basePeerId?.let { bid ->
+                        DropdownMenuItem(text = { Text("🔒 " + nameOf(bid)) }, onClick = { target = bid; pickTarget = false })
+                    }
+                    peers.forEach { p ->
+                        DropdownMenuItem(text = { Text("🔒 " + p.name) }, onClick = { target = p.id; pickTarget = false })
+                    }
+                }
+            }
+            Spacer(Modifier.height(6.dp))
+        }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
             listOf("😂", "👍", "❤️", "🎉", "🔥", "😮").forEach { e ->
-                TextButton(enabled = enabled, onClick = { onSend(e) }, contentPadding = androidx.compose.foundation.layout.PaddingValues(4.dp),
+                TextButton(enabled = enabled, onClick = { onSend(e, target) }, contentPadding = androidx.compose.foundation.layout.PaddingValues(4.dp),
                     modifier = Modifier.width(46.dp)) { Text(e, fontSize = 22.sp) }
             }
         }
@@ -261,11 +293,11 @@ fun ChatSection(
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 4.dp),
             ) { Text(if (busy) "…" else t("chat.photo"), fontSize = 13.sp) }
             OutlinedButton(
-                enabled = enabled, onClick = onBuzz, modifier = Modifier.weight(1f),
+                enabled = enabled, onClick = { onBuzz(target) }, modifier = Modifier.weight(1f),
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 4.dp),
             ) { Text(t("chat.buzz"), fontSize = 13.sp) }
             Button(
-                enabled = enabled && text.isNotBlank(), onClick = { onSend(text.trim()); text = "" }, modifier = Modifier.weight(1f),
+                enabled = enabled && text.isNotBlank(), onClick = { onSend(text.trim(), target); text = "" }, modifier = Modifier.weight(1f),
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 4.dp),
             ) { Text(t("chat.send"), fontSize = 13.sp) }
         }

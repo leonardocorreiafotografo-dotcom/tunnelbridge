@@ -13,8 +13,11 @@ data class HostStats(val activeTcp: Int = 0, val activeUdp: Int = 0, val totalCo
 data class DeviceView(val deviceId: String, val name: String, val ip: String, val since: Long,
                       val lastSeen: Long, val up: Long, val down: Long)
 data class ClientStats(val txPackets: Long = 0, val txBytes: Long = 0, val rxPackets: Long = 0, val rxBytes: Long = 0)
+/** to/fromId vazios = mensagem de grupo (todo mundo vê). to preenchido = chat privado
+ * (deviceId do destinatário, ou "base"); só quem mandou (fromId) e quem recebeu (to) veem. */
 data class ChatMsg(val id: Int, val from: String, val text: String, val time: Long,
-                   val photoId: String? = null, val kind: String = "text", val uid: String = "")
+                   val photoId: String? = null, val kind: String = "text", val uid: String = "",
+                   val to: String = "", val fromId: String = "")
 /** Aparelho do grupo visto pela malha Bluetooth (lat/lon só se ele compartilha a posição). */
 data class MeshMember(val id: String, val name: String, val base: Boolean, val tag: String, val lastSeen: Long, val hops: Int,
                       val lat: Double?, val lon: Double?, val acc: Int?, val locAt: Long)
@@ -104,14 +107,19 @@ object AppState {
 
     @Synchronized
     fun addChat(from: String, text: String, photoId: String? = null, kind: String = "text",
-                uid: String = "", fromMesh: Boolean = false): ChatMsg {
+                uid: String = "", fromMesh: Boolean = false, to: String = "", fromId: String = ""): ChatMsg {
         if (validUid(uid)) chat.value.firstOrNull { it.uid == uid }?.let { return it }
         val u = if (validUid(uid)) uid else newUid()
-        val m = ChatMsg((chat.value.lastOrNull()?.id ?: 0) + 1, from.take(60), text.take(2000), System.currentTimeMillis(), photoId, kind, u)
+        val m = ChatMsg((chat.value.lastOrNull()?.id ?: 0) + 1, from.take(60), text.take(2000), System.currentTimeMillis(), photoId, kind, u, to.take(60), fromId.take(60))
         chat.value = (chat.value + m).takeLast(200)
         if (!fromMesh) try { chatHook?.invoke(m) } catch (_: Exception) { }
         return m
     }
+
+    /** Quais dessas mensagens o aparelho `viewerId` pode ver: de grupo (sem destinatário), ou
+     * um chat privado do qual ele é remetente ou destinatário. "base" é o id da própria Base. */
+    fun visibleTo(msgs: List<ChatMsg>, viewerId: String): List<ChatMsg> =
+        msgs.filter { it.to.isEmpty() || it.to == viewerId || it.fromId == viewerId }
 
     /** Mensagem do aparelho B vinda da malha (ou enviada por ele mesmo pela malha). */
     @Synchronized

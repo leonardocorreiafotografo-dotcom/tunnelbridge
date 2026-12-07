@@ -145,17 +145,18 @@ class ControlServer(val port: Int, private val socksPort: Int, private val epoch
             } else if (path == "/ping") AppState.rssi.value = AppState.rssi.value - deviceId
 
             when (path) {
-                "/ping" -> respond(s, 200, base().put("messages", msgs(since)).put("peers", peers(deviceId))
+                "/ping" -> respond(s, 200, base().put("messages", msgs(since, deviceId)).put("peers", peers(deviceId))
                     .put("ring", AppState.ringQueue.remove(deviceId) != null))
                 "/send" -> {
                     val res = base()
+                    val to = req.optString("to")
                     when (req.optString("type")) {
                         "chat" -> {
                             val text = req.optString("text").trim()
-                            if (text.isNotEmpty()) AppState.addChat(device, text, uid = req.optString("uid"))
+                            if (text.isNotEmpty()) AppState.addChat(device, text, uid = req.optString("uid"), to = to, fromId = deviceId)
                         }
                         "buzz" -> {
-                            AppState.addChat(device, req.optString("text").trim().ifEmpty { "🔔" }, kind = "buzz", uid = req.optString("uid"))
+                            AppState.addChat(device, req.optString("text").trim().ifEmpty { "🔔" }, kind = "buzz", uid = req.optString("uid"), to = to, fromId = deviceId)
                             com.tunnelnet.Alerts.buzzOnce(req.optString("uid"))
                         }
                         "ring" -> {
@@ -173,14 +174,14 @@ class ControlServer(val port: Int, private val socksPort: Int, private val epoch
                                         val pid = "p" + System.nanoTime().toString(36)
                                         AppState.photos[pid] = bytes
                                         if (AppState.photos.size > 60) AppState.photos.keys.take(AppState.photos.size - 60).forEach { AppState.photos.remove(it) }
-                                        AppState.addChat(device, req.optString("text").trim(), pid, uid = req.optString("uid"))
+                                        AppState.addChat(device, req.optString("text").trim(), pid, uid = req.optString("uid"), to = to, fromId = deviceId)
                                     }
                                 } catch (_: Exception) { }
                             }
                         }
                         "link" -> process(req, device, res)
                     }
-                    res.put("messages", msgs(since))
+                    res.put("messages", msgs(since, deviceId))
                     respond(s, 200, res)
                 }
                 else -> respond(s, 404, JSONObject().put("ok", false))
@@ -207,13 +208,16 @@ class ControlServer(val port: Int, private val socksPort: Int, private val epoch
 
     private fun base(): JSONObject = JSONObject().put("ok", true).put("epoch", epoch)
 
-    private fun msgs(since: Int): JSONArray {
+    /** Só as mensagens que `viewerId` pode ver: de grupo, ou um privado do qual ele participa. */
+    private fun msgs(since: Int, viewerId: String): JSONArray {
         val a = JSONArray()
-        AppState.chatSince(since).forEach {
+        AppState.visibleTo(AppState.chatSince(since), viewerId).forEach {
             val o = JSONObject().put("id", it.id).put("from", it.from).put("text", it.text).put("time", it.time)
             if (it.photoId != null) o.put("photo", it.photoId)
             if (it.kind != "text") o.put("kind", it.kind)
             if (it.uid.isNotEmpty()) o.put("uid", it.uid)
+            if (it.to.isNotEmpty()) o.put("to", it.to)
+            if (it.fromId.isNotEmpty()) o.put("fromId", it.fromId)
             a.put(o)
         }
         return a

@@ -182,33 +182,38 @@ object MeshManager {
 
     // ------------------------------------------------------------ envio pela interface (cliente)
 
-    /** Chat do aparelho B: pela Base (Wi-Fi) se estiver conectado; senão (ou se falhar) pela malha. Chamar fora da thread principal. */
-    fun clientSend(text: String, kind: String = "text") {
+    /** Chat do aparelho B: pela Base (Wi-Fi) se estiver conectado; senão (ou se falhar) pela malha.
+     * `to` (deviceId ou "base") torna a mensagem privada — só funciona pela Base, já que a malha
+     * usa uma única chave compartilhada por todo o grupo (ninguém consegue manter isso privado lá).
+     * Chamar fora da thread principal. */
+    fun clientSend(text: String, kind: String = "text", to: String = "") {
         val uid = AppState.newUid()
         if (AppState.clientConnected.value) {
             try {
-                if (kind == "buzz") ControlClient.sendBuzz(text, uid) else ControlClient.sendChat(text, uid)
+                if (kind == "buzz") ControlClient.sendBuzz(text, uid, to) else ControlClient.sendChat(text, uid, to)
                 return
             } catch (e: Exception) {
-                if (!active) throw e
+                if (!active || to.isNotEmpty()) throw e
             }
         }
+        if (to.isNotEmpty()) throw IllegalStateException(t("chat.private.needsBase"))
         if (!active) throw IllegalStateException(t("chat.offline"))
         val name = myName()
         AppState.addMeshLocal(uid, name, text, kind, null)
         sendChat(uid, name, text, kind)
     }
 
-    fun clientSendPhoto(jpeg: ByteArray, caption: String) {
+    fun clientSendPhoto(jpeg: ByteArray, caption: String, to: String = "") {
         val uid = AppState.newUid()
         if (AppState.clientConnected.value) {
             try {
-                ControlClient.sendPhoto(android.util.Base64.encodeToString(jpeg, android.util.Base64.NO_WRAP), caption, uid)
+                ControlClient.sendPhoto(android.util.Base64.encodeToString(jpeg, android.util.Base64.NO_WRAP), caption, uid, to)
                 return
             } catch (e: Exception) {
-                if (!active) throw e
+                if (!active || to.isNotEmpty()) throw e
             }
         }
+        if (to.isNotEmpty()) throw IllegalStateException(t("chat.private.needsBase"))
         if (!active) throw IllegalStateException(t("chat.offline"))
         val thumb = MeshPhoto.thumb(jpeg) ?: throw IllegalStateException(t("mesh.photo.fail"))
         val name = myName()

@@ -570,6 +570,7 @@ fun HostPanel(onBack: () -> Unit, mode: LicenseManager.Mode, now: Long) {
     var family by remember { mutableStateOf(prefs.getBoolean("family", false)) }
     var tab by remember { mutableStateOf(MainTab.CONVERSA) }
     var showSettings by remember { mutableStateOf(false) }
+    var showMeshRadar by remember { mutableStateOf(false) }
     val ifaces = remember(now) { NetUtils.localIfaces() }
     val internet = remember(now) { NetUtils.hasInternet(ctx) }
     val upstream = remember(now) { NetUtils.upstream(ctx) }
@@ -584,6 +585,11 @@ fun HostPanel(onBack: () -> Unit, mode: LicenseManager.Mode, now: Long) {
     val hsPass = remember {
         prefs.getString("hsPass", null) ?: NetUtils.randomDigits(8).also { prefs.edit().putString("hsPass", it).apply() }
     }
+    // O Android não deixa o app ler o nome/senha reais do hotspot do sistema (nem ligá-lo sozinho) —
+    // por isso só mostramos o QR depois que a pessoa confirma que configurou o hotspot com ESSE
+    // nome/senha (copiando-os pra tela de hotspot do Android) e já ligou. Sem essa confirmação, o
+    // QR seria uma aposta, não a rede de verdade.
+    var hsConfirmed by remember { mutableStateOf(prefs.getBoolean("hsConfirmed", false)) }
     // QR que já abre a tela de Wi‑Fi do Android pronta pra conectar (nome + senha preenchidos).
     val wifiQr: Bitmap = remember(hsName, hsPass) { QrUtils.make("WIFI:T:WPA;S:$hsName;P:$hsPass;;") }
 
@@ -610,15 +616,16 @@ fun HostPanel(onBack: () -> Unit, mode: LicenseManager.Mode, now: Long) {
                 when (tab) {
                     MainTab.CONVERSA -> if (running) Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
                         ChatSection(
-                            chat, true, t("chat.base"),
-                            onSend = { AppState.addChat(t("chat.base"), it) },
-                            onBuzz = { AppState.addChat(t("chat.base"), t("chat.buzz.text"), kind = "buzz") },
-                            onPhoto = { b, cap ->
+                            AppState.visibleTo(chat, "base"), true, t("chat.base"),
+                            onSend = { txt, to -> AppState.addChat(t("chat.base"), txt, to = to, fromId = "base") },
+                            onBuzz = { to -> AppState.addChat(t("chat.base"), t("chat.buzz.text"), kind = "buzz", to = to, fromId = "base") },
+                            onPhoto = { b, cap, to ->
                                 val pid = "p" + System.nanoTime().toString(36)
                                 AppState.photos[pid] = b
-                                AppState.addChat(t("chat.base"), cap, pid)
+                                AppState.addChat(t("chat.base"), cap, pid, to = to, fromId = "base")
                             },
                             loadPhoto = { AppState.photos[it] },
+                            peers = paired.map { p -> Peer(p.deviceId, views[p.deviceId]?.name ?: p.name, null, true) },
                         )
                     } else NotRunningPlaceholder(t("nav.network")) { tab = MainTab.REDE }
 
@@ -632,6 +639,12 @@ fun HostPanel(onBack: () -> Unit, mode: LicenseManager.Mode, now: Long) {
                             AppState.ringQueue[p.id] = true
                             toast(ctx, t("radar.sent", p.name))
                         })
+                        Spacer(Modifier.height(4.dp))
+                        OutlinedButton(onClick = { showMeshRadar = true }, modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp)) {
+                            Icon(Icons.Filled.Groups, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(8.dp))
+                            Text(t("achar.meshRadar"))
+                        }
                     } else NotRunningPlaceholder(t("nav.network")) { tab = MainTab.REDE }
 
                     MainTab.REDE -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
@@ -786,17 +799,35 @@ fun HostPanel(onBack: () -> Unit, mode: LicenseManager.Mode, now: Long) {
                         Section(t("tether.title"), icon = Icons.Filled.WifiTethering, step = 2) {
                             Text(t("tether.howto"), fontSize = 13.sp, color = Color.Gray)
                             Spacer(Modifier.height(8.dp))
-                            OutlinedButton(onClick = { openTether(ctx) }, modifier = Modifier.fillMaxWidth()) { Text(t("btn.openTether")) }
-                            Spacer(Modifier.height(8.dp))
                             Text(t("check.suggest"), fontSize = 12.sp, color = Color.Gray)
-                            Text(t("check.suggest.name", hsName), fontSize = 13.sp, fontFamily = FontFamily.Monospace)
-                            Text(t("check.suggest.pass", hsPass), fontSize = 13.sp, fontFamily = FontFamily.Monospace)
-                            TextButton(onClick = { clip.setText(AnnotatedString(hsPass)); toast(ctx, t("toast.copied")) }) { Text(t("btn.copyPass")) }
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(t("check.suggest.name", hsName), fontSize = 13.sp, fontFamily = FontFamily.Monospace, modifier = Modifier.weight(1f))
+                                TextButton(onClick = { clip.setText(AnnotatedString(hsName)); toast(ctx, t("toast.copied")) }) { Text(t("btn.copy")) }
+                            }
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(t("check.suggest.pass", hsPass), fontSize = 13.sp, fontFamily = FontFamily.Monospace, modifier = Modifier.weight(1f))
+                                TextButton(onClick = { clip.setText(AnnotatedString(hsPass)); toast(ctx, t("toast.copied")) }) { Text(t("btn.copy")) }
+                            }
+                            Spacer(Modifier.height(8.dp))
+                            OutlinedButton(onClick = { openTether(ctx) }, modifier = Modifier.fillMaxWidth()) { Text(t("btn.openTether")) }
                             Spacer(Modifier.height(10.dp))
-                            Text(t("tether.qr.hint"), fontSize = 13.sp, color = Color.Gray)
-                            Spacer(Modifier.height(6.dp))
-                            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                                Image(wifiQr.asImageBitmap(), contentDescription = "QR Wi-Fi", modifier = Modifier.size(200.dp))
+                            HorizontalDivider()
+                            Spacer(Modifier.height(10.dp))
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Switch(checked = hsConfirmed, onCheckedChange = { hsConfirmed = it; prefs.edit().putBoolean("hsConfirmed", it).apply() })
+                                Spacer(Modifier.width(10.dp))
+                                Text(t("tether.confirm"), Modifier.weight(1f), fontSize = 13.sp)
+                            }
+                            if (hsConfirmed) {
+                                Spacer(Modifier.height(10.dp))
+                                Text(t("tether.qr.hint"), fontSize = 13.sp, color = Color.Gray)
+                                Spacer(Modifier.height(6.dp))
+                                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                                    Image(wifiQr.asImageBitmap(), contentDescription = "QR Wi-Fi", modifier = Modifier.size(200.dp))
+                                }
+                            } else {
+                                Spacer(Modifier.height(6.dp))
+                                Text(t("tether.qr.needsConfirm"), fontSize = 12.sp, color = Color.Gray)
                             }
                         }
                         Spacer(Modifier.height(24.dp))
@@ -809,6 +840,7 @@ fun HostPanel(onBack: () -> Unit, mode: LicenseManager.Mode, now: Long) {
 
     risk?.let { a -> RiskDialog(onAccept = { risk = null; a() }, onCancel = { risk = null }) }
     confirm?.let { (msg, a) -> ConfirmDialog(msg, onOk = { confirm = null; a() }, onCancel = { confirm = null }) }
+    if (showMeshRadar) MeshRadarDialog(onClose = { showMeshRadar = false })
 }
 
 /** Tela de Configurações da Base: tudo que não é uso do dia a dia (malha, enviar o app,
@@ -1154,6 +1186,7 @@ fun ClientScreen(onBack: () -> Unit, onBrowser: () -> Unit) {
     var trafficRisk by remember { mutableStateOf(false) }
     var tab by remember { mutableStateOf(AppState.pendingClientTab ?: MainTab.CONVERSA) }
     var showSettings by remember { mutableStateOf(false) }
+    var showMeshRadar by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { AppState.pendingClientTab = null }
     var meshWanted by remember { mutableStateOf(prefs.getBoolean("meshWanted", false)) }
 
@@ -1244,10 +1277,11 @@ fun ClientScreen(onBack: () -> Unit, onBrowser: () -> Unit) {
                     MainTab.CONVERSA -> if (active) Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
                         ChatSection(
                             chat, connected || meshOn, ControlClient.deviceName,
-                            onSend = { txt -> bg { MeshManager.clientSend(txt) } },
-                            onBuzz = { bg { MeshManager.clientSend(t("chat.buzz.text"), "buzz") } },
-                            onPhoto = { b, cap -> bg { MeshManager.clientSendPhoto(b, cap) } },
+                            onSend = { txt, to -> bg { MeshManager.clientSend(txt, to = to) } },
+                            onBuzz = { to -> bg { MeshManager.clientSend(t("chat.buzz.text"), "buzz", to) } },
+                            onPhoto = { b, cap, to -> bg { MeshManager.clientSendPhoto(b, cap, to) } },
                             loadPhoto = { AppState.meshPhotos[it] ?: ControlClient.fetchPhoto(it) },
+                            peers = peers, basePeerId = "base", baseLabel = t("radar.base"),
                         )
                     } else NotRunningPlaceholder(t("nav.network")) { tab = MainTab.REDE }
 
@@ -1257,6 +1291,12 @@ fun ClientScreen(onBack: () -> Unit, onBrowser: () -> Unit) {
                             onRing = { p -> bg { ControlClient.sendRing(p.id) }; toast(ctx, t("radar.sent", p.name)) },
                             onRingBase = { bg { ControlClient.sendRing("base") }; toast(ctx, t("radar.sent", t("radar.base"))) },
                         )
+                        Spacer(Modifier.height(4.dp))
+                        OutlinedButton(onClick = { showMeshRadar = true }, modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp)) {
+                            Icon(Icons.Filled.Groups, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(8.dp))
+                            Text(t("achar.meshRadar"))
+                        }
                     } else NotRunningPlaceholder(t("nav.network")) { tab = MainTab.REDE }
 
                     MainTab.REDE -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
@@ -1357,14 +1397,14 @@ fun ClientScreen(onBack: () -> Unit, onBrowser: () -> Unit) {
                     Text(t("mesh.choice.desc"), fontSize = 14.sp)
                     Spacer(Modifier.height(12.dp))
                     Button(
-                        onClick = { choice = null; meshWanted = false; prefs.edit().putBoolean("meshWanted", false).apply(); proceed(s, true) },
-                        modifier = Modifier.fillMaxWidth(),
-                    ) { Text(t("mesh.choice.normal")) }
-                    Spacer(Modifier.height(8.dp))
-                    OutlinedButton(
                         onClick = { choice = null; meshWanted = true; prefs.edit().putBoolean("meshWanted", true).apply(); proceed(s, true); meshCtl.enable() },
                         modifier = Modifier.fillMaxWidth(),
                     ) { Text(t("mesh.choice.mesh")) }
+                    Spacer(Modifier.height(8.dp))
+                    OutlinedButton(
+                        onClick = { choice = null; meshWanted = false; prefs.edit().putBoolean("meshWanted", false).apply(); proceed(s, true) },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) { Text(t("mesh.choice.normal")) }
                     Spacer(Modifier.height(6.dp))
                     Text(t("mesh.choice.note"), fontSize = 12.sp, color = Color.Gray)
                 }
@@ -1385,6 +1425,7 @@ fun ClientScreen(onBack: () -> Unit, onBrowser: () -> Unit) {
             dismissButton = { TextButton(onClick = { trafficRisk = false }) { Text(t("btn.cancel")) } },
         )
     }
+    if (showMeshRadar) MeshRadarDialog(onClose = { showMeshRadar = false })
 }
 
 /** Tela de Configurações do Cliente: malha, apps permitidos, bateria, logs. */

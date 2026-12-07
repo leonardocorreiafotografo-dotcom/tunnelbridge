@@ -277,6 +277,69 @@ fun FindDialog(initial: MeshMember, onClose: () -> Unit) {
     )
 }
 
+// ------------------------------------------------------------------ radar da malha (aba Achar)
+
+/** Versão compacta do radar da malha, aberta a partir do botão na aba Achar — mesma lista de
+ * membros e o mesmo "Procurar" (seta + distância reais, sem nada simulado) de MeshSection,
+ * mas sem os ajustes de modo/limite de repetição (esses ficam só em Configurações). */
+@Composable
+fun MeshRadarDialog(onClose: () -> Unit) {
+    val on by AppState.meshOn.collectAsState()
+    val members by AppState.meshMembers.collectAsState()
+    val rssiMap by AppState.meshRssi.collectAsState()
+    val me by AppState.myLoc.collectAsState()
+    var find by remember { mutableStateOf<MeshMember?>(null) }
+    var tick by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(on) { while (on) { delay(2000); tick = System.currentTimeMillis() } }
+
+    AlertDialog(
+        onDismissRequest = onClose,
+        title = { Text(t("mesh.radar.title")) },
+        text = {
+            Column(Modifier.fillMaxWidth()) {
+                if (!on) {
+                    Text(t("mesh.radar.off"), fontSize = 13.sp, color = Color.Gray)
+                } else {
+                    val list = members.values.sortedWith(
+                        compareByDescending<MeshMember> { it.base }.thenBy { it.hops }.thenBy { it.name },
+                    )
+                    if (list.isEmpty()) Text(t("mesh.members.none"), fontSize = 13.sp, color = Color.Gray)
+                    list.take(20).forEach { m ->
+                        val age = tick - m.lastSeen
+                        val rssi = if (m.hops == 0 && m.tag.isNotEmpty() && age < 60_000) rssiMap[m.tag] else null
+                        val mine = me
+                        val ml = locOf(m)?.takeIf { tick - m.locAt < 10 * 60_000L }
+                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 4.dp)) {
+                            Box(Modifier.size(12.dp).background(if (age < 90_000) MGreen else Color.LightGray, CircleShape))
+                            Spacer(Modifier.width(8.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text((if (m.base) "🏠 " else animal(m.name) + " ") + m.name, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                                val line = buildString {
+                                    append(
+                                        when {
+                                            rssi != null -> "${bars(bleLevel(rssi))} ${t("mesh.l${bleLevel(rssi)}")}"
+                                            m.hops == 0 -> t("mesh.direct")
+                                            else -> t("mesh.hops", m.hops)
+                                        },
+                                    )
+                                    if (mine != null && ml != null) append(" · 📍 ${fmtDist(mine.distanceTo(ml))}")
+                                    else if (ml != null) append(" · 📍")
+                                }
+                                Text(line, fontSize = 12.sp, color = Color.Gray)
+                            }
+                            OutlinedButton(onClick = { find = m }, contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 10.dp)) {
+                                Text(t("mesh.find"), fontSize = 12.sp)
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onClose) { Text(t("btn.close")) } },
+    )
+    find?.let { FindDialog(it) { find = null } }
+}
+
 // ------------------------------------------------------------------ seção da malha
 
 @Composable
