@@ -62,6 +62,8 @@ class MeshTransport(private val ctx: Context) {
         /** Reinicia a busca de tempos em tempos: o Android rebaixa buscas muito longas e às vezes a para sem avisar. */
         private const val SCAN_REFRESH_MS = 5 * 60_000L
         private const val RETRY_MS = 4000L
+        /** O Android ignora (sem avisar) quem inicia busca mais de 5 vezes em 30 s: nunca reiniciamos antes disso. */
+        private const val SCAN_MIN_GAP_MS = 8000L
     }
 
     private class Nb(var rssi: Double, var tag: String, var seen: Long) {
@@ -152,7 +154,10 @@ class MeshTransport(private val ctx: Context) {
         if (!running) return
         h.post {
             if (force || !isOnline()) { teardown(); if (bluetoothOn()) bringUp() }
-            else { restartScan(); if (!advOk && !advUnsupported) advertise() }
+            else {
+                if (System.currentTimeMillis() - scanStartedAt > 30_000L) restartScan()
+                if (!advOk && !advUnsupported) advertise()
+            }
             publishOnline()
         }
     }
@@ -438,7 +443,7 @@ class MeshTransport(private val ctx: Context) {
             if (up) {
                 // Vigia: se o Android recusou alguma parte, tenta de novo em vez de ficar "no ar" sem funcionar.
                 if (server == null || (!gattOk && now - upAt > RETRY_MS)) { teardown(); bringUp() }
-                if (!scanOk && now - scanStartedAt > RETRY_MS) restartScan()
+                if (!scanOk && now - scanStartedAt > SCAN_MIN_GAP_MS) restartScan()
                 else if (now - scanStartedAt > SCAN_REFRESH_MS) restartScan()
                 if (!advOk && !advUnsupported && now - advTriedAt > RETRY_MS) advertise()
             }
