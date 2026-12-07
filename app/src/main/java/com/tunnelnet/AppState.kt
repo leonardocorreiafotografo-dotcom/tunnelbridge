@@ -69,6 +69,8 @@ object AppState {
     val meshNeighbors = MutableStateFlow(0)
     val meshStats = MutableStateFlow(MeshStats())
     val meshError = MutableStateFlow<String?>(null)
+    /** Verdadeiro só quando o Bluetooth está ligado e a malha está de fato buscando e recebendo. */
+    val meshOnline = MutableStateFlow(false)
     val anonPeers = MutableStateFlow<Map<String, AnonPeer>>(emptyMap())
     /** Mensagens recebidas só pela malha (aparelho B sem Wi-Fi da Base). */
     val meshChat = MutableStateFlow<List<ChatMsg>>(emptyList())

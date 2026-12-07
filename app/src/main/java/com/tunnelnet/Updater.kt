@@ -92,6 +92,18 @@ object Updater {
         }
     }
 
+    /** Checagem em segundo plano (malha ligada): se houver versão nova, avisa com uma notificação, uma vez por versão. */
+    fun backgroundCheck(ctx: Context) {
+        try {
+            val p = ctx.getSharedPreferences("tb", Context.MODE_PRIVATE)
+            val v = VersionCheck.parse(String(get(VERSION_URL, 4096), Charsets.UTF_8)) ?: return
+            if (!VersionCheck.isNewer(v.first, localCode(ctx))) return
+            if (p.getInt("updNotified", 0) == v.first) return
+            p.edit().putInt("updNotified", v.first).putLong("updCheck", 0L).apply()
+            Notif.alert(ctx, t("upd.notif.title"), t("upd.notif.body", v.second))
+        } catch (_: Exception) { }
+    }
+
     /** Baixa o APK novo e confere se é nosso (mesma assinatura). Chamar fora da thread principal. */
     fun download(ctx: Context) {
         val av = state.value as? State.Available ?: return
@@ -194,7 +206,7 @@ class RestartReceiver : BroadcastReceiver() {
     companion object {
         fun restore(ctx: Context) {
             val p = ctx.getSharedPreferences("tb", Context.MODE_PRIVATE)
-            if (!p.getBoolean("onboarded", false) || !Group.has()) return
+            if (!p.getBoolean("onboarded", false)) return
             if (com.tunnelnet.mesh.MeshManager.wantedOn() && MeshPerms.btMissing(ctx).isEmpty() && !com.tunnelnet.mesh.MeshManager.isActive()) {
                 MeshService.start(ctx, "client")
             }

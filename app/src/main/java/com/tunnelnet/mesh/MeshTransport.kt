@@ -21,7 +21,10 @@ import android.bluetooth.le.ScanCallback
 import android.bluetooth.le.ScanFilter
 import android.bluetooth.le.ScanResult
 import android.bluetooth.le.ScanSettings
+import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.os.Handler
 import android.os.HandlerThread
 import android.os.ParcelUuid
@@ -54,6 +57,11 @@ class MeshTransport(private val ctx: Context) {
         private const val TAG_ROTATE_MS = 10 * 60_000L
         private const val TICK_MS = 1500L
         private const val CONNECT_TIMEOUT_MS = 20_000L
+        /** Depois que o Bluetooth religa, o Android leva um instante para aceitar busca e anúncio BLE. */
+        private const val BT_SETTLE_MS = 1200L
+        /** Reinicia a busca de tempos em tempos: o Android rebaixa buscas muito longas e às vezes a para sem avisar. */
+        private const val SCAN_REFRESH_MS = 5 * 60_000L
+        private const val RETRY_MS = 4000L
     }
 
     private class Nb(var rssi: Double, var tag: String, var seen: Long) {
@@ -101,6 +109,16 @@ class MeshTransport(private val ctx: Context) {
     @Volatile private var running = false
     @Volatile private var up = false
     @Volatile private var busy = false
+    // Saúde real de cada parte: "up" só diz que tentamos subir; estes dizem se o Android aceitou.
+    @Volatile private var scanOk = false
+    @Volatile private var advOk = false
+    @Volatile private var advUnsupported = false
+    @Volatile private var gattOk = false
+    private var scanStartedAt = 0L
+    private var advTriedAt = 0L
+    private var upAt = 0L
+    private var btOnAt = 0L
+    private var receiverOn = false
     private var tagSince = 0L
     private var current: Conn? = null
 
@@ -109,15 +127,61 @@ class MeshTransport(private val ctx: Context) {
     fun start() {
         if (running) return
         running = true
+        try {
+            androidx.core.content.ContextCompat.registerReceiver(
+                ctx, btReceiver, IntentFilter(BluetoothAdapter.ACTION_STATE_CHANGED),
+                androidx.core.content.ContextCompat.RECEIVER_EXPORTED,
+            )
+            receiverOn = true
+        } catch (e: Exception) { AppState.log("mesh: receiver ${e.message}") }
         h.post { tick() }
     }
 
     fun stop() {
         running = false
+        if (receiverOn) { try { ctx.unregisterReceiver(btReceiver) } catch (_: Exception) { }; receiverOn = false }
         h.post {
             teardown()
             AppState.meshRssi.value = emptyMap()
+            publishOnline()
         }
+    }
+
+    /** Derruba e sobe de novo tudo (busca, anúncio, servidor). Usado ao voltar para o app se algo não estiver no ar. */
+    fun refresh(force: Boolean = false) {
+        if (!running) return
+        h.post {
+            if (force || !isOnline()) { teardown(); if (bluetoothOn()) bringUp() }
+            else { restartScan(); if (!advOk && !advUnsupported) advertise() }
+            publishOnline()
+        }
+    }
+
+    /** Bluetooth desligou/ligou: reage na hora, sem esperar o ciclo. */
+    private val btReceiver = object : BroadcastReceiver() {
+        override fun onReceive(c: Context, i: Intent) {
+            when (i.getIntExtra(BluetoothAdapter.EXTRA_STATE, -1)) {
+                BluetoothAdapter.STATE_TURNING_OFF, BluetoothAdapter.STATE_OFF -> h.post {
+                    teardown(); AppState.meshError.value = "bt.off"; publishOnline()
+                }
+                BluetoothAdapter.STATE_ON -> {
+                    btOnAt = System.currentTimeMillis()
+                    h.postDelayed({
+                        if (running && bluetoothOn()) {
+                            teardown(); bringUp(); publishOnline()
+                            AppState.log("mesh: Bluetooth religado, malha de volta")
+                        }
+                    }, BT_SETTLE_MS)
+                }
+            }
+        }
+    }
+
+    /** Online de verdade: Bluetooth ligado, servidor aceito pelo Android e busca rodando. */
+    fun isOnline(): Boolean = running && up && gattOk && scanOk && adapter?.isEnabled == true
+
+    private fun publishOnline() {
+        AppState.meshOnline.value = isOnline()
     }
 
     fun kick() { if (running) h.post { connectNext(); pushToAllSubs() } }
@@ -125,7 +189,7 @@ class MeshTransport(private val ctx: Context) {
     private fun bluetoothOn(): Boolean {
         val bm = ctx.getSystemService(Context.BLUETOOTH_SERVICE) as? BluetoothManager
         adapter = bm?.adapter
-        return adapter?.isEnabled == true
+        return adapter?.isEnabled == true && adapter?.state == BluetoothAdapter.STATE_ON
     }
 
     private fun bringUp() {
@@ -152,8 +216,9 @@ class MeshTransport(private val ctx: Context) {
             )
             svc.addCharacteristic(tx)
             txChar = tx
-            srv.addService(svc)
+            gattOk = false
             server = srv
+            if (!srv.addService(svc)) { AppState.log("mesh: serviço GATT recusado"); try { srv.close() } catch (_: Exception) { }; server = null; return }
         } catch (e: Exception) {
             AppState.log("mesh: gatt ${e.message}")
             AppState.meshError.value = "ble.nogatt"
@@ -162,19 +227,36 @@ class MeshTransport(private val ctx: Context) {
         advertiser = ad.bluetoothLeAdvertiser
         scanner = ad.bluetoothLeScanner
         if (advertiser == null) AppState.meshError.value = "ble.noadv" else AppState.meshError.value = null
+        advUnsupported = advertiser == null
         advertise()
+        up = true
+        upAt = System.currentTimeMillis()
+        startScan()
+        // voltou: anuncia presença já, para os outros nos verem sem esperar o ciclo
+        MeshManager.onLinkUp()
+    }
+
+    private fun startScan() {
+        val sc = scanner ?: adapter?.bluetoothLeScanner?.also { scanner = it } ?: run { scanOk = false; return }
+        scanStartedAt = System.currentTimeMillis()
         try {
             val filter = ScanFilter.Builder().setServiceUuid(ParcelUuid(SERVICE)).build()
             val st = ScanSettings.Builder().setScanMode(ScanSettings.SCAN_MODE_BALANCED).build()
-            scanner?.startScan(listOf(filter), st, scanCb)
+            sc.startScan(listOf(filter), st, scanCb)
+            scanOk = true // se o Android recusar, onScanFailed põe false e o ciclo tenta de novo
         } catch (e: Exception) {
+            scanOk = false
             AppState.log("mesh: scan ${e.message}")
         }
-        up = true
+    }
+
+    private fun restartScan() {
+        try { scanner?.stopScan(scanCb) } catch (_: Exception) { }
+        startScan()
     }
 
     private fun teardown() {
-        up = false
+        up = false; scanOk = false; advOk = false; gattOk = false
         try { scanner?.stopScan(scanCb) } catch (_: Exception) { }
         try { advertiser?.stopAdvertising(advCb) } catch (_: Exception) { }
         try { current?.gatt?.disconnect(); current?.gatt?.close() } catch (_: Exception) { }
@@ -205,13 +287,18 @@ class MeshTransport(private val ctx: Context) {
         val data = AdvertiseData.Builder().setIncludeDeviceName(false)
             .addServiceUuid(ParcelUuid(SERVICE))
             .addManufacturerData(MFR_ID, tagBytes()).build()
-        try { adv.startAdvertising(settings, data, advCb) } catch (e: Exception) { AppState.log("mesh: adv ${e.message}") }
+        advTriedAt = System.currentTimeMillis()
+        try { adv.startAdvertising(settings, data, advCb) } catch (e: Exception) { advOk = false; AppState.log("mesh: adv ${e.message}") }
     }
 
     private val advCb = object : AdvertiseCallback() {
+        override fun onStartSuccess(settingsInEffect: AdvertiseSettings?) { advOk = true }
         override fun onStartFailure(errorCode: Int) {
+            advOk = false
             AppState.log("mesh: anúncio falhou ($errorCode)")
-            if (errorCode == ADVERTISE_FAILED_FEATURE_UNSUPPORTED) AppState.meshError.value = "ble.noadv"
+            if (errorCode == ADVERTISE_FAILED_FEATURE_UNSUPPORTED) { advUnsupported = true; AppState.meshError.value = "ble.noadv" }
+            // ALREADY_STARTED (3) quer dizer que já está anunciando
+            if (errorCode == ADVERTISE_FAILED_ALREADY_STARTED) advOk = true
         }
     }
 
@@ -231,12 +318,19 @@ class MeshTransport(private val ctx: Context) {
 
         override fun onScanFailed(errorCode: Int) {
             AppState.log("mesh: busca falhou ($errorCode)")
+            // ALREADY_STARTED (1) não é falha real
+            if (errorCode != SCAN_FAILED_ALREADY_STARTED) scanOk = false
         }
     }
 
     // ------------------------------------------------------------ servidor GATT (recebe e NOTIFICA de volta)
 
     private val serverCb = object : BluetoothGattServerCallback() {
+        override fun onServiceAdded(status: Int, service: BluetoothGattService?) {
+            gattOk = status == BluetoothGatt.GATT_SUCCESS
+            if (!gattOk) AppState.log("mesh: serviço GATT falhou ($status)")
+        }
+
         override fun onConnectionStateChange(device: BluetoothDevice, status: Int, newState: Int) {
             if (newState == BluetoothProfile.STATE_DISCONNECTED) {
                 serverReaders.remove(device.address); recvBytes.remove(device.address); subs.remove(device.address)
@@ -336,11 +430,20 @@ class MeshTransport(private val ctx: Context) {
         if (!running) return
         try {
             val on = bluetoothOn()
-            if (on && !up) bringUp()
-            if (!on && up) { teardown(); AppState.meshError.value = "bt.off" }
+            val now = System.currentTimeMillis()
+            if (on && !up && now - btOnAt > BT_SETTLE_MS) bringUp()
+            if (!on && up) teardown()
             if (!on) AppState.meshError.value = "bt.off"
+            else if (AppState.meshError.value == "bt.off") AppState.meshError.value = null
             if (up) {
-                val now = System.currentTimeMillis()
+                // Vigia: se o Android recusou alguma parte, tenta de novo em vez de ficar "no ar" sem funcionar.
+                if (server == null || (!gattOk && now - upAt > RETRY_MS)) { teardown(); bringUp() }
+                if (!scanOk && now - scanStartedAt > RETRY_MS) restartScan()
+                else if (now - scanStartedAt > SCAN_REFRESH_MS) restartScan()
+                if (!advOk && !advUnsupported && now - advTriedAt > RETRY_MS) advertise()
+            }
+            publishOnline()
+            if (up) {
                 if (now - tagSince > TAG_ROTATE_MS) { newTag(); advertise(); MeshManager.presenceNow() }
                 nbs.entries.removeAll { now - it.value.seen > 30_000 }
                 sent.keys.removeAll { it !in nbs.keys }

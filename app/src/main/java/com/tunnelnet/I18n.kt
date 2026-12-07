@@ -51,7 +51,7 @@ object I18n {
 
     private val PT: Map<String, String> = HashMap<String, String>().apply { pt0(this); pt1(this); pt2(this); pt3(this); pt4(this); pt5(this); pt6(this); pt7(this); pt8(this); }
     private fun pt0(m: HashMap<String, String>) {
-        m["achar.meshRadar"] = "Radar da Malha Repetidora"
+        m["achar.meshRadar"] = "Radar da Malha de Rede pública"
         m["adv.hide"] = "⚙ Ocultar opções avançadas ▲"
         m["adv.show"] = "⚙ Opções avançadas ▼"
         m["ago.h"] = "há {0} h"
@@ -160,7 +160,7 @@ object I18n {
         m["chat.private.to"] = "privado p/ {0}"
         m["chat.send"] = "Enviar"
         m["chat.tab.group"] = "Meu grupo"
-        m["chat.tab.mesh"] = "Malha"
+        m["chat.tab.mesh"] = "Malha de Rede pública"
         m["chat.target.group"] = "👥 Grupo"
         m["chat.target.to"] = "Só para {0}"
         m["chat.throttle"] = "Calma lá: espere {0}s ou a resposta da outra pessoa pra mandar mais."
@@ -466,7 +466,7 @@ object I18n {
         m["mesh.radar.note"] = "Na malha pública não vai GPS nem nome: a distância é estimada pelo sinal Bluetooth (e por quantos aparelhos a mensagem passou). A posição de cada ponto no desenho é só ilustrativa."
         m["mesh.radar.off"] = "A malha Bluetooth está desligada. Ative em Configurações para ver e localizar quem está na malha."
         m["mesh.radar.relayed"] = "repassado"
-        m["mesh.radar.title"] = "Malha Repetidora"
+        m["mesh.radar.title"] = "Malha de Rede pública"
         m["mesh.relay.always"] = "Sempre"
         m["mesh.relay.charging"] = "Só carregando"
         m["mesh.relay.desc"] = "A malha só funciona porque cada aparelho repassa pacotes cifrados dos outros. Você não lê nada e nenhuma internet passa por aqui."
@@ -494,6 +494,9 @@ object I18n {
         m["net.connect"] = "Conectar na internet de {0}"
         m["net.free"] = "Usar a internet da Base é grátis para os membros."
         m["net.noBase"] = "Nenhuma Base ativa vista no grupo agora. Se você já está no Wi-Fi dela, toque em Procurar."
+        m["net.offline"] = "Offline"
+        m["net.online"] = "Online"
+        m["net.online.n"] = "Online · {0}"
         m["net.openWifi"] = "Abrir o Wi-Fi do celular"
         m["net.planReady"] = "Plano ativo! Agora toque em Ser a Base do grupo."
         m["net.search"] = "Procurar a Base nesta rede"
@@ -525,6 +528,7 @@ object I18n {
         m["ob.lang.title"] = "Idioma / Language / Idioma"
         m["ob.nick.desc"] = "É assim que o grupo vai ver você no chat e no radar."
         m["ob.nick.title"] = "Seu nome no grupo"
+        m["ob.req.allOk"] = "Tudo ligado! Toque em Avançar."
         m["ob.req.allow"] = "Permitir e ligar tudo"
         m["ob.req.bt"] = "Bluetooth"
         m["ob.req.bt.d"] = "Para as conversas do grupo e da malha, mesmo sem internet."
@@ -532,17 +536,18 @@ object I18n {
         m["ob.req.gps"] = "Localização (GPS)"
         m["ob.req.gps.d"] = "Só para os membros do seu grupo verem a distância e a direção até você (cifrado)."
         m["ob.req.later"] = "Continuar mesmo assim"
-        m["ob.req.mesh"] = "Malha do app"
+        m["ob.req.mesh"] = "Malha de Rede pública"
         m["ob.req.mesh.d"] = "Celulares com o app repassam mensagens cifradas uns dos outros e aumentam o alcance."
+        m["ob.req.next"] = "Avançar"
         m["ob.req.notif"] = "Notificações"
         m["ob.req.notif.d"] = "Para avisar mensagens, chamar atenção e tocar aparelho."
+    }
+    private fun pt6(m: HashMap<String, String>) {
         m["ob.req.skipWarn"] = "Algumas funções não vão funcionar até você permitir em Ajustes."
         m["ob.req.title"] = "Funções essenciais"
         m["ob.start"] = "Começar"
         m["ob.tagline"] = "Seu grupo conectado: conversa, radar e internet compartilhada"
         m["ob.what.1"] = "Crie um grupo ou entre num pelo QR Code. Todos são membros, com as mesmas funções."
-    }
-    private fun pt6(m: HashMap<String, String>) {
         m["ob.what.2"] = "Converse com o grupo e em privado, mesmo sem internet, pelo Bluetooth."
         m["ob.what.3"] = "Veja no radar a distância e a direção de cada membro."
         m["ob.what.4"] = "Qualquer membro pode ser a Base e compartilhar a internet com até 3 do grupo."
@@ -599,7 +604,7 @@ object I18n {
         m["radar.sent"] = "Pedido enviado: {0} vai tocar."
         m["radar.straight"] = "em linha reta"
         m["radar.tab.group"] = "Meu grupo"
-        m["radar.tab.mesh"] = "Malha"
+        m["radar.tab.mesh"] = "Malha de Rede pública"
         m["radar.title"] = "Radar de aproximação"
         m["radar.weakgps"] = "Sinal de GPS fraco agora: a precisão está baixa. Em céu aberto melhora."
         m["risk.accept"] = "Aceito os riscos"
@@ -618,13 +623,13 @@ object I18n {
         m["set.group.other"] = "Entrar em outro"
         m["set.group.rename"] = "Renomear"
         m["set.group.rename.d"] = "O nome novo aparece para quem entrar pelo QR a partir de agora."
+    }
+    private fun pt7(m: HashMap<String, String>) {
         m["set.loc"] = "Localização para o grupo"
         m["set.loc.d"] = "Só o seu grupo vê (cifrado)."
         m["set.loc.warn"] = "Sem a localização, o grupo não vê sua distância nem a direção até você no radar, e você não vê a deles."
         m["set.mesh"] = "Malha Bluetooth"
         m["set.mesh.d"] = "Conversa e radar do grupo sem internet; ajuda a repassar mensagens."
-    }
-    private fun pt7(m: HashMap<String, String>) {
         m["set.mesh.warn"] = "Sem a malha você para de receber as conversas do grupo e o radar fora do Wi-Fi da Base."
         m["set.off.keep"] = "Manter ligado"
         m["set.off.ok"] = "Desligar mesmo assim"
@@ -671,7 +676,15 @@ object I18n {
         m["social.off.hint"] = "Desligado. Ninguém vê você nem você vê ninguém aqui até ligar."
         m["social.privacy"] = "Separado do seu grupo: usa um apelido à parte, não o nome/posição do seu grupo. Qualquer pessoa com o app pode ler o mural e as conversas privadas daqui (não é uma malha cifrada por grupo como o chat normal)."
         m["social.private.list"] = "Conversas privadas"
-        m["social.title"] = "Conhecer gente na malha"
+        m["social.title"] = "Malha de Rede pública"
+        m["solo.btn"] = "Continuar sem grupo"
+        m["solo.desc"] = "Entre no app como membro avulso e converse pela Malha de Rede pública com quem estiver por perto. Você pode entrar ou criar um grupo depois, quando quiser."
+        m["solo.net.desc"] = "Compartilhar ou usar a internet de uma Base é feito dentro de um grupo. Entre em um grupo pelo QR Code ou crie o seu."
+        m["solo.net.title"] = "Internet do grupo"
+        m["solo.sub"] = "Membro avulso (sem grupo)"
+        m["solo.tab.desc"] = "Como membro avulso, você usa a Malha de Rede pública (aba ao lado). Para o chat e o radar do grupo, leia o QR Code de um grupo ou crie o seu."
+        m["solo.tab.title"] = "Você está sem grupo"
+        m["solo.title"] = "Usar sem grupo (avulso)"
         m["step.battery.no"] = "Liberar o app da otimização de bateria"
         m["step.battery.ok"] = "Bateria liberada para o app"
         m["step.btusb.hint"] = "Só se não puder usar o hotspot Wi-Fi."
@@ -692,6 +705,8 @@ object I18n {
         m["step.plan.hint"] = "Vá em Licença na tela inicial."
         m["step.plan.no"] = "Ativar licença ou iniciar o teste"
         m["step.plan.ok"] = "Plano ativo (licença ou teste)"
+    }
+    private fun pt8(m: HashMap<String, String>) {
         m["step.ready"] = "✔ Tudo o que é necessário está pronto."
         m["step.req"] = "Necessário"
         m["step.share.hint"] = "Use a seção \"Enviar o app\" mais abaixo."
@@ -705,8 +720,6 @@ object I18n {
         m["tether.confirm"] = "Já configurei e liguei o hotspot da Base com esse nome e senha"
         m["tether.howto"] = "O Android não deixa o app ligar o hotspot sozinho, então: copie o nome e a senha abaixo, abra a tela de hotspot do Android (botão abaixo) e cole os dois lá, no nome e senha da rede. Depois ligue o hotspot por lá."
         m["tether.qr.hint"] = "Mostre este QR Code pro outro aparelho — a câmera já abre a opção de entrar direto nessa rede, sem digitar nada:"
-    }
-    private fun pt8(m: HashMap<String, String>) {
         m["tether.qr.needsConfirm"] = "O QR Code só aparece depois dessa confirmação — sem ela, ele poderia mostrar uma rede que não existe de verdade."
         m["tether.title"] = "Hotspot e rede"
         m["time.dhm"] = "{0} d {1} h {2} min"
@@ -740,6 +753,8 @@ object I18n {
         m["upd.failed"] = "Não deu para verificar agora ({0})."
         m["upd.install"] = "Instalar agora"
         m["upd.later"] = "Depois"
+        m["upd.notif.body"] = "A versão {0} está disponível. Toque para abrir o app e atualizar; seu grupo e suas conversas continuam."
+        m["upd.notif.title"] = "Nova versão do TunnelBox"
         m["upd.perm.body"] = "Para instalar a atualização, permita que o TunnelBox instale apps (só precisa uma vez). Depois volte e toque em Instalar."
         m["upd.perm.btn"] = "Permitir"
         m["upd.ready"] = "Versão {0} baixada, pronta para instalar."
@@ -758,7 +773,7 @@ object I18n {
     }
     private val EN: Map<String, String> = HashMap<String, String>().apply { en0(this); en1(this); en2(this); en3(this); en4(this); en5(this); en6(this); en7(this); en8(this); }
     private fun en0(m: HashMap<String, String>) {
-        m["achar.meshRadar"] = "Repeater mesh radar"
+        m["achar.meshRadar"] = "Public network mesh radar"
         m["adv.hide"] = "⚙ Hide advanced options ▲"
         m["adv.show"] = "⚙ Advanced options ▼"
         m["ago.h"] = "{0} h ago"
@@ -867,7 +882,7 @@ object I18n {
         m["chat.private.to"] = "private to {0}"
         m["chat.send"] = "Send"
         m["chat.tab.group"] = "My group"
-        m["chat.tab.mesh"] = "Mesh"
+        m["chat.tab.mesh"] = "Public network mesh"
         m["chat.target.group"] = "👥 Group"
         m["chat.target.to"] = "Only to {0}"
         m["chat.throttle"] = "Easy there: wait {0}s or for the other person's reply to send more."
@@ -1173,7 +1188,7 @@ object I18n {
         m["mesh.radar.note"] = "No GPS or names travel on the public mesh: distance is estimated from the Bluetooth signal (and how many phones the message passed through). Each dot's position in the drawing is only illustrative."
         m["mesh.radar.off"] = "The Bluetooth mesh is off. Turn it on in Settings to see and find who's in the mesh."
         m["mesh.radar.relayed"] = "relayed"
-        m["mesh.radar.title"] = "Repeater mesh"
+        m["mesh.radar.title"] = "Public network mesh"
         m["mesh.relay.always"] = "Always"
         m["mesh.relay.charging"] = "Only when charging"
         m["mesh.relay.desc"] = "The mesh works because each device relays others' encrypted packets. You read nothing and no internet passes through here."
@@ -1201,6 +1216,9 @@ object I18n {
         m["net.connect"] = "Connect to {0}'s internet"
         m["net.free"] = "Using the Base's internet is free for members."
         m["net.noBase"] = "No active Base seen in the group right now. If you're already on its Wi-Fi, tap Search."
+        m["net.offline"] = "Offline"
+        m["net.online"] = "Online"
+        m["net.online.n"] = "Online · {0}"
         m["net.openWifi"] = "Open phone Wi-Fi"
         m["net.planReady"] = "Plan active! Now tap Be the group's Base."
         m["net.search"] = "Search for the Base on this network"
@@ -1232,6 +1250,7 @@ object I18n {
         m["ob.lang.title"] = "Idioma / Language / Idioma"
         m["ob.nick.desc"] = "This is how the group will see you in the chat and radar."
         m["ob.nick.title"] = "Your name in the group"
+        m["ob.req.allOk"] = "All set! Tap Next."
         m["ob.req.allow"] = "Allow and turn everything on"
         m["ob.req.bt"] = "Bluetooth"
         m["ob.req.bt.d"] = "For group and mesh chats, even without internet."
@@ -1239,17 +1258,18 @@ object I18n {
         m["ob.req.gps"] = "Location (GPS)"
         m["ob.req.gps.d"] = "Only for members of your group to see distance and direction to you (encrypted)."
         m["ob.req.later"] = "Continue anyway"
-        m["ob.req.mesh"] = "App mesh"
+        m["ob.req.mesh"] = "Public network mesh"
         m["ob.req.mesh.d"] = "Phones with the app relay each other's encrypted messages and extend the range."
+        m["ob.req.next"] = "Next"
         m["ob.req.notif"] = "Notifications"
         m["ob.req.notif.d"] = "To alert messages, attention calls and ringing."
+    }
+    private fun en6(m: HashMap<String, String>) {
         m["ob.req.skipWarn"] = "Some features won't work until you allow them in Settings."
         m["ob.req.title"] = "Essential features"
         m["ob.start"] = "Start"
         m["ob.tagline"] = "Your group connected: chat, radar and shared internet"
         m["ob.what.1"] = "Create a group or join one by QR Code. Everyone is a member, with the same features."
-    }
-    private fun en6(m: HashMap<String, String>) {
         m["ob.what.2"] = "Chat with the group and privately, even without internet, via Bluetooth."
         m["ob.what.3"] = "See each member's distance and direction on the radar."
         m["ob.what.4"] = "Any member can be the Base and share internet with up to 3 in the group."
@@ -1306,7 +1326,7 @@ object I18n {
         m["radar.sent"] = "Request sent: {0} will ring."
         m["radar.straight"] = "in a straight line"
         m["radar.tab.group"] = "My group"
-        m["radar.tab.mesh"] = "Mesh"
+        m["radar.tab.mesh"] = "Public network mesh"
         m["radar.title"] = "Proximity radar"
         m["radar.weakgps"] = "Weak GPS signal now: accuracy is low. It improves under open sky."
         m["risk.accept"] = "I accept the risks"
@@ -1325,13 +1345,13 @@ object I18n {
         m["set.group.other"] = "Join another"
         m["set.group.rename"] = "Rename"
         m["set.group.rename.d"] = "The new name shows for whoever joins by QR from now on."
+    }
+    private fun en7(m: HashMap<String, String>) {
         m["set.loc"] = "Location for the group"
         m["set.loc.d"] = "Only your group sees it (encrypted)."
         m["set.loc.warn"] = "Without location, the group can't see your distance or direction on the radar, and you can't see theirs."
         m["set.mesh"] = "Bluetooth mesh"
         m["set.mesh.d"] = "Group chat and radar without internet; helps relay messages."
-    }
-    private fun en7(m: HashMap<String, String>) {
         m["set.mesh.warn"] = "Without the mesh you stop receiving group chats and radar outside the Base's Wi-Fi."
         m["set.off.keep"] = "Keep on"
         m["set.off.ok"] = "Turn off anyway"
@@ -1378,7 +1398,15 @@ object I18n {
         m["social.off.hint"] = "Off. Nobody sees you and you see nobody here until you turn it on."
         m["social.privacy"] = "Separate from your group: uses a different handle, not your group's name/location. Anyone with the app can read the mural and the private chats here (it isn't encrypted per-group like normal chat)."
         m["social.private.list"] = "Private chats"
-        m["social.title"] = "Meet people in the mesh"
+        m["social.title"] = "Public network mesh"
+        m["solo.btn"] = "Continue without a group"
+        m["solo.desc"] = "Use the app as a standalone member and chat on the Public network mesh with anyone nearby. You can join or create a group later, whenever you want."
+        m["solo.net.desc"] = "Sharing or using a Base's internet happens inside a group. Join a group with its QR Code or create your own."
+        m["solo.net.title"] = "Group internet"
+        m["solo.sub"] = "Standalone member (no group)"
+        m["solo.tab.desc"] = "As a standalone member you use the Public network mesh (next tab). For group chat and radar, scan a group's QR Code or create your own."
+        m["solo.tab.title"] = "You have no group"
+        m["solo.title"] = "Use without a group (standalone)"
         m["step.battery.no"] = "Exempt the app from battery optimization"
         m["step.battery.ok"] = "Battery optimization off for the app"
         m["step.btusb.hint"] = "Only if you can't use the Wi-Fi hotspot."
@@ -1399,6 +1427,8 @@ object I18n {
         m["step.plan.hint"] = "Open License on the home screen."
         m["step.plan.no"] = "Activate a license or start the trial"
         m["step.plan.ok"] = "Plan active (license or trial)"
+    }
+    private fun en8(m: HashMap<String, String>) {
         m["step.ready"] = "✔ Everything required is ready."
         m["step.req"] = "Required"
         m["step.share.hint"] = "Use the \"Share the app\" section below."
@@ -1412,8 +1442,6 @@ object I18n {
         m["tether.confirm"] = "I've already set up and turned on the Base's hotspot with this name and password"
         m["tether.howto"] = "Android doesn't let the app turn the hotspot on by itself, so: copy the name and password below, open Android's hotspot screen (button below) and paste both there, as the network's name and password. Then turn the hotspot on from there."
         m["tether.qr.hint"] = "Show this QR code to the other device — the camera will offer to join this network directly, no typing needed:"
-    }
-    private fun en8(m: HashMap<String, String>) {
         m["tether.qr.needsConfirm"] = "The QR code only appears after this confirmation — without it, it could show a network that doesn't really exist."
         m["tether.title"] = "Hotspot and network"
         m["time.dhm"] = "{0} d {1} h {2} min"
@@ -1447,6 +1475,8 @@ object I18n {
         m["upd.failed"] = "Couldn't check right now ({0})."
         m["upd.install"] = "Install now"
         m["upd.later"] = "Later"
+        m["upd.notif.body"] = "Version {0} is available. Tap to open the app and update; your group and chats are kept."
+        m["upd.notif.title"] = "New TunnelBox version"
         m["upd.perm.body"] = "To install the update, allow TunnelBox to install apps (only once). Then come back and tap Install."
         m["upd.perm.btn"] = "Allow"
         m["upd.ready"] = "Version {0} downloaded, ready to install."
@@ -1465,7 +1495,7 @@ object I18n {
     }
     private val ES: Map<String, String> = HashMap<String, String>().apply { es0(this); es1(this); es2(this); es3(this); es4(this); es5(this); es6(this); es7(this); es8(this); }
     private fun es0(m: HashMap<String, String>) {
-        m["achar.meshRadar"] = "Radar de la Malla Repetidora"
+        m["achar.meshRadar"] = "Radar de la Malla de red pública"
         m["adv.hide"] = "⚙ Ocultar opciones avanzadas ▲"
         m["adv.show"] = "⚙ Opciones avanzadas ▼"
         m["ago.h"] = "hace {0} h"
@@ -1574,7 +1604,7 @@ object I18n {
         m["chat.private.to"] = "privado p/ {0}"
         m["chat.send"] = "Enviar"
         m["chat.tab.group"] = "Mi grupo"
-        m["chat.tab.mesh"] = "Malla"
+        m["chat.tab.mesh"] = "Malla de red pública"
         m["chat.target.group"] = "👥 Grupo"
         m["chat.target.to"] = "Solo para {0}"
         m["chat.throttle"] = "Despacio: espera {0}s o la respuesta de la otra persona para mandar más."
@@ -1880,7 +1910,7 @@ object I18n {
         m["mesh.radar.note"] = "En la malla pública no viaja GPS ni nombre: la distancia se estima por la señal Bluetooth (y por cuántos equipos pasó el mensaje). La posición de cada punto es solo ilustrativa."
         m["mesh.radar.off"] = "La malla Bluetooth está apagada. Actívala en Configuración para ver y ubicar a quién está en la malla."
         m["mesh.radar.relayed"] = "reenviado"
-        m["mesh.radar.title"] = "Malla Repetidora"
+        m["mesh.radar.title"] = "Malla de red pública"
         m["mesh.relay.always"] = "Siempre"
         m["mesh.relay.charging"] = "Solo cargando"
         m["mesh.relay.desc"] = "La malla funciona porque cada equipo reenvía paquetes cifrados de los otros. No lees nada y ninguna internet pasa por aquí."
@@ -1908,6 +1938,9 @@ object I18n {
         m["net.connect"] = "Conectar al internet de {0}"
         m["net.free"] = "Usar el internet de la Base es gratis para los miembros."
         m["net.noBase"] = "Ninguna Base activa vista en el grupo ahora. Si ya estás en su Wi-Fi, toca Buscar."
+        m["net.offline"] = "Sin conexión"
+        m["net.online"] = "En línea"
+        m["net.online.n"] = "En línea · {0}"
         m["net.openWifi"] = "Abrir el Wi-Fi del celular"
         m["net.planReady"] = "¡Plan activo! Ahora toca Ser la Base del grupo."
         m["net.search"] = "Buscar la Base en esta red"
@@ -1939,6 +1972,7 @@ object I18n {
         m["ob.lang.title"] = "Idioma / Language / Idioma"
         m["ob.nick.desc"] = "Así te verá el grupo en el chat y el radar."
         m["ob.nick.title"] = "Tu nombre en el grupo"
+        m["ob.req.allOk"] = "¡Todo listo! Toca Siguiente."
         m["ob.req.allow"] = "Permitir y encender todo"
         m["ob.req.bt"] = "Bluetooth"
         m["ob.req.bt.d"] = "Para los chats del grupo y la malla, incluso sin internet."
@@ -1946,17 +1980,18 @@ object I18n {
         m["ob.req.gps"] = "Ubicación (GPS)"
         m["ob.req.gps.d"] = "Solo para que los miembros de tu grupo vean la distancia y dirección hasta ti (cifrado)."
         m["ob.req.later"] = "Continuar de todos modos"
-        m["ob.req.mesh"] = "Malla de la app"
+        m["ob.req.mesh"] = "Malla de red pública"
         m["ob.req.mesh.d"] = "Los celulares con la app reenvían mensajes cifrados entre sí y amplían el alcance."
+        m["ob.req.next"] = "Siguiente"
         m["ob.req.notif"] = "Notificaciones"
         m["ob.req.notif.d"] = "Para avisar mensajes, llamar la atención y hacer sonar el equipo."
+    }
+    private fun es6(m: HashMap<String, String>) {
         m["ob.req.skipWarn"] = "Algunas funciones no van a funcionar hasta que las permitas en Ajustes."
         m["ob.req.title"] = "Funciones esenciales"
         m["ob.start"] = "Empezar"
         m["ob.tagline"] = "Tu grupo conectado: chat, radar e internet compartida"
         m["ob.what.1"] = "Crea un grupo o entra a uno por QR. Todos son miembros, con las mismas funciones."
-    }
-    private fun es6(m: HashMap<String, String>) {
         m["ob.what.2"] = "Habla con el grupo y en privado, incluso sin internet, por Bluetooth."
         m["ob.what.3"] = "Mira en el radar la distancia y dirección de cada miembro."
         m["ob.what.4"] = "Cualquier miembro puede ser la Base y compartir internet con hasta 3 del grupo."
@@ -2013,7 +2048,7 @@ object I18n {
         m["radar.sent"] = "Pedido enviado: {0} sonará."
         m["radar.straight"] = "en línea recta"
         m["radar.tab.group"] = "Mi grupo"
-        m["radar.tab.mesh"] = "Malla"
+        m["radar.tab.mesh"] = "Malla de red pública"
         m["radar.title"] = "Radar de proximidad"
         m["radar.weakgps"] = "Señal de GPS débil ahora: la precisión es baja. Mejora a cielo abierto."
         m["risk.accept"] = "Acepto los riesgos"
@@ -2032,13 +2067,13 @@ object I18n {
         m["set.group.other"] = "Entrar a otro"
         m["set.group.rename"] = "Renombrar"
         m["set.group.rename.d"] = "El nombre nuevo aparece para quien entre por QR desde ahora."
+    }
+    private fun es7(m: HashMap<String, String>) {
         m["set.loc"] = "Ubicación para el grupo"
         m["set.loc.d"] = "Solo tu grupo la ve (cifrado)."
         m["set.loc.warn"] = "Sin la ubicación, el grupo no ve tu distancia ni la dirección en el radar, y tú no ves la de ellos."
         m["set.mesh"] = "Malla Bluetooth"
         m["set.mesh.d"] = "Chat y radar del grupo sin internet; ayuda a reenviar mensajes."
-    }
-    private fun es7(m: HashMap<String, String>) {
         m["set.mesh.warn"] = "Sin la malla dejas de recibir los chats del grupo y el radar fuera del Wi-Fi de la Base."
         m["set.off.keep"] = "Mantener encendido"
         m["set.off.ok"] = "Apagar de todos modos"
@@ -2085,7 +2120,15 @@ object I18n {
         m["social.off.hint"] = "Apagado. Nadie te ve ni tú ves a nadie aquí hasta que lo actives."
         m["social.privacy"] = "Separado de tu grupo: usa un apodo aparte, no el nombre/ubicación de tu grupo. Cualquiera con la app puede leer el mural y los chats privados de aquí (no está cifrado por grupo como el chat normal)."
         m["social.private.list"] = "Chats privados"
-        m["social.title"] = "Conocer gente en la malla"
+        m["social.title"] = "Malla de red pública"
+        m["solo.btn"] = "Continuar sin grupo"
+        m["solo.desc"] = "Usa la app como miembro suelto y chatea por la Malla de red pública con quien esté cerca. Puedes entrar o crear un grupo después, cuando quieras."
+        m["solo.net.desc"] = "Compartir o usar la internet de una Base se hace dentro de un grupo. Entra en un grupo con su código QR o crea el tuyo."
+        m["solo.net.title"] = "Internet del grupo"
+        m["solo.sub"] = "Miembro suelto (sin grupo)"
+        m["solo.tab.desc"] = "Como miembro suelto usas la Malla de red pública (pestaña de al lado). Para el chat y el radar del grupo, escanea el código QR de un grupo o crea el tuyo."
+        m["solo.tab.title"] = "Estás sin grupo"
+        m["solo.title"] = "Usar sin grupo (suelto)"
         m["step.battery.no"] = "Liberar la app de la optimización de batería"
         m["step.battery.ok"] = "Batería liberada para la app"
         m["step.btusb.hint"] = "Solo si no puedes usar el hotspot Wi-Fi."
@@ -2106,6 +2149,8 @@ object I18n {
         m["step.plan.hint"] = "Ve a Licencia en la pantalla inicial."
         m["step.plan.no"] = "Activar licencia o iniciar la prueba"
         m["step.plan.ok"] = "Plan activo (licencia o prueba)"
+    }
+    private fun es8(m: HashMap<String, String>) {
         m["step.ready"] = "✔ Todo lo necesario está listo."
         m["step.req"] = "Necesario"
         m["step.share.hint"] = "Usa la sección \"Enviar la app\" más abajo."
@@ -2119,8 +2164,6 @@ object I18n {
         m["tether.confirm"] = "Ya configuré y activé el hotspot de la Base con ese nombre y contraseña"
         m["tether.howto"] = "Android no deja que la app active el hotspot sola, así que: copia el nombre y la contraseña de abajo, abre la pantalla de hotspot de Android (botón de abajo) y pégalos ahí, como nombre y contraseña de la red. Luego activa el hotspot desde ahí."
         m["tether.qr.hint"] = "Muestra este código QR al otro equipo — la cámara ofrecerá entrar directo a esta red, sin escribir nada:"
-    }
-    private fun es8(m: HashMap<String, String>) {
         m["tether.qr.needsConfirm"] = "El código QR solo aparece después de esta confirmación — sin ella, podría mostrar una red que no existe de verdad."
         m["tether.title"] = "Hotspot y red"
         m["time.dhm"] = "{0} d {1} h {2} min"
@@ -2154,6 +2197,8 @@ object I18n {
         m["upd.failed"] = "No se pudo verificar ahora ({0})."
         m["upd.install"] = "Instalar ahora"
         m["upd.later"] = "Después"
+        m["upd.notif.body"] = "La versión {0} está disponible. Toca para abrir la app y actualizar; tu grupo y tus chats se mantienen."
+        m["upd.notif.title"] = "Nueva versión de TunnelBox"
         m["upd.perm.body"] = "Para instalar la actualización, permite que TunnelBox instale apps (solo una vez). Luego vuelve y toca Instalar."
         m["upd.perm.btn"] = "Permitir"
         m["upd.ready"] = "Versión {0} descargada, lista para instalar."

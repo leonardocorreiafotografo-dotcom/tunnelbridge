@@ -112,11 +112,22 @@ private suspend fun loadPhoto(id: String): ByteArray? = withContext(Dispatchers.
 /** chatId: "" = conversa do grupo; senão o id do membro (conversa privada). */
 @Composable
 fun ChatTab(onOpen: (String) -> Unit) {
-    var sub by remember { mutableIntStateOf(0) }
+    val g by Group.current.collectAsState()
+    var sub by remember { mutableIntStateOf(if (Group.has()) 0 else 1) }
     Column(Modifier.fillMaxSize().background(Brand.Bg)) {
         SubTabs(listOf(t("chat.tab.group"), t("chat.tab.mesh")), sub) { sub = it }
-        if (sub == 0) GroupChatHome(onOpen)
+        if (sub == 0) { if (g == null) SoloNoGroup() else GroupChatHome(onOpen) }
         else MeshChatScreen()
+    }
+}
+
+/** Membro avulso (sem grupo): explica e oferece entrar ou criar um grupo. */
+@Composable
+fun SoloNoGroup() {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+        UCard { CardTitle(t("solo.tab.title")); Hint(t("solo.tab.desc")) }
+        GroupJoinCreate()
+        Spacer(Modifier.height(16.dp))
     }
 }
 

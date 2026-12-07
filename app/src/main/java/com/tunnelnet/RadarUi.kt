@@ -67,9 +67,11 @@ private fun niceScale(maxM: Double): Double {
 
 @Composable
 fun RadarTab(onOpenChat: (String) -> Unit) {
-    var sub by remember { mutableIntStateOf(0) }
+    val g by Group.current.collectAsState()
+    var sub by remember { mutableIntStateOf(if (Group.has()) 0 else 1) }
     Column(Modifier.fillMaxSize().background(Brand.Bg)) {
         SubTabs(listOf(t("radar.tab.group"), t("radar.tab.mesh")), sub) { sub = it }
+        if (sub == 0 && g == null) { SoloNoGroup(); return@Column }
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
             if (sub == 0) GroupRadar(onOpenChat) else MeshRadar()
             Spacer(Modifier.height(16.dp))

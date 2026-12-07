@@ -68,6 +68,14 @@ private fun toastI(ctx: Context, m: String) = Toast.makeText(ctx, m, Toast.LENGT
 @Composable
 fun InternetTab(onBrowser: () -> Unit) {
     val ctx = LocalContext.current
+    val grp by Group.current.collectAsState()
+    if (grp == null) {
+        Column(Modifier.fillMaxSize().background(Brand.Bg).verticalScroll(rememberScrollState())) {
+            UCard { CardTitle(t("solo.net.title")); Hint(t("solo.net.desc")) }
+            GroupJoinCreate()
+        }
+        return
+    }
     val hostOn by AppState.hostRunning.collectAsState()
     val cliRun by AppState.clientRunning.collectAsState()
     var page by remember { mutableStateOf("main") }

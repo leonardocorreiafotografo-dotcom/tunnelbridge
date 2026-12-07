@@ -3,7 +3,9 @@ package com.tunnelnet
 import android.content.Context
 import android.view.ViewGroup
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
@@ -48,6 +50,7 @@ import com.google.android.gms.ads.AdSize
 import com.google.android.gms.ads.AdView
 import com.google.android.gms.ads.MobileAds
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /** Google AdMob. Os IDs abaixo são os de TESTE do Google: trocar pelos da conta do app (e em strings.xml). */
@@ -86,23 +89,39 @@ fun AppRoot() {
     val ctx = LocalContext.current
     val prefs = ctx.getSharedPreferences("tb", Context.MODE_PRIVATE)
     var onboarded by remember { mutableStateOf(prefs.getBoolean("onboarded", false)) }
+    var solo by remember { mutableStateOf(prefs.getBoolean("solo", false)) }
     val g by Group.current.collectAsState()
-    // A malha é essencial para conversa e radar e NÃO depende da Base. Enquanto houver um grupo e o
-    // app estiver aberto, garante que ela esteja rodando (e volta sozinha se o serviço cair).
-    LaunchedEffect(g?.id) {
-        while (true) {
-            val has = g != null
-            if (has && com.tunnelnet.mesh.MeshManager.wantedOn() &&
+    // A malha é essencial para conversa e radar e NÃO depende da Base nem de grupo (membro avulso também
+    // usa a Malha de Rede pública). Com o app aberto, garante que ela esteja rodando e volta se cair.
+    LaunchedEffect(onboarded) {
+        while (onboarded) {
+            if (com.tunnelnet.mesh.MeshManager.wantedOn() &&
                 MeshPerms.btMissing(ctx).isEmpty() && !com.tunnelnet.mesh.MeshManager.isActive()
             ) {
                 com.tunnelnet.mesh.MeshService.start(ctx, "client")
             }
-            kotlinx.coroutines.delay(10_000)
+            kotlinx.coroutines.delay(3_000)
         }
+    }
+    // Ao abrir ou voltar ao app: refaz a conexão Bluetooth na hora se não estiver no ar, e procura atualização.
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val owner = ctx as? androidx.lifecycle.LifecycleOwner
+    DisposableEffect(owner, onboarded) {
+        val obs = androidx.lifecycle.LifecycleEventObserver { _, e ->
+            if (e == androidx.lifecycle.Lifecycle.Event.ON_RESUME && onboarded) {
+                com.tunnelnet.mesh.MeshManager.ensureNow(ctx)
+                scope.launch(Dispatchers.IO) { Updater.check(ctx) }
+            }
+        }
+        owner?.lifecycle?.addObserver(obs)
+        onDispose { owner?.lifecycle?.removeObserver(obs) }
     }
     when {
         !onboarded -> Onboarding { onboarded = true }
-        g == null -> GroupWelcome()
+        g == null && !solo -> GroupWelcome(onSolo = {
+            prefs.edit().putBoolean("solo", true).apply(); solo = true
+            Essentials.applyDefaults(ctx)
+        })
         else -> MainShell()
     }
     UpdatePrompt()
@@ -124,8 +143,9 @@ private fun MainShell() {
 
     Column(Modifier.fillMaxSize()) {
         val title = when (tab) { Tab.CHAT -> t("nav.chat"); Tab.RADAR -> t("nav.radar"); Tab.NET -> t("nav.internet"); Tab.SETTINGS -> t("nav.settings") }
-        BrandBar(title, g?.name) {
-            androidx.compose.material3.TextButton(onClick = { invite = true }) {
+        BrandBar(title, g?.name ?: t("solo.sub")) {
+            OnlinePill()
+            if (g != null) androidx.compose.material3.TextButton(onClick = { invite = true }) {
                 Icon(Icons.Filled.PersonAdd, null, tint = Color.White, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(4.dp))
                 Text(t("nav.addMembers"), color = Color.White, fontSize = 13.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
@@ -157,6 +177,26 @@ private fun MainShell() {
         }
     }
     if (invite) InviteDialog { invite = false }
+}
+
+/** Status real da rede Bluetooth no topo: verde só quando a malha está de fato no ar; vermelho caso contrário. */
+@Composable
+fun OnlinePill() {
+    val on by AppState.meshOnline.collectAsState()
+    val near by AppState.meshNeighbors.collectAsState()
+    val col = if (on) Color(0xFF22C55E) else Color(0xFFEF4444)
+    androidx.compose.foundation.layout.Row(
+        Modifier.padding(end = 4.dp).background(Color(0x33FFFFFF), androidx.compose.foundation.shape.RoundedCornerShape(50))
+            .padding(horizontal = 8.dp, vertical = 4.dp),
+        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+    ) {
+        Box(Modifier.size(9.dp).background(col, androidx.compose.foundation.shape.CircleShape))
+        Spacer(Modifier.width(5.dp))
+        Text(
+            if (on) (if (near > 0) t("net.online.n", near) else t("net.online")) else t("net.offline"),
+            color = Color.White, fontSize = 12.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold, maxLines = 1,
+        )
+    }
 }
 
 /** Atualização interna: ao abrir, baixa a versão nova sozinho e pede o toque em "Instalar". */

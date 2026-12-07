@@ -47,6 +47,7 @@ object MeshManager {
     private var budgetDay = 0L
     private var lastPres = 0L
     private var lastNotif = 0L
+    private var lastUpd = System.currentTimeMillis() - 5 * 3600_000L
 
     // ------------------------------------------------------------ malha social (fora do grupo)
 
@@ -114,12 +115,33 @@ object MeshManager {
         transport = null
         stopLocation()
         AppState.meshOn.value = false
+        AppState.meshOnline.value = false
         AppState.meshMembers.value = emptyMap()
         AppState.meshNeighbors.value = 0
         AppState.log(t("log.mesh.off"))
     }
 
     fun isActive() = active
+
+    /** O Bluetooth acabou de subir (ou voltar): anuncia tudo na hora, sem esperar os intervalos. */
+    fun onLinkUp() {
+        if (!active) return
+        lastPres = 0L; lastAnon = 0L; lastSocPres = 0L
+        main.post {
+            presenceNow()
+            anonPresenceNow(System.currentTimeMillis())
+            if (socialOn()) socialPresenceNow()
+        }
+    }
+
+    /** Chamado ao abrir/voltar ao app: se a malha não estiver no ar de verdade, refaz a conexão já. */
+    fun ensureNow(ctx: Context) {
+        init(ctx)
+        if (!wantedOn() || com.tunnelnet.MeshPerms.btMissing(ctx).isNotEmpty()) return
+        if (!active) { MeshService.start(ctx, "client"); return }
+        transport?.refresh()
+        onLinkUp()
+    }
 
     private fun refreshKey() {
         val k = com.tunnelnet.Group.key()
@@ -157,6 +179,7 @@ object MeshManager {
             relayed = relayedMsgs, relayedBytes = relayedBytes, stored = store.size(),
         )
         if (now - lastNotif > 10_000) { lastNotif = now; updateNotification() }
+        if (now - lastUpd > 6 * 3600_000L) { lastUpd = now; app?.let { c -> work.execute { com.tunnelnet.Updater.backgroundCheck(c) } } }
         main.postDelayed({ loop() }, 3000)
     }
 

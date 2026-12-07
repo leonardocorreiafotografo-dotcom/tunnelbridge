@@ -194,7 +194,9 @@ fun SubTabs(labels: List<String>, selected: Int, onSelect: (Int) -> Unit) {
                     .clickable { onSelect(i) }.padding(vertical = 9.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(l, fontWeight = if (on) FontWeight.Bold else FontWeight.Medium, color = if (on) Brand.Blue else Brand.Text2, fontSize = 14.sp)
+                Text(l, fontWeight = if (on) FontWeight.Bold else FontWeight.Medium, color = if (on) Brand.Blue else Brand.Text2,
+                    fontSize = if (l.length > 14) 13.sp else 14.sp, maxLines = 2, lineHeight = 15.sp,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center)
             }
         }
     }

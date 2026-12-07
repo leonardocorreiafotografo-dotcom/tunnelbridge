@@ -46,6 +46,10 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -104,7 +108,7 @@ object Essentials {
         MeshManager.setConsented()
         if (MeshManager.locMode() == 0) MeshManager.setLocMode(2)
         MeshManager.setWanted(true, "client")
-        if (btPerms(ctx) && Group.has()) MeshService.start(ctx, "client")
+        if (btPerms(ctx)) MeshService.start(ctx, "client")
     }
 }
 
@@ -202,8 +206,22 @@ fun Onboarding(onDone: () -> Unit) {
                     ReqRow(Icons.Filled.Hub, t("ob.req.mesh"), t("ob.req.mesh.d"), bt)
                 }
                 Spacer(Modifier.height(8.dp))
+                val all = bt && loc && nt
                 Column(Modifier.padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    BigButton(t("ob.req.allow"), {
+                    if (all) {
+                        // Tudo ligado: o avançar vira o botão principal, verde e em destaque.
+                        val pulse by androidx.compose.animation.core.rememberInfiniteTransition(label = "p").animateFloat(
+                            1f, 1.04f,
+                            androidx.compose.animation.core.infiniteRepeatable(
+                                androidx.compose.animation.core.tween(700), androidx.compose.animation.core.RepeatMode.Reverse,
+                            ), label = "s",
+                        )
+                        Text(t("ob.req.allOk"), color = Brand.Green, fontWeight = FontWeight.Bold, fontSize = 14.sp,
+                            modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
+                        BigButton(t("ob.req.next"), { step = 2 },
+                            Modifier.graphicsLayer(scaleX = pulse, scaleY = pulse),
+                            icon = Icons.AutoMirrored.Filled.ArrowForward, color = Brand.Green)
+                    } else BigButton(t("ob.req.allow"), {
                         val missing = Essentials.neededPerms().filter { ContextCompat.checkSelfPermission(ctx, it) != PackageManager.PERMISSION_GRANTED }
                         when {
                             missing.isNotEmpty() -> perms.launch(missing.toTypedArray())
@@ -214,12 +232,11 @@ fun Onboarding(onDone: () -> Unit) {
                             else -> tick++
                         }
                     })
-                    val all = bt && loc && nt
-                    TextButton(onClick = {
-                        if (!all) Toast.makeText(ctx, t("ob.req.skipWarn"), Toast.LENGTH_LONG).show()
+                    if (!all) TextButton(onClick = {
+                        Toast.makeText(ctx, t("ob.req.skipWarn"), Toast.LENGTH_LONG).show()
                         step = 2
                     }, modifier = Modifier.fillMaxWidth()) {
-                        Text(if (all) t("btn.continue") else t("ob.req.later"), fontWeight = FontWeight.SemiBold)
+                        Text(t("ob.req.later"), fontWeight = FontWeight.SemiBold)
                     }
                 }
             }
@@ -293,7 +310,25 @@ fun JoinGroupConfirm(inv: GroupInvite?, onDone: () -> Unit) {
 }
 
 @Composable
-fun GroupWelcome() {
+fun GroupWelcome(onSolo: () -> Unit) {
+    Column(Modifier.fillMaxSize().background(Brand.Bg).verticalScroll(rememberScrollState())) {
+        BrandBar("TunnelBox", t("group.welcome.sub"))
+        GroupJoinCreate()
+        UCard {
+            CardTitle(t("solo.title"), Icons.Filled.Person, Brand.Grey)
+            Hint(t("solo.desc"))
+            Spacer(Modifier.height(10.dp))
+            androidx.compose.material3.OutlinedButton(onClick = onSolo, modifier = Modifier.fillMaxWidth().height(48.dp)) {
+                Text(t("solo.btn"), fontWeight = FontWeight.SemiBold)
+            }
+        }
+        Spacer(Modifier.height(24.dp))
+    }
+}
+
+/** Entrar em um grupo pelo QR ou criar um: usado na tela inicial e, no modo avulso, dentro das abas. */
+@Composable
+fun GroupJoinCreate() {
     val ctx = LocalContext.current
     var name by remember { mutableStateOf("") }
     var inv by remember { mutableStateOf<GroupInvite?>(null) }
@@ -301,8 +336,7 @@ fun GroupWelcome() {
         val g = GroupQr.parse(txt)
         if (g == null) Toast.makeText(ctx, t("group.qr.invalid"), Toast.LENGTH_LONG).show() else inv = g
     }
-    Column(Modifier.fillMaxSize().background(Brand.Bg).verticalScroll(rememberScrollState())) {
-        BrandBar("TunnelBox", t("group.welcome.sub"))
+    Column {
         UCard {
             CardTitle(t("group.join.title"), Icons.Filled.QrCodeScanner)
             Hint(t("group.join.desc"))
@@ -321,7 +355,6 @@ fun GroupWelcome() {
                 Essentials.applyDefaults(ctx)
             }, icon = Icons.Filled.GroupAdd, color = Brand.Green)
         }
-        Spacer(Modifier.height(24.dp))
     }
     JoinGroupConfirm(inv) { inv = null }
 }
