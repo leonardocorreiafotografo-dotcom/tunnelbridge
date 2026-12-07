@@ -98,6 +98,7 @@ object I18n {
         m["btn.paste"] = "Colar"
         m["btn.pasteId"] = "Colar ID"
         m["btn.remove"] = "Remover da lista"
+        m["btn.save"] = "Salvar"
         m["btn.send"] = "Enviar"
         m["btn.sendId"] = "Enviar ID"
         m["btn.start"] = "Iniciar Base"
@@ -130,9 +131,9 @@ object I18n {
         m["buy.waiting"] = "Aguardando confirmação do pagamento…"
         m["chat.base"] = "Base"
         m["chat.buzz"] = "🔔 Chamar"
-        m["chat.buzz.text"] = "Atenção, pessoal!"
     }
     private fun pt1(m: HashMap<String, String>) {
+        m["chat.buzz.text"] = "Atenção, pessoal!"
         m["chat.delete"] = "Excluir conversa"
         m["chat.delete.body"] = "Todas as mensagens com {0} serão apagadas deste aparelho e não dá para recuperar."
         m["chat.delete.btn"] = "Excluir"
@@ -212,9 +213,9 @@ object I18n {
         m["creator.subtitle"] = "Acesso restrito"
         m["creator.title"] = "Criador"
         m["creator.wrong"] = "Senha incorreta"
-        m["cstep.conn.hint"] = "O Android pede permissão de VPN na primeira vez."
     }
     private fun pt2(m: HashMap<String, String>) {
+        m["cstep.conn.hint"] = "O Android pede permissão de VPN na primeira vez."
         m["cstep.conn.no"] = "Aceitar a VPN e os riscos para conectar"
         m["cstep.conn.ok"] = "Conectado e navegando pela Base"
         m["cstep.qr.hint"] = "Toque em \"Ler QR\" e aponte para o QR na tela da Base."
@@ -277,6 +278,8 @@ object I18n {
         m["find.via"] = "Ele está longe: a mensagem chega passando por {0} aparelho(s). Use a seta (GPS) para achar o rumo."
         m["find.walk"] = "Ande devagar: em alguns segundos mostro se está mais quente ou mais frio."
         m["gen.btn"] = "Gerar código de licença"
+        m["gen.changepw"] = "Trocar senha do criador"
+        m["gen.changepw.hint"] = "Defina uma senha definitiva. Ela passa a valer para entrar no modo criador e abrir o gerador. A chave de licenças é reprotegida com a nova senha."
         m["gen.chat"] = "Chat (grupo): "
         m["gen.checking"] = "Verificando…"
         m["gen.created"] = "Licença gerada"
@@ -292,14 +295,19 @@ object I18n {
         m["gen.hint"] = "Peça ao comprador o ID da Base que aparece na tela de ativação."
         m["gen.issued"] = "Licenças geradas"
         m["gen.item"] = "{0} · {1} noites · até {2} c/ internet · {3} no chat"
+    }
+    private fun pt3(m: HashMap<String, String>) {
         m["gen.item.sub"] = "Base {0} · gerada {1}"
         m["gen.locked"] = "Por segurança, o gerador pede a senha mestra a cada abertura do app."
         m["gen.name"] = "Nome do cliente"
-    }
-    private fun pt3(m: HashMap<String, String>) {
+        m["gen.newpw"] = "Nova senha"
+        m["gen.newpw2"] = "Repita a nova senha"
         m["gen.nights"] = "Plano: "
         m["gen.nightsN"] = "{0} noites"
         m["gen.open"] = "Abrir gerador"
+        m["gen.pw.fail"] = "Não foi possível trocar a senha."
+        m["gen.pw.nomatch"] = "As senhas não conferem."
+        m["gen.pw.short"] = "Senha muito curta (mínimo 4)."
         m["gen.share"] = "TunnelBox — licença da Base para {0}\n{1} noites, até {2} aparelhos com internet (e até {3} no chat).\nAtive até {4}. A contagem começa quando você tocar em Iniciar Base.\nFunciona só na Base {5}.\n\nCódigo:\n{6}"
         m["gen.title"] = "Gerar licença (criador)"
         m["group.create.btn"] = "Criar grupo"
@@ -369,6 +377,8 @@ object I18n {
         m["lic.title"] = "Ativar a Base"
         m["log.alert"] = "Alerta: consumo chegou a {0}"
         m["log.denied"] = "Acesso recusado: {0} ({1})"
+    }
+    private fun pt4(m: HashMap<String, String>) {
         m["log.hello.fail"] = "Base não respondeu em {0}"
         m["log.host.bindFail"] = "Não foi possível abrir as portas: {0}"
         m["log.host.cut"] = "Conexões encerradas: {0}"
@@ -377,8 +387,6 @@ object I18n {
         m["log.host.ips"] = "IPs da Base: {0}"
         m["log.host.noIp"] = "Nenhuma rede local — ligue o hotspot, Bluetooth ou cabo"
         m["log.host.noLicense"] = "Base não iniciada: sem licença ou teste ativo"
-    }
-    private fun pt4(m: HashMap<String, String>) {
         m["log.host.ports"] = "Base ativa: SOCKS5 :{0}, controle :{1}"
         m["log.host.stopped"] = "Base parada"
         m["log.host.trialData"] = "Teste encerrado: limite de 50 MB atingido"
@@ -451,6 +459,8 @@ object I18n {
         m["mesh.photo.fail"] = "Não deu para reduzir a foto para a malha."
         m["mesh.privacy"] = "Conteúdo, nomes e posições só o seu grupo lê. Quem repassa vê apenas que existe um pacote cifrado. O Bluetooth pode ser notado por quem está perto, e o endereço dele muda sozinho."
         m["mesh.radar.count"] = "aparelhos com o app por perto"
+    }
+    private fun pt5(m: HashMap<String, String>) {
         m["mesh.radar.direct"] = "alcance direto"
         m["mesh.radar.far"] = "o mais longe (aprox.)"
         m["mesh.radar.note"] = "Na malha pública não vai GPS nem nome: a distância é estimada pelo sinal Bluetooth (e por quantos aparelhos a mensagem passou). A posição de cada ponto no desenho é só ilustrativa."
@@ -459,8 +469,6 @@ object I18n {
         m["mesh.radar.title"] = "Malha Repetidora"
         m["mesh.relay.always"] = "Sempre"
         m["mesh.relay.charging"] = "Só carregando"
-    }
-    private fun pt5(m: HashMap<String, String>) {
         m["mesh.relay.desc"] = "A malha só funciona porque cada aparelho repassa pacotes cifrados dos outros. Você não lê nada e nenhuma internet passa por aqui."
         m["mesh.relay.title"] = "Repassar mensagens de outros"
         m["mesh.relayed"] = "Repassado hoje: {0}"
@@ -533,6 +541,8 @@ object I18n {
         m["ob.start"] = "Começar"
         m["ob.tagline"] = "Seu grupo conectado: conversa, radar e internet compartilhada"
         m["ob.what.1"] = "Crie um grupo ou entre num pelo QR Code. Todos são membros, com as mesmas funções."
+    }
+    private fun pt6(m: HashMap<String, String>) {
         m["ob.what.2"] = "Converse com o grupo e em privado, mesmo sem internet, pelo Bluetooth."
         m["ob.what.3"] = "Veja no radar a distância e a direção de cada membro."
         m["ob.what.4"] = "Qualquer membro pode ser a Base e compartilhar a internet com até 3 do grupo."
@@ -541,8 +551,6 @@ object I18n {
         m["plan.creator"] = "Modo criador — sem prazo, até {0} aparelhos"
         m["plan.devices"] = "Até {0} aparelhos conectados"
         m["plan.elapsed"] = "Dia {0} de {1}"
-    }
-    private fun pt6(m: HashMap<String, String>) {
         m["plan.none"] = "Sem licença ativa"
         m["plan.pending"] = "Licença ativada: {0} noites, {1} aparelhos"
         m["plan.pending.hint"] = "A contagem começa quando você tocar em Iniciar Base."
@@ -615,6 +623,8 @@ object I18n {
         m["set.loc.warn"] = "Sem a localização, o grupo não vê sua distância nem a direção até você no radar, e você não vê a deles."
         m["set.mesh"] = "Malha Bluetooth"
         m["set.mesh.d"] = "Conversa e radar do grupo sem internet; ajuda a repassar mensagens."
+    }
+    private fun pt7(m: HashMap<String, String>) {
         m["set.mesh.warn"] = "Sem a malha você para de receber as conversas do grupo e o radar fora do Wi-Fi da Base."
         m["set.off.keep"] = "Manter ligado"
         m["set.off.ok"] = "Desligar mesmo assim"
@@ -623,8 +633,6 @@ object I18n {
         m["set.relay.d"] = "Os pacotes vão cifrados: quem repassa não lê. Escolha quando e quanto por dia."
         m["set.update"] = "Atualização do app"
         m["set.version"] = "Versão instalada: {0}"
-    }
-    private fun pt7(m: HashMap<String, String>) {
         m["settings.subtitle"] = "Malha, bateria, avançado e logs"
         m["settings.title"] = "Configurações"
         m["share.cta.chat"] = "Enviar o app para alguém (QR Code)"
@@ -697,6 +705,8 @@ object I18n {
         m["tether.confirm"] = "Já configurei e liguei o hotspot da Base com esse nome e senha"
         m["tether.howto"] = "O Android não deixa o app ligar o hotspot sozinho, então: copie o nome e a senha abaixo, abra a tela de hotspot do Android (botão abaixo) e cole os dois lá, no nome e senha da rede. Depois ligue o hotspot por lá."
         m["tether.qr.hint"] = "Mostre este QR Code pro outro aparelho — a câmera já abre a opção de entrar direto nessa rede, sem digitar nada:"
+    }
+    private fun pt8(m: HashMap<String, String>) {
         m["tether.qr.needsConfirm"] = "O QR Code só aparece depois dessa confirmação — sem ela, ele poderia mostrar uma rede que não existe de verdade."
         m["tether.title"] = "Hotspot e rede"
         m["time.dhm"] = "{0} d {1} h {2} min"
@@ -705,8 +715,6 @@ object I18n {
         m["traffic.all.desc"] = "Libera TODOS os apps pela Base, inclusive os que mais consomem dados (vídeo, jogos, downloads). Aumenta a chance de a operadora notar o uso."
         m["traffic.all.name"] = "Todos os apps (sem limite)"
         m["traffic.essential.desc"] = "Por padrão, só os apps mais comuns passam pela Base: WhatsApp, Instagram e outros apps gerais do dia a dia (navegador, e-mail, mapas). O resto usa a rede normal do aparelho. Deixa o consumo parecido com o uso comum de um celular."
-    }
-    private fun pt8(m: HashMap<String, String>) {
         m["traffic.essential.name"] = "Essencial (recomendado)"
         m["traffic.reconnect"] = "Desconecte e conecte de novo para aplicar."
         m["traffic.risk.accept"] = "Sim, liberar tudo"
@@ -797,6 +805,7 @@ object I18n {
         m["btn.paste"] = "Paste"
         m["btn.pasteId"] = "Paste ID"
         m["btn.remove"] = "Remove from list"
+        m["btn.save"] = "Save"
         m["btn.send"] = "Send"
         m["btn.sendId"] = "Send ID"
         m["btn.start"] = "Start Base"
@@ -829,9 +838,9 @@ object I18n {
         m["buy.waiting"] = "Waiting for payment confirmation…"
         m["chat.base"] = "Base"
         m["chat.buzz"] = "🔔 Buzz"
-        m["chat.buzz.text"] = "Hey everyone, look here!"
     }
     private fun en1(m: HashMap<String, String>) {
+        m["chat.buzz.text"] = "Hey everyone, look here!"
         m["chat.delete"] = "Delete chat"
         m["chat.delete.body"] = "All messages with {0} will be erased from this device and can't be recovered."
         m["chat.delete.btn"] = "Delete"
@@ -911,9 +920,9 @@ object I18n {
         m["creator.subtitle"] = "Restricted access"
         m["creator.title"] = "Creator"
         m["creator.wrong"] = "Wrong password"
-        m["cstep.conn.hint"] = "Android asks for VPN permission the first time."
     }
     private fun en2(m: HashMap<String, String>) {
+        m["cstep.conn.hint"] = "Android asks for VPN permission the first time."
         m["cstep.conn.no"] = "Accept the VPN and the risks to connect"
         m["cstep.conn.ok"] = "Connected and browsing through the Base"
         m["cstep.qr.hint"] = "Tap \"Scan QR\" and point at the QR on the Base screen."
@@ -976,6 +985,8 @@ object I18n {
         m["find.via"] = "He is far: messages reach him through {0} device(s). Use the arrow (GPS) to find the way."
         m["find.walk"] = "Walk slowly: in a few seconds I'll show if it's warmer or colder."
         m["gen.btn"] = "Generate license code"
+        m["gen.changepw"] = "Change creator password"
+        m["gen.changepw.hint"] = "Set a permanent password. It will be used to enter creator mode and unlock the generator. The license key is re-protected with the new password."
         m["gen.chat"] = "Chat (group): "
         m["gen.checking"] = "Checking…"
         m["gen.created"] = "License generated"
@@ -991,14 +1002,19 @@ object I18n {
         m["gen.hint"] = "Ask the buyer for the Base ID shown on the activation screen."
         m["gen.issued"] = "Issued licenses"
         m["gen.item"] = "{0} · {1} nights · up to {2} online · {3} in chat"
+    }
+    private fun en3(m: HashMap<String, String>) {
         m["gen.item.sub"] = "Base {0} · issued {1}"
         m["gen.locked"] = "For safety, the generator asks for the master password every time the app opens."
         m["gen.name"] = "Customer name"
-    }
-    private fun en3(m: HashMap<String, String>) {
+        m["gen.newpw"] = "New password"
+        m["gen.newpw2"] = "Repeat new password"
         m["gen.nights"] = "Plan: "
         m["gen.nightsN"] = "{0} nights"
         m["gen.open"] = "Open generator"
+        m["gen.pw.fail"] = "Could not change the password."
+        m["gen.pw.nomatch"] = "Passwords do not match."
+        m["gen.pw.short"] = "Password too short (min 4)."
         m["gen.share"] = "TunnelBox — Base license for {0}\n{1} nights, up to {2} devices online (and up to {3} in chat).\nActivate by {4}. The countdown starts when you tap Start Base.\nWorks only on Base {5}.\n\nCode:\n{6}"
         m["gen.title"] = "Generate license (creator)"
         m["group.create.btn"] = "Create group"
@@ -1068,6 +1084,8 @@ object I18n {
         m["lic.title"] = "Activate the Base"
         m["log.alert"] = "Alert: usage reached {0}"
         m["log.denied"] = "Access refused: {0} ({1})"
+    }
+    private fun en4(m: HashMap<String, String>) {
         m["log.hello.fail"] = "Base didn't answer at {0}"
         m["log.host.bindFail"] = "Couldn't open the ports: {0}"
         m["log.host.cut"] = "Connections closed: {0}"
@@ -1076,8 +1094,6 @@ object I18n {
         m["log.host.ips"] = "Base IPs: {0}"
         m["log.host.noIp"] = "No local network — turn on hotspot, Bluetooth or cable"
         m["log.host.noLicense"] = "Base not started: no active license or trial"
-    }
-    private fun en4(m: HashMap<String, String>) {
         m["log.host.ports"] = "Base running: SOCKS5 :{0}, control :{1}"
         m["log.host.stopped"] = "Base stopped"
         m["log.host.trialData"] = "Trial ended: 50 MB limit reached"
@@ -1150,6 +1166,8 @@ object I18n {
         m["mesh.photo.fail"] = "Couldn't shrink the photo for the mesh."
         m["mesh.privacy"] = "Only your group reads content, names and positions. Relays only see that an encrypted packet exists. Bluetooth can be noticed by people nearby, and its address changes by itself."
         m["mesh.radar.count"] = "phones with the app nearby"
+    }
+    private fun en5(m: HashMap<String, String>) {
         m["mesh.radar.direct"] = "direct range"
         m["mesh.radar.far"] = "the farthest (approx.)"
         m["mesh.radar.note"] = "No GPS or names travel on the public mesh: distance is estimated from the Bluetooth signal (and how many phones the message passed through). Each dot's position in the drawing is only illustrative."
@@ -1158,8 +1176,6 @@ object I18n {
         m["mesh.radar.title"] = "Repeater mesh"
         m["mesh.relay.always"] = "Always"
         m["mesh.relay.charging"] = "Only when charging"
-    }
-    private fun en5(m: HashMap<String, String>) {
         m["mesh.relay.desc"] = "The mesh works because each device relays others' encrypted packets. You read nothing and no internet passes through here."
         m["mesh.relay.title"] = "Relay messages for others"
         m["mesh.relayed"] = "Relayed today: {0}"
@@ -1232,6 +1248,8 @@ object I18n {
         m["ob.start"] = "Start"
         m["ob.tagline"] = "Your group connected: chat, radar and shared internet"
         m["ob.what.1"] = "Create a group or join one by QR Code. Everyone is a member, with the same features."
+    }
+    private fun en6(m: HashMap<String, String>) {
         m["ob.what.2"] = "Chat with the group and privately, even without internet, via Bluetooth."
         m["ob.what.3"] = "See each member's distance and direction on the radar."
         m["ob.what.4"] = "Any member can be the Base and share internet with up to 3 in the group."
@@ -1240,8 +1258,6 @@ object I18n {
         m["plan.creator"] = "Creator mode — no time limit, up to {0} devices"
         m["plan.devices"] = "Up to {0} connected devices"
         m["plan.elapsed"] = "Day {0} of {1}"
-    }
-    private fun en6(m: HashMap<String, String>) {
         m["plan.none"] = "No active license"
         m["plan.pending"] = "License activated: {0} nights, {1} devices"
         m["plan.pending.hint"] = "The countdown starts when you tap Start Base."
@@ -1314,6 +1330,8 @@ object I18n {
         m["set.loc.warn"] = "Without location, the group can't see your distance or direction on the radar, and you can't see theirs."
         m["set.mesh"] = "Bluetooth mesh"
         m["set.mesh.d"] = "Group chat and radar without internet; helps relay messages."
+    }
+    private fun en7(m: HashMap<String, String>) {
         m["set.mesh.warn"] = "Without the mesh you stop receiving group chats and radar outside the Base's Wi-Fi."
         m["set.off.keep"] = "Keep on"
         m["set.off.ok"] = "Turn off anyway"
@@ -1322,8 +1340,6 @@ object I18n {
         m["set.relay.d"] = "Packets are encrypted: relayers can't read them. Choose when and how much per day."
         m["set.update"] = "App update"
         m["set.version"] = "Installed version: {0}"
-    }
-    private fun en7(m: HashMap<String, String>) {
         m["settings.subtitle"] = "Mesh, battery, advanced options and logs"
         m["settings.title"] = "Settings"
         m["share.cta.chat"] = "Send the app to someone (QR Code)"
@@ -1396,6 +1412,8 @@ object I18n {
         m["tether.confirm"] = "I've already set up and turned on the Base's hotspot with this name and password"
         m["tether.howto"] = "Android doesn't let the app turn the hotspot on by itself, so: copy the name and password below, open Android's hotspot screen (button below) and paste both there, as the network's name and password. Then turn the hotspot on from there."
         m["tether.qr.hint"] = "Show this QR code to the other device — the camera will offer to join this network directly, no typing needed:"
+    }
+    private fun en8(m: HashMap<String, String>) {
         m["tether.qr.needsConfirm"] = "The QR code only appears after this confirmation — without it, it could show a network that doesn't really exist."
         m["tether.title"] = "Hotspot and network"
         m["time.dhm"] = "{0} d {1} h {2} min"
@@ -1404,8 +1422,6 @@ object I18n {
         m["traffic.all.desc"] = "Opens up ALL apps through the Base, including the ones that use the most data (video, games, downloads). Increases the chance your carrier notices the usage."
         m["traffic.all.name"] = "All apps (no limit)"
         m["traffic.essential.desc"] = "By default, only the most common apps go through the Base: WhatsApp, Instagram and other everyday general apps (browser, email, maps). Everything else uses the device's normal network. Keeps usage looking like ordinary phone use."
-    }
-    private fun en8(m: HashMap<String, String>) {
         m["traffic.essential.name"] = "Essential (recommended)"
         m["traffic.reconnect"] = "Disconnect and reconnect to apply."
         m["traffic.risk.accept"] = "Yes, open it all up"
@@ -1496,6 +1512,7 @@ object I18n {
         m["btn.paste"] = "Pegar"
         m["btn.pasteId"] = "Pegar ID"
         m["btn.remove"] = "Quitar de la lista"
+        m["btn.save"] = "Guardar"
         m["btn.send"] = "Enviar"
         m["btn.sendId"] = "Enviar ID"
         m["btn.start"] = "Iniciar Base"
@@ -1528,9 +1545,9 @@ object I18n {
         m["buy.waiting"] = "Esperando la confirmación del pago…"
         m["chat.base"] = "Base"
         m["chat.buzz"] = "🔔 Llamar"
-        m["chat.buzz.text"] = "¡Atención, gente!"
     }
     private fun es1(m: HashMap<String, String>) {
+        m["chat.buzz.text"] = "¡Atención, gente!"
         m["chat.delete"] = "Eliminar chat"
         m["chat.delete.body"] = "Todos los mensajes con {0} se borrarán de este equipo y no se pueden recuperar."
         m["chat.delete.btn"] = "Eliminar"
@@ -1610,9 +1627,9 @@ object I18n {
         m["creator.subtitle"] = "Acceso restringido"
         m["creator.title"] = "Creador"
         m["creator.wrong"] = "Contraseña incorrecta"
-        m["cstep.conn.hint"] = "Android pide permiso de VPN la primera vez."
     }
     private fun es2(m: HashMap<String, String>) {
+        m["cstep.conn.hint"] = "Android pide permiso de VPN la primera vez."
         m["cstep.conn.no"] = "Aceptar la VPN y los riesgos para conectar"
         m["cstep.conn.ok"] = "Conectado y navegando por la Base"
         m["cstep.qr.hint"] = "Toca en \"Leer QR\" y apunta al QR en la pantalla de la Base."
@@ -1675,6 +1692,8 @@ object I18n {
         m["find.via"] = "Está lejos: el mensaje llega pasando por {0} equipo(s). Usa la flecha (GPS) para hallar el rumbo."
         m["find.walk"] = "Camina despacio: en unos segundos muestro si está más caliente o más frío."
         m["gen.btn"] = "Generar código de licencia"
+        m["gen.changepw"] = "Cambiar contraseña del creador"
+        m["gen.changepw.hint"] = "Defina una contraseña definitiva. Servirá para entrar en modo creador y abrir el generador. La clave de licencias se reprotege con la nueva contraseña."
         m["gen.chat"] = "Chat (grupo): "
         m["gen.checking"] = "Verificando…"
         m["gen.created"] = "Licencia generada"
@@ -1690,14 +1709,19 @@ object I18n {
         m["gen.hint"] = "Pide al comprador el ID de la Base que aparece en la pantalla de activación."
         m["gen.issued"] = "Licencias generadas"
         m["gen.item"] = "{0} · {1} noches · hasta {2} con internet · {3} en el chat"
+    }
+    private fun es3(m: HashMap<String, String>) {
         m["gen.item.sub"] = "Base {0} · generada {1}"
         m["gen.locked"] = "Por seguridad, el generador pide la contraseña maestra cada vez que se abre la app."
         m["gen.name"] = "Nombre del cliente"
-    }
-    private fun es3(m: HashMap<String, String>) {
+        m["gen.newpw"] = "Nueva contraseña"
+        m["gen.newpw2"] = "Repite la nueva contraseña"
         m["gen.nights"] = "Plan: "
         m["gen.nightsN"] = "{0} noches"
         m["gen.open"] = "Abrir generador"
+        m["gen.pw.fail"] = "No se pudo cambiar la contraseña."
+        m["gen.pw.nomatch"] = "Las contraseñas no coinciden."
+        m["gen.pw.short"] = "Contraseña muy corta (mín. 4)."
         m["gen.share"] = "TunnelBox — licencia de Base para {0}\n{1} noches, hasta {2} equipos con internet (y hasta {3} en el chat).\nActiva antes del {4}. El conteo empieza al tocar Iniciar Base.\nSolo funciona en la Base {5}.\n\nCódigo:\n{6}"
         m["gen.title"] = "Generar licencia (creador)"
         m["group.create.btn"] = "Crear grupo"
@@ -1767,6 +1791,8 @@ object I18n {
         m["lic.title"] = "Activar la Base"
         m["log.alert"] = "Alerta: el consumo llegó a {0}"
         m["log.denied"] = "Acceso rechazado: {0} ({1})"
+    }
+    private fun es4(m: HashMap<String, String>) {
         m["log.hello.fail"] = "La Base no respondió en {0}"
         m["log.host.bindFail"] = "No se pudieron abrir los puertos: {0}"
         m["log.host.cut"] = "Conexiones cerradas: {0}"
@@ -1775,8 +1801,6 @@ object I18n {
         m["log.host.ips"] = "IPs de la Base: {0}"
         m["log.host.noIp"] = "Sin red local — activa hotspot, Bluetooth o cable"
         m["log.host.noLicense"] = "Base no iniciada: sin licencia ni prueba activa"
-    }
-    private fun es4(m: HashMap<String, String>) {
         m["log.host.ports"] = "Base activa: SOCKS5 :{0}, control :{1}"
         m["log.host.stopped"] = "Base detenida"
         m["log.host.trialData"] = "Prueba terminada: límite de 50 MB alcanzado"
@@ -1849,6 +1873,8 @@ object I18n {
         m["mesh.photo.fail"] = "No se pudo reducir la foto para la malla."
         m["mesh.privacy"] = "Solo tu grupo lee contenido, nombres y posiciones. Quien reenvía solo ve que existe un paquete cifrado. El Bluetooth puede ser notado por quien está cerca y su dirección cambia sola."
         m["mesh.radar.count"] = "equipos con la app cerca"
+    }
+    private fun es5(m: HashMap<String, String>) {
         m["mesh.radar.direct"] = "alcance directo"
         m["mesh.radar.far"] = "el más lejano (aprox.)"
         m["mesh.radar.note"] = "En la malla pública no viaja GPS ni nombre: la distancia se estima por la señal Bluetooth (y por cuántos equipos pasó el mensaje). La posición de cada punto es solo ilustrativa."
@@ -1857,8 +1883,6 @@ object I18n {
         m["mesh.radar.title"] = "Malla Repetidora"
         m["mesh.relay.always"] = "Siempre"
         m["mesh.relay.charging"] = "Solo cargando"
-    }
-    private fun es5(m: HashMap<String, String>) {
         m["mesh.relay.desc"] = "La malla funciona porque cada equipo reenvía paquetes cifrados de los otros. No lees nada y ninguna internet pasa por aquí."
         m["mesh.relay.title"] = "Reenviar mensajes de otros"
         m["mesh.relayed"] = "Reenviado hoy: {0}"
@@ -1931,6 +1955,8 @@ object I18n {
         m["ob.start"] = "Empezar"
         m["ob.tagline"] = "Tu grupo conectado: chat, radar e internet compartida"
         m["ob.what.1"] = "Crea un grupo o entra a uno por QR. Todos son miembros, con las mismas funciones."
+    }
+    private fun es6(m: HashMap<String, String>) {
         m["ob.what.2"] = "Habla con el grupo y en privado, incluso sin internet, por Bluetooth."
         m["ob.what.3"] = "Mira en el radar la distancia y dirección de cada miembro."
         m["ob.what.4"] = "Cualquier miembro puede ser la Base y compartir internet con hasta 3 del grupo."
@@ -1939,8 +1965,6 @@ object I18n {
         m["plan.creator"] = "Modo creador — sin plazo, hasta {0} equipos"
         m["plan.devices"] = "Hasta {0} equipos conectados"
         m["plan.elapsed"] = "Día {0} de {1}"
-    }
-    private fun es6(m: HashMap<String, String>) {
         m["plan.none"] = "Sin licencia activa"
         m["plan.pending"] = "Licencia activada: {0} noches, {1} equipos"
         m["plan.pending.hint"] = "El conteo empieza al tocar Iniciar Base."
@@ -2013,6 +2037,8 @@ object I18n {
         m["set.loc.warn"] = "Sin la ubicación, el grupo no ve tu distancia ni la dirección en el radar, y tú no ves la de ellos."
         m["set.mesh"] = "Malla Bluetooth"
         m["set.mesh.d"] = "Chat y radar del grupo sin internet; ayuda a reenviar mensajes."
+    }
+    private fun es7(m: HashMap<String, String>) {
         m["set.mesh.warn"] = "Sin la malla dejas de recibir los chats del grupo y el radar fuera del Wi-Fi de la Base."
         m["set.off.keep"] = "Mantener encendido"
         m["set.off.ok"] = "Apagar de todos modos"
@@ -2021,8 +2047,6 @@ object I18n {
         m["set.relay.d"] = "Los paquetes van cifrados: quien reenvía no los lee. Elige cuándo y cuánto por día."
         m["set.update"] = "Actualización de la app"
         m["set.version"] = "Versión instalada: {0}"
-    }
-    private fun es7(m: HashMap<String, String>) {
         m["settings.subtitle"] = "Malla, batería, opciones avanzadas y registros"
         m["settings.title"] = "Ajustes"
         m["share.cta.chat"] = "Enviar la app a alguien (QR)"
@@ -2095,6 +2119,8 @@ object I18n {
         m["tether.confirm"] = "Ya configuré y activé el hotspot de la Base con ese nombre y contraseña"
         m["tether.howto"] = "Android no deja que la app active el hotspot sola, así que: copia el nombre y la contraseña de abajo, abre la pantalla de hotspot de Android (botón de abajo) y pégalos ahí, como nombre y contraseña de la red. Luego activa el hotspot desde ahí."
         m["tether.qr.hint"] = "Muestra este código QR al otro equipo — la cámara ofrecerá entrar directo a esta red, sin escribir nada:"
+    }
+    private fun es8(m: HashMap<String, String>) {
         m["tether.qr.needsConfirm"] = "El código QR solo aparece después de esta confirmación — sin ella, podría mostrar una red que no existe de verdad."
         m["tether.title"] = "Hotspot y red"
         m["time.dhm"] = "{0} d {1} h {2} min"
@@ -2103,8 +2129,6 @@ object I18n {
         m["traffic.all.desc"] = "Libera TODAS las apps por la Base, incluidas las que más consumen datos (video, juegos, descargas). Aumenta la chance de que la operadora note el uso."
         m["traffic.all.name"] = "Todas las apps (sin límite)"
         m["traffic.essential.desc"] = "Por defecto, solo las apps más comunes pasan por la Base: WhatsApp, Instagram y otras apps generales del día a día (navegador, correo, mapas). El resto usa la red normal del equipo. Mantiene el consumo parecido al uso común de un celular."
-    }
-    private fun es8(m: HashMap<String, String>) {
         m["traffic.essential.name"] = "Esencial (recomendado)"
         m["traffic.reconnect"] = "Desconecta y conecta de nuevo para aplicar."
         m["traffic.risk.accept"] = "Sí, liberar todo"

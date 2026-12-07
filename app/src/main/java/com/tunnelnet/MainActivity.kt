@@ -539,6 +539,10 @@ fun GeneratorSection() {
     var deadline by remember { mutableStateOf(30) }
     var genErr by remember { mutableStateOf<String?>(null) }
     var created by remember { mutableStateOf<IssuedLicense?>(null) }
+    var showChangePw by remember { mutableStateOf(false) }
+    var newPw1 by remember { mutableStateOf("") }
+    var newPw2 by remember { mutableStateOf("") }
+    var changeMsg by remember { mutableStateOf<String?>(null) }
 
     fun licenseText(it: IssuedLicense) = t(
         "gen.share", it.name, it.nights, it.maxClients, it.chatLimit,
@@ -630,6 +634,41 @@ fun GeneratorSection() {
                 }
             }
         }
+        HorizontalDivider(Modifier.padding(vertical = 8.dp))
+        TextButton(onClick = { showChangePw = true; newPw1 = ""; newPw2 = ""; changeMsg = null }) {
+            Text(t("gen.changepw"))
+        }
+    }
+
+    if (showChangePw) {
+        AlertDialog(
+            onDismissRequest = { showChangePw = false },
+            title = { Text(t("gen.changepw")) },
+            text = {
+                Column {
+                    Text(t("gen.changepw.hint"), fontSize = 13.sp, color = Color.Gray)
+                    Spacer(Modifier.height(6.dp))
+                    OutlinedTextField(newPw1, { newPw1 = it; changeMsg = null }, Modifier.fillMaxWidth(),
+                        singleLine = true, label = { Text(t("gen.newpw")) },
+                        visualTransformation = PasswordVisualTransformation())
+                    OutlinedTextField(newPw2, { newPw2 = it; changeMsg = null }, Modifier.fillMaxWidth(),
+                        singleLine = true, label = { Text(t("gen.newpw2")) },
+                        visualTransformation = PasswordVisualTransformation())
+                    changeMsg?.let { Text(it, color = Red, fontSize = 13.sp) }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    when {
+                        newPw1.trim().length < 4 -> changeMsg = t("gen.pw.short")
+                        newPw1 != newPw2 -> changeMsg = t("gen.pw.nomatch")
+                        LicenseManager.changeCreatorPassword(newPw1) -> showChangePw = false
+                        else -> changeMsg = t("gen.pw.fail")
+                    }
+                }) { Text(t("btn.save")) }
+            },
+            dismissButton = { TextButton(onClick = { showChangePw = false }) { Text(t("btn.cancel")) } },
+        )
     }
 
     created?.let { c ->

@@ -33,8 +33,8 @@ public final class LicenseCore {
 
     // Par de chaves regenerado em 06/12/2026: ninguém tinha mais a senha que abria o
     // anterior. A senha certa agora é a mesma configurada como CREATOR_PASSWORD no servidor.
-    public static final String PUBLIC_KEY_B64 = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEUJxyhNIlh/n9GlFKeRfg2/Ixw7RI8x4n5ir0C+/+tenFBrGvajMJV8dwSp5oAv9oSvd7LO0WaeFaC9h5S6PaAw==";
-    public static final String ENCRYPTED_PRIVATE_KEY_B64 = "UTBUzfXpPPPaq/wUO5ZYaaSijY6VGX7ut8WFEX9MP9F1FUTORMLNFmavLR1Ukli2ADNHrAh/3XW9UqVVI4qOVOv1ecF5bW7eO+X4Qll/LCXosIARsmU0SjOaFUzRqLKU8r3qwS3LHlzcjhUh9Z7oH/LbCpL0H1/4j7QNAaWtP/gT5N8HzRHxOOB3B4uAvltWKhYPlM6waroEsdX4+2C7PsHwmqC6ZoBS/ODIoB00nbS9PlnOFGg=";
+    public static final String PUBLIC_KEY_B64 = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEmD3FDv5y6qJRFD5zlQbnFpoSs335Sq2re6DBSCIIGj4Uk52V6SRlvmtBxCiV7Vgp0NExIjjqHdJX8iInuYBIHA==";
+    public static final String ENCRYPTED_PRIVATE_KEY_B64 = "dGGyLzgL6CsI2L/2ALmMk3iTn5eOcRx8FZ+x5ghKL8elKrnnXsQy5tOzaq6qM3rgMYUcoNEA+bwcg2wTgaJx6L88HGzVu1w5WqxH0D6GY0WHigavRKPZMXwC5jAzo2xa8kChWSSau8b6DviVwrbtBgrXz+uQwMoYvgK9dtZVc4kDtTVcsJ1Al66O+IxMrOuNApl7dSbhki4SiWiyaF31TWu02jYZDWHi4+r0aNmy+fqur33k/ig=";
     public static final int KDF_ITERATIONS = 120000;
 
     /** Dia 0 das datas do código: 2026-01-01 00:00 UTC. */
@@ -99,7 +99,12 @@ public final class LicenseCore {
 
     /** Abre a chave privada com a senha do criador. Lança exceção se a senha estiver errada. */
     public static PrivateKey unlock(String password) throws Exception {
-        byte[] blob = Base64.getDecoder().decode(ENCRYPTED_PRIVATE_KEY_B64);
+        return unlockFrom(ENCRYPTED_PRIVATE_KEY_B64, password);
+    }
+
+    /** Abre a chave privada a partir de um blob (base64 salt16+iv12+ct) com a senha. */
+    public static PrivateKey unlockFrom(String blobB64, String password) throws Exception {
+        byte[] blob = Base64.getDecoder().decode(blobB64);
         byte[] salt = Arrays.copyOfRange(blob, 0, 16);
         byte[] iv = Arrays.copyOfRange(blob, 16, 28);
         byte[] ct = Arrays.copyOfRange(blob, 28, blob.length);
@@ -109,6 +114,24 @@ public final class LicenseCore {
         c.init(Cipher.DECRYPT_MODE, new SecretKeySpec(k, "AES"), new GCMParameterSpec(128, iv));
         byte[] pkcs8 = c.doFinal(ct);
         return KeyFactory.getInstance("EC").generatePrivate(new PKCS8EncodedKeySpec(pkcs8));
+    }
+
+    /** Cifra a chave privada do criador com uma nova senha (para trocar a senha dentro do app). */
+    public static String encryptPrivateKey(PrivateKey priv, String password) throws Exception {
+        byte[] pkcs8 = priv.getEncoded();
+        java.security.SecureRandom r = new java.security.SecureRandom();
+        byte[] salt = new byte[16]; r.nextBytes(salt);
+        byte[] iv = new byte[12]; r.nextBytes(iv);
+        PBEKeySpec spec = new PBEKeySpec(password.trim().toUpperCase().toCharArray(), salt, KDF_ITERATIONS, 256);
+        byte[] k = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).getEncoded();
+        Cipher c = Cipher.getInstance("AES/GCM/NoPadding");
+        c.init(Cipher.ENCRYPT_MODE, new SecretKeySpec(k, "AES"), new GCMParameterSpec(128, iv));
+        byte[] ct = c.doFinal(pkcs8);
+        byte[] blob = new byte[16 + 12 + ct.length];
+        System.arraycopy(salt, 0, blob, 0, 16);
+        System.arraycopy(iv, 0, blob, 16, 12);
+        System.arraycopy(ct, 0, blob, 28, ct.length);
+        return Base64.getEncoder().encodeToString(blob);
     }
 
     public static String generate(PrivateKey key, String deviceId, int serial, int nights,

@@ -251,8 +251,23 @@ object LicenseManager {
     fun creatorUnlocked() = creatorKey != null
 
     fun unlockGenerator(password: String): Boolean = try {
-        creatorKey = LicenseCore.unlock(password); true
+        val blob = prefs?.getString("creatorKeyBlob", null)
+        creatorKey = if (blob != null) LicenseCore.unlockFrom(blob, password) else LicenseCore.unlock(password)
+        true
     } catch (_: Exception) { false }
+
+    /** Troca a senha do criador: recifra a chave de assinatura (que está aberta) com a nova senha e
+     *  guarda o novo hash. Precisa do gerador já destravado. Retorna true se deu certo. */
+    fun changeCreatorPassword(newPassword: String): Boolean {
+        val key = creatorKey ?: return false
+        if (newPassword.trim().length < 4) return false
+        return try {
+            val blob = LicenseCore.encryptPrivateKey(key, newPassword)
+            prefs?.edit()?.putString("creatorKeyBlob", blob)?.apply()
+            com.tunnelnet.Creator.setPasswordHash(newPassword)
+            true
+        } catch (_: Exception) { false }
+    }
 
     @Synchronized
     fun generate(name: String, friendDeviceId: String, nights: Int, deadlineDays: Int, maxClients: Int, chatLimit: Int = maxClients): IssuedLicense {

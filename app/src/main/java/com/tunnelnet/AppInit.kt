@@ -14,6 +14,7 @@ object AppInit {
         if (done) return
         val app = ctx.applicationContext
         I18n.init(app)
+        Creator.init(app)
         Alerts.init(app)
         ControlClient.initDeviceId(app)
         Vault.init(app)
