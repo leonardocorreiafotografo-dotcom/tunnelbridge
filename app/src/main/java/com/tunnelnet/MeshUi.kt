@@ -151,7 +151,7 @@ private fun locOf(m: MeshMember): Location? =
 
 /** Direção para o norte verdadeiro do celular (graus), com a correção magnética; null se o aparelho não tem bússola. */
 @Composable
-private fun rememberHeading(active: Boolean, at: Location?): State<Float?> {
+fun rememberHeading(active: Boolean, at: Location?): State<Float?> {
     val ctx = LocalContext.current
     val st = remember { mutableStateOf<Float?>(null) }
     val decl = remember(at?.latitude?.toInt(), at?.longitude?.toInt()) {

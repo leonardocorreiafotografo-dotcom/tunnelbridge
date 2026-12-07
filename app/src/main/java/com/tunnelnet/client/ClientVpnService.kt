@@ -72,8 +72,7 @@ class ClientVpnService : VpnService() {
             shutdown(t("client.disconnected.user"))
             return START_NOT_STICKY
         }
-        I18n.init(this)
-        ControlClient.initDeviceId(this)
+        com.tunnelnet.AppInit.ensure(this)
         val prefs = getSharedPreferences("tb", MODE_PRIVATE)
         val session = Session.parse(intent?.getStringExtra(EXTRA_SESSION))
             ?: AppState.clientSession.value
@@ -94,6 +93,7 @@ class ClientVpnService : VpnService() {
             running = true
             acquireLocks()
             AppState.clientRunning.value = true
+            prefs.edit().putBoolean("clientWanted", true).apply()
             worker = Thread({ loop(session) }, "tb-client").also { it.start() }
         }
         return START_STICKY
@@ -215,7 +215,7 @@ class ClientVpnService : VpnService() {
               address: '$hostIp'
               udp: 'udp'
               username: '${AppState.deviceId}'
-              password: '${s.key}'
+              password: '${com.tunnelnet.ChannelCrypto.socksPassword(s.key, AppState.deviceId)}'
             mapdns:
               address: 198.18.0.2
               port: 53
@@ -283,6 +283,7 @@ class ClientVpnService : VpnService() {
         try { if (wakeLock?.isHeld == true) wakeLock?.release() } catch (_: Exception) { }
         try { if (wifiLock?.isHeld == true) wifiLock?.release() } catch (_: Exception) { }
         AppState.clientRunning.value = false
+        getSharedPreferences("tb", MODE_PRIVATE).edit().putBoolean("clientWanted", false).apply()
         AppState.clientConnected.value = false
         AppState.clientStatus.value = reason
         AppState.clientHostIp.value = null

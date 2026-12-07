@@ -37,6 +37,8 @@ data class IssuedLicense(val serial: Int, val name: String, val deviceId: String
  *   (o controle definitivo por servidor fica para a próxima etapa).
  */
 object LicenseManager {
+    /** Teto de aparelhos usando a internet da Base ao mesmo tempo (regra do app: até 3 membros). */
+    const val MAX_NET = 3
     const val HOUR = 3_600_000L
     const val TRIAL_MS = HOUR
     const val TRIAL_BYTES = 50L * 1024 * 1024
@@ -76,8 +78,9 @@ object LicenseManager {
         trialBytes.value = p.getLong("trialBytes", 0L)
         issued.value = loadIssued(p)
         val app = ctx.applicationContext
-        Pairing.limitProvider = { chatLimit(app) }
-        Pairing.netLimitProvider = { maxClients(app) }
+        // Membros do grupo usam a Base de graça para conversar; a internet vai para no máximo 3 por vez.
+        Pairing.limitProvider = { Pairing.MAX_MEMBERS }
+        Pairing.netLimitProvider = { minOf(MAX_NET, maxClients(app)) }
         Telemetry.pingInstalledOnce(app, deviceId)
     }
 

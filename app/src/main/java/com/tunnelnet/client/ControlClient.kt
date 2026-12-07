@@ -65,9 +65,12 @@ object ControlClient {
         AppState.deviceId = id!!
     }
 
+    /** Pedido à Base. Vai e volta cifrado com a chave do grupo ([com.tunnelnet.ChannelCrypto]). */
     fun post(ip: String, s: Session, path: String, body: JSONObject = JSONObject(), timeoutMs: Int = 4000): JSONObject {
-        body.put("key", s.key).put("deviceId", AppState.deviceId).put("device", deviceName)
+        body.put("deviceId", AppState.deviceId).put("device", deviceName)
             .put("since", AppState.clientLastChat)
+        val cc = com.tunnelnet.ChannelCrypto(s.key)
+        val wire = JSONObject().put("e", cc.sealJson(body))
         val c = URL("http://$ip:${s.ctlPort}$path").openConnection() as HttpURLConnection
         try {
             c.connectTimeout = timeoutMs
@@ -76,12 +79,13 @@ object ControlClient {
             c.doOutput = true
             c.useCaches = false
             c.setRequestProperty("Content-Type", "application/json; charset=utf-8")
-            c.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
+            c.outputStream.use { it.write(wire.toString().toByteArray(Charsets.UTF_8)) }
             val code = c.responseCode
             val txt = (if (code >= 400) c.errorStream else c.inputStream)?.use { String(it.readBytes(), Charsets.UTF_8) } ?: "{}"
-            val j = try { JSONObject(txt) } catch (_: Exception) { JSONObject() }
-            if (code == 403) throw AccessDenied(j.optString("err", "denied"))
+            val outer = try { JSONObject(txt) } catch (_: Exception) { JSONObject() }
+            if (code == 403) throw AccessDenied(outer.optString("err", "denied"))
             if (code != 200) throw IllegalStateException(t("err.busy"))
+            val j = cc.openJson(outer.optString("e")) ?: throw IllegalStateException(t("err.busy"))
             merge(j)
             return j
         } finally {
@@ -104,7 +108,9 @@ object ControlClient {
                 val o = pa.getJSONObject(it)
                 Peer(o.getString("id"), o.optString("name"), if (o.has("rssi")) o.optInt("rssi") else null, o.optBoolean("online"))
             }
+            AppState.clientPeers.value.filter { it.online }.forEach { p -> com.tunnelnet.Group.touch(p.id, p.name) }
         }
+        AppState.clientSession.value?.let { s -> if (s.baseId.isNotBlank()) com.tunnelnet.Group.touch(s.baseId, s.hostName, base = true) }
         if (j.optBoolean("ring")) { Alerts.ring(); com.tunnelnet.Notif.incoming(AppState.notifCtx, "", "TunnelNet", "", "ring") }
     }
 
@@ -143,15 +149,23 @@ object ControlClient {
     /** Baixa uma foto do grupo na Base (chamar fora da thread principal). */
     fun fetchPhoto(photoId: String): ByteArray? = try {
         val (ip, s) = target()
-        val q = "id=" + java.net.URLEncoder.encode(photoId, "UTF-8") +
-            "&d=" + java.net.URLEncoder.encode(AppState.deviceId, "UTF-8") +
-            "&k=" + java.net.URLEncoder.encode(s.key, "UTF-8")
-        val c = URL("http://$ip:${s.ctlPort}/photo?$q").openConnection() as HttpURLConnection
+        val cc = com.tunnelnet.ChannelCrypto(s.key)
+        val body = JSONObject().put("id", photoId).put("deviceId", AppState.deviceId).put("device", deviceName)
+        val c = URL("http://$ip:${s.ctlPort}/photo").openConnection() as HttpURLConnection
         try {
             c.connectTimeout = 4000; c.readTimeout = 15000
-            if (c.responseCode == 200) c.inputStream.use { it.readBytes() } else null
+            c.requestMethod = "POST"; c.doOutput = true; c.useCaches = false
+            c.setRequestProperty("Content-Type", "application/json; charset=utf-8")
+            c.outputStream.use { it.write(JSONObject().put("e", cc.sealJson(body)).toString().toByteArray(Charsets.UTF_8)) }
+            if (c.responseCode == 200) c.inputStream.use { cc.open(it.readBytes()) } else null
         } finally { c.disconnect() }
     } catch (_: Exception) { null }
+
+    /** Envelope de conversa privada (já cifrado de ponta a ponta) para a Base repassar. */
+    fun sendEnvelope(env: String, uid: String, to: String) {
+        val (ip, s) = target()
+        post(ip, s, "/send", JSONObject().put("type", "e2e").put("text", env).put("uid", uid).put("to", to), timeoutMs = 5000)
+    }
 
     fun sendBuzz(text: String, uid: String = "", to: String = "") {
         val (ip, s) = target()

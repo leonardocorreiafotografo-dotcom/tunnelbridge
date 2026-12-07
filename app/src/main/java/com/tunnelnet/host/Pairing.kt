@@ -17,8 +17,9 @@ object Pairing {
     private var prefs: SharedPreferences? = null
     val devices = MutableStateFlow<List<Paired>>(emptyList())
 
-    /** Vagas de chat/grupo (quantos aparelhos podem entrar e conversar; definido pela licença/teste). */
-    @Volatile var limitProvider: () -> Int = { 4 }
+    /** Quantos membros do grupo podem se ligar no Wi-Fi da Base (conversa/radar); a internet é à parte. */
+    const val MAX_MEMBERS = 30
+    @Volatile var limitProvider: () -> Int = { MAX_MEMBERS }
     fun limit(): Int = limitProvider()
 
     /** Vagas de internet (quantos desses aparelhos usam a internet da Base ao mesmo tempo). */
@@ -50,8 +51,15 @@ object Pairing {
         } catch (_: Exception) { emptyList() }
     }
 
-    fun baseId(): String = prefs?.getString("baseId", "") ?: ""
-    fun key(): String = prefs?.getString("key", "") ?: ""
+    fun baseId(): String = com.tunnelnet.AppState.deviceId.ifBlank { prefs?.getString("baseId", "") ?: "" }
+    /** A chave é a do grupo: qualquer membro do grupo pode usar a Base (até o limite de internet). */
+    fun key(): String = com.tunnelnet.Group.key().ifBlank { prefs?.getString("key", "") ?: "" }
+
+    private fun blocked(): Set<String> = prefs?.getStringSet("blocked_" + key().take(8), emptySet()) ?: emptySet()
+
+    /** Senha do túnel que cada membro deve usar (derivada da chave do grupo, nunca a chave em si). */
+    fun socksAllowed(user: String, pass: String): Boolean =
+        isPaired(user) && pass == com.tunnelnet.ChannelCrypto.socksPassword(key(), user) && netAllowed(user)
 
     private fun save(list: List<Paired>) {
         val a = JSONArray()
@@ -75,22 +83,30 @@ object Pairing {
      * fresh = true só logo após ler o QR; reconexões automáticas não ocupam vaga nova.
      */
     @Synchronized
-    fun pair(key: String, deviceId: String, name: String, fresh: Boolean): String? {
+    fun pair(key: String, deviceId: String, name: String, @Suppress("UNUSED_PARAMETER") fresh: Boolean): String? {
         if (key != key()) return "key"
+        if (deviceId in blocked()) return "removed"
         val cur = devices.value
         val existing = cur.firstOrNull { it.deviceId == deviceId }
         if (existing != null) {
             if (existing.name != name) save(cur.map { if (it.deviceId == deviceId) it.copy(name = name) else it })
             return if (allowed(deviceId, key)) null else "full"
         }
-        if (!fresh) return "removed"
         if (cur.size >= limit()) return "full"
         save(cur + Paired(deviceId, name.take(60), System.currentTimeMillis()))
         return null
     }
 
     @Synchronized
-    fun remove(id: String) = save(devices.value.filter { it.deviceId != id })
+    fun remove(id: String) {
+        prefs?.edit()?.putStringSet("blocked_" + key().take(8), blocked() + id)?.apply()
+        save(devices.value.filter { it.deviceId != id })
+    }
+
+    /** Libera de novo um membro que a Base tinha tirado. */
+    @Synchronized
+    fun unblock(id: String) { prefs?.edit()?.putStringSet("blocked_" + key().take(8), blocked() - id)?.apply() }
+    fun blockedIds(): Set<String> = blocked()
 
     /** Liberado se a chave confere e o aparelho está entre os pareados dentro do limite. */
     fun allowed(deviceId: String, key: String): Boolean {

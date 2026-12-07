@@ -27,6 +27,8 @@ object Mesh {
     const val T_PRES = 1   // presença (nome, posição opcional)
     const val T_CHAT = 2   // mensagem / foto pequena / chamar atenção
     const val T_RING = 4   // tocar aparelho
+    const val T_PRIV = 5   // conversa privada (envelope cifrado de ponta a ponta, só o destinatário abre)
+    const val T_ANON = 12  // "tem um app aqui" anônimo (sem nome), só para o radar da malha
     const val T_SOC_PRES = 10  // presença na malha social (pseudônimo, sem grupo)
     const val T_SOC_CHAT = 11  // mensagem da malha social (grupo aberto, convite ou privado)
 
@@ -241,11 +243,23 @@ class PacketStore(
 
 /** Mensagens do aplicativo (montagem dos campos JSON). */
 object MeshMsgs {
-    fun pres(deviceId: String, name: String, base: Boolean, tag: String, lat: Double?, lon: Double?, acc: Float?): JSONObject =
+    fun pres(deviceId: String, name: String, base: Boolean, tag: String, lat: Double?, lon: Double?, acc: Float?,
+             pub: String = "", baseInfo: JSONObject? = null): JSONObject =
         JSONObject().put("d", deviceId).put("n", name.take(40)).put("b", base).put("g", tag).apply {
             if (lat != null && lon != null) { put("la", Math.round(lat * 1e6) / 1e6); put("lo", Math.round(lon * 1e6) / 1e6) }
             if (acc != null) put("ac", acc.toInt())
+            if (pub.isNotEmpty()) put("pk", pub)
+            if (baseInfo != null) put("bi", baseInfo)
         }
+
+    /** Dados da Base para os membros conectarem na internet dela (vai dentro da presença cifrada do grupo). */
+    fun baseInfo(ips: List<String>, socks: Int, ctl: Int, used: Int, max: Int): JSONObject =
+        JSONObject().put("ip", org.json.JSONArray(ips.take(6))).put("sp", socks).put("cp", ctl).put("u", used).put("m", max)
+
+    fun priv(fromId: String, name: String, to: String, env: String): JSONObject =
+        JSONObject().put("d", fromId).put("n", name.take(40)).put("to", to).put("e", env)
+
+    fun anon(anonId: String, tag: String): JSONObject = JSONObject().put("d", anonId).put("g", tag)
 
     fun chat(deviceId: String, name: String, text: String, kind: String): JSONObject =
         JSONObject().put("d", deviceId).put("n", name.take(40)).put("x", text.take(1000)).apply { if (kind != "text") put("k", kind) }

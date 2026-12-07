@@ -24,6 +24,8 @@ data class MeshMember(val id: String, val name: String, val base: Boolean, val t
 data class MeshStats(val neighbors: Int = 0, val members: Int = 0, val relayed: Int = 0, val relayedBytes: Long = 0, val stored: Int = 0)
 /** Aparelho do grupo no radar: rssi = sinal Wi-Fi até a Base (dBm) ou null se não há dado. */
 data class Peer(val id: String, val name: String, val rssi: Int?, val online: Boolean)
+/** Aparelho com o app por perto, sem identidade (radar da malha): hops 0 = alcance direto. */
+data class AnonPeer(val id: String, val lastSeen: Long, val hops: Int, val tag: String)
 data class PhotoReq(val id: String, val bytes: ByteArray)
 
 /** Estado compartilhado entre serviços e interface (mesmo processo). */
@@ -67,6 +69,7 @@ object AppState {
     val meshNeighbors = MutableStateFlow(0)
     val meshStats = MutableStateFlow(MeshStats())
     val meshError = MutableStateFlow<String?>(null)
+    val anonPeers = MutableStateFlow<Map<String, AnonPeer>>(emptyMap())
     /** Mensagens recebidas só pela malha (aparelho B sem Wi-Fi da Base). */
     val meshChat = MutableStateFlow<List<ChatMsg>>(emptyList())
     val meshPhotos = java.util.concurrent.ConcurrentHashMap<String, ByteArray>()
@@ -164,10 +167,7 @@ object AppState {
         }
         val fresh = msgs.filter { it.id > clientLastChat }.sortedBy { it.id }
         if (fresh.isEmpty()) return
-        val nowMs = System.currentTimeMillis()
-        fresh.filter { it.kind == "buzz" && it.from != deviceName && nowMs - it.time < 15_000 }.forEach { Alerts.buzzOnce(it.uid) }
-        fresh.filter { it.fromId != deviceId && it.from != deviceName && nowMs - it.time < 90_000 && (it.to.isEmpty() || it.to == deviceId) }
-            .forEach { Notif.incoming(notifCtx, it.uid, it.from, it.text, if (it.photoId != null && it.kind == "text") "photo" else it.kind) }
+        fresh.forEach { try { Messenger.onFromBase(it) } catch (_: Exception) { } }
         clientChat.value = (clientChat.value + fresh).takeLast(200)
         clientLastChat = fresh.last().id
     }

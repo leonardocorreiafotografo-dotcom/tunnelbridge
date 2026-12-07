@@ -64,9 +64,7 @@ class HostService : Service() {
 
     override fun onCreate() {
         super.onCreate()
-        I18n.init(this)
-        Pairing.init(this)
-        LicenseManager.init(this)
+        com.tunnelnet.AppInit.ensure(this)
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -77,6 +75,10 @@ class HostService : Service() {
         com.tunnelnet.Alerts.init(this)
         Notif.startFg(this, Notif.ID_HOST, notif(t("notif.host.starting")))
         if (socks == null) {
+            if (!com.tunnelnet.Group.has()) {
+                shutdown(t("base.noGroup"))
+                return START_NOT_STICKY
+            }
             val mode = LicenseManager.prepareHostStart(this)
             if (mode == LicenseManager.Mode.NONE) {
                 shutdown(t("log.host.noLicense"))
@@ -96,7 +98,7 @@ class HostService : Service() {
     private fun startServers() {
         val epoch = System.currentTimeMillis()
         try {
-            val s = bindWithRetry(SOCKS_PORT) { p -> Socks5Server(p) { u, pw -> Pairing.allowed(u, pw) && Pairing.netAllowed(u) }.also { it.start() } }
+            val s = bindWithRetry(SOCKS_PORT) { p -> Socks5Server(p) { u, pw -> Pairing.socksAllowed(u, pw) }.also { it.start() } }
             socks = s
             control = bindWithRetry(CTL_PORT) { p -> ControlServer(p, s.port, epoch).also { it.start() } }
         } catch (e: Exception) {
@@ -129,6 +131,8 @@ class HostService : Service() {
         lastIps = emptyList(); lastKey = ""; lastNotif = ""
         refreshSession(true)
         AppState.hostRunning.value = true
+        getSharedPreferences("tb", MODE_PRIVATE).edit().putBoolean("hostWanted", true).apply()
+        if (com.tunnelnet.mesh.MeshManager.isActive()) com.tunnelnet.mesh.MeshManager.presenceNow()
         AppState.log(t("log.host.ports", socks!!.port, control!!.port))
 
         ticker = Executors.newSingleThreadScheduledExecutor().also {
@@ -269,6 +273,8 @@ class HostService : Service() {
         try { if (wakeLock?.isHeld == true) wakeLock?.release() } catch (_: Exception) { }
         wakeLock = null
         AppState.hostRunning.value = false
+        getSharedPreferences("tb", MODE_PRIVATE).edit().putBoolean("hostWanted", false).apply()
+        if (com.tunnelnet.mesh.MeshManager.isActive()) com.tunnelnet.mesh.MeshManager.presenceNow()
         AppState.hostInfo.value = null
         AppState.devices.value = emptyMap()
         if (reason != null) {

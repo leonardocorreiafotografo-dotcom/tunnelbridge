@@ -200,7 +200,7 @@ fun PurchaseSection() {
                                     Column {
                                         Text(t("buy.plan.line1", p.name, p.nights), fontSize = 14.sp)
                                         Text(
-                                            t("buy.plan.line2", p.maxClients, p.priceBRL, p.priceUSD),
+                                            t("buy.plan.line2.br", p.maxClients, p.priceBRL),
                                             fontSize = 12.sp, color = Color.Gray,
                                         )
                                         if (p.maxChat > p.maxClients) {
@@ -214,10 +214,8 @@ fun PurchaseSection() {
                             }
                         }
                         Spacer(Modifier.height(10.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Button(onClick = { askDoc = true }, enabled = !busy && selectedPlanId != null) { Text(t("buy.btn.pix")) }
-                            OutlinedButton(onClick = { askEmail = true }, enabled = !busy && selectedPlanId != null) { Text(t("buy.btn.card")) }
-                        }
+                        // Por enquanto só Pix (cartão/MoonPay volta depois: basta reexibir o botão "buy.btn.card").
+                        Button(onClick = { askDoc = true }, enabled = !busy && selectedPlanId != null, modifier = Modifier.fillMaxWidth()) { Text(t("buy.btn.pix")) }
                     }
                 }
                 if (busy) {

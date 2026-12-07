@@ -12,8 +12,8 @@ android {
         applicationId = "com.tunnelnet"
         minSdk = 26          // Android 8.0
         targetSdk = 34
-        versionCode = 24
-        versionName = "6.5.2"
+        versionCode = 30
+        versionName = "7.0.0"
     }
 
     signingConfigs {
@@ -68,6 +68,9 @@ dependencies {
     // QR Code: geração (core) + leitura pela câmera (embedded)
     implementation("com.google.zxing:core:3.5.3")
     implementation("com.journeyapps:zxing-android-embedded:4.3.0")
+
+    // Faixa de anúncio (Google AdMob)
+    implementation("com.google.android.gms:play-services-ads:23.6.0")
 
 
     testImplementation("junit:junit:4.13.2")

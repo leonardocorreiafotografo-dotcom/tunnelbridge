@@ -36,8 +36,11 @@ object MeshManager {
     private val work = Executors.newSingleThreadExecutor()
     private val main = Handler(Looper.getMainLooper())
     @Volatile private var active = false
-    @Volatile var role: String = "client"      // "base" ou "client"
-        private set
+    /** "base" enquanto este aparelho está compartilhando a internet (é a Base do grupo); senão "client". */
+    val role: String get() = if (AppState.hostRunning.value) "base" else "client"
+    private var anonId = ""
+    private var anonDay = -1L
+    private var lastAnon = 0L
 
     private var relayedMsgs = 0
     private var relayedBytes = 0L
@@ -61,13 +64,13 @@ object MeshManager {
     fun mode(): Int = prefs()?.getInt("meshMode", 0) ?: 0
     fun limitMb(): Int = prefs()?.getInt("meshLimitMb", 20) ?: 20
     /** 0 = desligada, 1 = só ver minha posição, 2 = compartilhar com o grupo. */
-    fun locMode(): Int = prefs()?.getInt("meshLoc", 0) ?: 0
+    fun locMode(): Int = prefs()?.getInt("meshLoc", 2) ?: 2
     fun setLocMode(m: Int) { prefs()?.edit()?.putInt("meshLoc", m)?.apply(); if (active) main.post { updateLocation() } }
     fun setMode(m: Int) { prefs()?.edit()?.putInt("meshMode", m)?.apply() }
     fun setLimitMb(mb: Int) { prefs()?.edit()?.putInt("meshLimitMb", mb)?.apply() }
     fun consented(): Boolean = prefs()?.getBoolean("meshConsent", false) ?: false
     fun setConsented() { prefs()?.edit()?.putBoolean("meshConsent", true)?.apply() }
-    fun wantedOn(): Boolean = prefs()?.getBoolean("meshOn", false) ?: false
+    fun wantedOn(): Boolean = prefs()?.getBoolean("meshOn", true) ?: true
     fun wantedRole(): String = prefs()?.getString("meshRole", "client") ?: "client"
     fun setWanted(on: Boolean, role: String) { prefs()?.edit()?.putBoolean("meshOn", on)?.putString("meshRole", role)?.apply() }
 
@@ -81,9 +84,7 @@ object MeshManager {
     fun init(ctx: Context) {
         if (app != null) return
         app = ctx.applicationContext
-        Alerts.init(ctx)
-        Pairing.init(ctx)
-        ControlClient.initDeviceId(ctx)
+        com.tunnelnet.AppInit.ensure(ctx)
         socialId = prefs()?.getString("socialId", null)
             ?: AppState.newUid().also { id -> prefs()?.edit()?.putString("socialId", id)?.apply() }
         // A Base espelha o chat dela na malha (e a malha no chat dela).
@@ -92,10 +93,9 @@ object MeshManager {
 
     // ------------------------------------------------------------ ligar e desligar
 
-    fun start(ctx: Context, role: String) {
+    fun start(ctx: Context, @Suppress("UNUSED_PARAMETER") role: String = "client") {
         init(ctx)
-        if (active) { this.role = role; return }
-        this.role = role
+        if (active) return
         active = true
         budgetDay = System.currentTimeMillis() / 86_400_000L
         refreshKey()
@@ -122,7 +122,7 @@ object MeshManager {
     fun isActive() = active
 
     private fun refreshKey() {
-        val k = if (role == "base") Pairing.key() else (AppState.clientSession.value?.key ?: "")
+        val k = com.tunnelnet.Group.key()
         if (k == cryptoKey) return
         cryptoKey = k
         crypto = if (k.isBlank()) null else MeshCrypto(k)
@@ -136,6 +136,8 @@ object MeshManager {
         refreshKey()
         if (now - lastPres > 20_000) presenceNow()
         if (socialOn() && now - lastSocPres > 20_000) socialPresenceNow()
+        if (now - lastAnon > 30_000) anonPresenceNow(now)
+        AppState.anonPeers.value = AppState.anonPeers.value.filterValues { now - it.lastSeen < 3 * 60_000L }
         // membros: junta o sinal Bluetooth de quem está ao alcance direto
         AppState.meshMembers.value = AppState.meshMembers.value.filterValues { now - it.lastSeen < 10 * 60_000L }
         AppState.socialMembers.value = AppState.socialMembers.value.filterValues { now - it.lastSeen < 10 * 60_000L }
@@ -173,22 +175,47 @@ object MeshManager {
             val cr = crypto ?: return@execute
             val loc = AppState.myLoc.value
             val share = locMode() == 2 && loc != null && System.currentTimeMillis() - loc.time < 5 * 60_000L
+            val base = role == "base"
+            val bi = if (base) AppState.hostInfo.value?.session?.let { s ->
+                MeshMsgs.baseInfo(s.ips, s.socksPort, s.ctlPort, Pairing.netAllowedIds.size, Pairing.netLimit())
+            } else null
             val j = MeshMsgs.pres(
-                AppState.deviceId, myName(), role == "base", transport?.tag ?: "",
+                AppState.deviceId, myName(), base, transport?.tag ?: "",
                 if (share) loc!!.latitude else null, if (share) loc!!.longitude else null, if (share) loc!!.accuracy else null,
+                com.tunnelnet.Identity.pub, bi,
             )
             try { publish(cr.seal(Mesh.T_PRES, j, ephemeral = true)) } catch (_: Exception) { }
         }
     }
 
-    /** Envia mensagem de chat (texto, chamar atenção ou foto pequena) pela malha. */
-    fun sendChat(uid: String, name: String, text: String, kind: String, photo: ByteArray? = null) {
+    /** Envia mensagem do grupo (texto, chamar atenção ou foto pequena) pela malha. */
+    fun sendChat(uid: String, name: String, text: String, kind: String, photo: ByteArray? = null, fromId: String = AppState.deviceId) {
         work.execute {
             val cr = crypto ?: return@execute
             try {
                 val blob = photo ?: ByteArray(0)
-                publish(cr.seal(Mesh.T_CHAT, MeshMsgs.chat(AppState.deviceId, name, text, kind), blob, id = hexToBytes(uid)))
+                publish(cr.seal(Mesh.T_CHAT, MeshMsgs.chat(fromId.ifBlank { AppState.deviceId }, name, text, kind), blob, id = hexToBytes(uid)))
             } catch (e: Exception) { AppState.log("mesh: envio ${e.message}") }
+        }
+    }
+
+    /** Conversa privada: o envelope já vem cifrado de ponta a ponta; a malha do grupo só embrulha e repassa. */
+    fun sendPrivate(uid: String, fromId: String, name: String, to: String, env: String) {
+        work.execute {
+            val cr = crypto ?: return@execute
+            try { publish(cr.seal(Mesh.T_PRIV, MeshMsgs.priv(fromId, name, to, env), id = hexToBytes(uid))) }
+            catch (e: Exception) { AppState.log("mesh: privado ${e.message}") }
+        }
+    }
+
+    /** "Tem um app aqui", sem nome nem grupo (id aleatório que muda todo dia): só alimenta o radar da malha. */
+    private fun anonPresenceNow(now: Long) {
+        lastAnon = now
+        val day = now / 86_400_000L
+        if (day != anonDay || anonId.isEmpty()) { anonDay = day; anonId = AppState.newUid() }
+        val id = anonId
+        work.execute {
+            try { publish(socialCrypto.seal(Mesh.T_ANON, MeshMsgs.anon(id, transport?.tag ?: ""), ephemeral = true)) } catch (_: Exception) { }
         }
     }
 
@@ -232,55 +259,16 @@ object MeshManager {
         }
     }
 
-    // ------------------------------------------------------------ envio pela interface (cliente)
-
-    /** Chat do aparelho B: pela Base (Wi-Fi) se estiver conectado; senão (ou se falhar) pela malha.
-     * `to` (deviceId ou "base") torna a mensagem privada — só funciona pela Base, já que a malha
-     * usa uma única chave compartilhada por todo o grupo (ninguém consegue manter isso privado lá).
-     * Chamar fora da thread principal. */
-    fun clientSend(text: String, kind: String = "text", to: String = "") {
-        val uid = AppState.newUid()
-        if (AppState.clientConnected.value) {
-            try {
-                if (kind == "buzz") ControlClient.sendBuzz(text, uid, to) else ControlClient.sendChat(text, uid, to)
-                return
-            } catch (e: Exception) {
-                if (!active || to.isNotEmpty()) throw e
-            }
-        }
-        if (to.isNotEmpty()) throw IllegalStateException(t("chat.private.needsBase"))
-        if (!active) throw IllegalStateException(t("chat.offline"))
-        val name = myName()
-        AppState.addMeshLocal(uid, name, text, kind, null)
-        sendChat(uid, name, text, kind)
-    }
-
-    fun clientSendPhoto(jpeg: ByteArray, caption: String, to: String = "") {
-        val uid = AppState.newUid()
-        if (AppState.clientConnected.value) {
-            try {
-                ControlClient.sendPhoto(android.util.Base64.encodeToString(jpeg, android.util.Base64.NO_WRAP), caption, uid, to)
-                return
-            } catch (e: Exception) {
-                if (!active || to.isNotEmpty()) throw e
-            }
-        }
-        if (to.isNotEmpty()) throw IllegalStateException(t("chat.private.needsBase"))
-        if (!active) throw IllegalStateException(t("chat.offline"))
-        val thumb = MeshPhoto.thumb(jpeg) ?: throw IllegalStateException(t("mesh.photo.fail"))
-        val name = myName()
-        AppState.addMeshLocal(uid, name, caption, "text", thumb)
-        sendChat(uid, name, caption, "text", thumb)
-    }
-
     /** Pedido de "tocar aparelho" do B: se o alvo não está ligado à Base por Wi-Fi, tenta pela malha. */
     fun ringViaMesh(to: String) { if (active) sendRing(to) }
 
     private fun mirrorFromBase(m: com.tunnelnet.ChatMsg) {
         if (!active || role != "base" || crypto == null) return
+        if (m.kind == "e2e") { sendPrivate(m.uid, m.fromId.ifBlank { AppState.deviceId }, m.from, m.to, m.text); return }
+        if (m.to.isNotEmpty()) return
         val photo = m.photoId?.let { AppState.photos[it] }?.let { MeshPhoto.thumb(it) }
         if (m.photoId != null && photo == null) return
-        sendChat(m.uid, m.from, m.text, m.kind, photo)
+        sendChat(m.uid, m.from, m.text, m.kind, photo, m.fromId.ifBlank { AppState.deviceId })
     }
 
     // ------------------------------------------------------------ recebimento
@@ -298,8 +286,13 @@ object MeshManager {
         val msg = crypto?.open(p)
         if (msg != null) {
             try { process(p, msg) } catch (e: Exception) { AppState.log("mesh: msg ${e.message}") }
-        } else if (socialOn()) {
-            socialCrypto.open(p)?.let { sm -> try { processSocial(sm) } catch (e: Exception) { AppState.log("social: msg ${e.message}") } }
+        } else {
+            socialCrypto.open(p)?.let { sm ->
+                try {
+                    if (sm.type == Mesh.T_ANON) processAnon(p, sm)
+                    else if (socialOn()) processSocial(sm)
+                } catch (e: Exception) { AppState.log("social: msg ${e.message}") }
+            }
         }
         p.nextHop()?.let { store.keep(it, mine = false) }
         transport?.kick()
@@ -322,21 +315,41 @@ object MeshManager {
                     locAt = if (hasLoc) System.currentTimeMillis() else old?.locAt ?: 0L,
                 )
                 AppState.meshMembers.value = AppState.meshMembers.value + (from to nm)
+                com.tunnelnet.Group.onPresence(
+                    from, name, m.json.optString("pk").ifBlank { null }, nm.base, nm.lat, nm.lon, nm.acc, p.hops, nm.tag,
+                )
+                m.json.optJSONObject("bi")?.let { bi ->
+                    val a = bi.optJSONArray("ip")
+                    com.tunnelnet.Group.onBaseAnnounce(
+                        com.tunnelnet.BaseAnnounce(
+                            from, name, if (a == null) emptyList() else (0 until a.length()).map { a.getString(it) },
+                            bi.optInt("sp"), bi.optInt("cp"), bi.optInt("u"), bi.optInt("m"), System.currentTimeMillis(),
+                        ),
+                    )
+                }
             }
             Mesh.T_CHAT -> {
                 val uid = p.idHex
                 val kind = m.json.optString("k", "text")
                 val text = m.json.optString("x")
                 val fresh = System.currentTimeMillis() / 1000 - p.ts < 90
-                if (role == "base") {
-                    var pid: String? = null
-                    if (m.blob.isNotEmpty()) { pid = "m$uid"; AppState.photos[pid] = m.blob }
-                    AppState.addChat(name, text, pid, kind, uid, fromMesh = true)
-                } else {
-                    AppState.addMeshLocal(uid, name, text, kind, m.blob.takeIf { it.isNotEmpty() })
+                var pid: String? = null
+                if (m.blob.isNotEmpty()) {
+                    pid = "m$uid"
+                    AppState.photos[pid] = m.blob
+                    com.tunnelnet.ChatStore.putPhoto(pid, m.blob)
                 }
-                if (fresh && kind == "buzz") Alerts.buzzOnce(uid)
-                if (fresh) Notif.incoming(app, uid, name, text, if (m.blob.isNotEmpty() && kind == "text") "photo" else kind)
+                if (role == "base") AppState.addChat(name, text, pid, kind, uid, fromMesh = true, fromId = from)
+                com.tunnelnet.Messenger.onGroup(name, from, text, kind, uid, p.ts * 1000, pid, fresh)
+            }
+            Mesh.T_PRIV -> {
+                val uid = p.idHex
+                val to = m.json.optString("to")
+                val env = m.json.optString("e")
+                val fresh = System.currentTimeMillis() / 1000 - p.ts < 90
+                // A Base repassa o envelope (sem conseguir ler) para quem está só no Wi-Fi dela.
+                if (role == "base") AppState.addChat(name, env, null, "e2e", uid, fromMesh = true, to = to, fromId = from)
+                com.tunnelnet.Messenger.onEnvelope(from, to, env, uid, p.ts * 1000, fresh)
             }
             Mesh.T_RING -> {
                 val to = m.json.optString("to")
@@ -345,6 +358,14 @@ object MeshManager {
                 else if (role == "base" && Pairing.isPaired(to)) AppState.ringQueue[to] = true
             }
         }
+    }
+
+    /** Radar da malha: só conta quantos apps há por perto e a que distância (sem nome, sem grupo). */
+    private fun processAnon(p: Packet, m: Msg) {
+        val id = m.json.optString("d")
+        if (id.isBlank() || id == anonId) return
+        AppState.anonPeers.value = AppState.anonPeers.value +
+            (id to com.tunnelnet.AnonPeer(id, System.currentTimeMillis(), p.hops, m.json.optString("g")))
     }
 
     /** Mensagens da malha social: pseudônimo à parte, sem grupo — qualquer app por perto participa. */
