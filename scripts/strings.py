@@ -332,6 +332,8 @@ S.update({
 "step.share.no": ("Enviar o app para os outros aparelhos", "Send the app to the other devices", "Enviar la app a los otros equipos"),
 "step.share.hint": ("Use a seção \"Enviar o app\" mais abaixo.", "Use the \"Share the app\" section below.", "Usa la sección \"Enviar la app\" más abajo."),
 "tether.title": ("Hotspot e rede", "Hotspot and network", "Hotspot y red"),
+"tether.howto": ("Ligue o hotspot da Base com este nome e senha (ou use o botão abaixo pra configurar). Depois, os outros aparelhos entram nessa mesma rede.", "Turn on the Base's hotspot with this name and password (or use the button below to set it up). The other devices then join this same network.", "Activa el hotspot de la Base con este nombre y contraseña (o usa el botón de abajo para configurarlo). Luego, los demás equipos entran a esta misma red."),
+"tether.qr.hint": ("Ou mostre este QR Code pro outro aparelho — a câmera já abre a opção de entrar direto nessa rede, sem digitar nada:", "Or show this QR code to the other device — the camera will offer to join this network directly, no typing needed:", "O muestra este código QR al otro equipo — la cámara ofrecerá entrar directo a esta red, sin escribir nada:"),
 "cstep.wifi.ok": ("Conectado à rede da Base", "Connected to the Base's network", "Conectado a la red de la Base"),
 "cstep.wifi.no": ("Conectar ao Wi-Fi (hotspot) da Base", "Connect to the Base's Wi-Fi (hotspot)", "Conectar al Wi-Fi (hotspot) de la Base"),
 "cstep.wifi.hint": ("Nas configurações de Wi-Fi, escolha o hotspot do aparelho Base.", "In Wi-Fi settings, pick the Base device's hotspot.", "En ajustes de Wi-Fi, elige el hotspot del equipo Base."),

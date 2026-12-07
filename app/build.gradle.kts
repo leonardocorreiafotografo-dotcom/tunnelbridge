@@ -12,8 +12,8 @@ android {
         applicationId = "com.tunnelnet"
         minSdk = 26          // Android 8.0
         targetSdk = 34
-        versionCode = 19
-        versionName = "6.2.1"
+        versionCode = 20
+        versionName = "6.3.0"
     }
 
     signingConfigs {
@@ -61,6 +61,7 @@ dependencies {
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.foundation:foundation")
     implementation("androidx.compose.material3:material3")
+    implementation("androidx.compose.material:material-icons-extended")
     implementation("androidx.activity:activity-compose:1.9.2")
     implementation("androidx.core:core-ktx:1.13.1")
 

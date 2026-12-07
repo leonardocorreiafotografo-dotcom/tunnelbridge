@@ -134,6 +134,18 @@ object NetUtils {
         return (1..len).map { chars[r.nextInt(chars.length)] }.joinToString("")
     }
 
+    /** Só dígitos — fácil de digitar numa tela de Wi‑Fi (e já atende o mínimo de 8 do WPA2). */
+    fun randomDigits(len: Int = 8): String {
+        val r = SecureRandom()
+        return (1..len).map { ('0' + r.nextInt(10)) }.joinToString("")
+    }
+
+    private val FAMILY_WORDS = listOf("Familia", "Casa", "Lar", "Ninho", "Tribo", "Cantinho")
+
+    /** Nome de hotspot sugerido, com tema de família + sufixo único — gerado uma única
+     * vez por instalação (quem chama guarda o resultado em SharedPreferences). */
+    fun suggestHotspotName(): String = FAMILY_WORDS.random() + randomDigits(3)
+
     fun human(bytes: Long): String = when {
         bytes >= 1L shl 30 -> String.format("%.2f GB", bytes / (1L shl 30).toDouble())
         bytes >= 1L shl 20 -> String.format("%.1f MB", bytes / (1L shl 20).toDouble())

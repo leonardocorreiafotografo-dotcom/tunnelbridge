@@ -30,6 +30,10 @@ object AppState {
 
     val logs = MutableStateFlow<List<String>>(emptyList())
 
+    /** Aba que a tela do Cliente deve abrir ao voltar do mini navegador (a barra de abas
+     * fica visível lá também; isso lembra qual aba a pessoa tocou). Lido uma vez e limpo. */
+    var pendingClientTab: MainTab? = null
+
     // ---- Base (A)
     val hostRunning = MutableStateFlow(false)
     val hostInfo = MutableStateFlow<HostInfo?>(null)

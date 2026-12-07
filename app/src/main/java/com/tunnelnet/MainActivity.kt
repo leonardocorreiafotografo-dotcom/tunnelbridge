@@ -49,7 +49,23 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Battery5Bar
+import androidx.compose.material.icons.filled.Chat
+import androidx.compose.material.icons.filled.FamilyRestroom
+import androidx.compose.material.icons.filled.Groups
+import androidx.compose.material.icons.filled.HelpOutline
+import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Language
+import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.QrCode
+import androidx.compose.material.icons.filled.Security
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.WifiTethering
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -208,15 +224,35 @@ fun CheckRow(color: Color, text: String) {
     }
 }
 
+/** Paleta de fundos claros — cada card pega uma cor diferente (fixa pro mesmo título),
+ * só pra separar bem os blocos visualmente, nunca pra carregar significado. */
+private val SectionPalette = listOf(
+    Color(0xFFE3F2FD), Color(0xFFE8F5E9), Color(0xFFFFF3E0), Color(0xFFF3E5F5),
+    Color(0xFFFCE4EC), Color(0xFFE0F2F1), Color(0xFFFFFDE7), Color(0xFFECEFF1),
+)
+
 @Composable
-fun Section(title: String, content: @Composable () -> Unit) {
+fun Section(title: String, icon: androidx.compose.ui.graphics.vector.ImageVector? = null, step: Int? = null, content: @Composable () -> Unit) {
+    val bg = remember(title) { SectionPalette[(title.hashCode() and 0x7fffffff) % SectionPalette.size] }
     Card(
         Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
-        colors = CardDefaults.cardColors(containerColor = Color(0xFFF4F6FB)),
+        colors = CardDefaults.cardColors(containerColor = bg),
         shape = RoundedCornerShape(12.dp),
     ) {
         Column(Modifier.padding(14.dp)) {
-            Text(title, fontWeight = FontWeight.Bold, color = Blue)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (step != null) {
+                    Box(Modifier.size(22.dp).background(Blue, CircleShape), contentAlignment = Alignment.Center) {
+                        Text("$step", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    }
+                    Spacer(Modifier.width(8.dp))
+                }
+                if (icon != null) {
+                    Icon(icon, contentDescription = null, tint = Blue, modifier = Modifier.size(20.dp))
+                    Spacer(Modifier.width(6.dp))
+                }
+                Text(title, fontWeight = FontWeight.Bold, color = Blue)
+            }
             Spacer(Modifier.height(8.dp))
             content()
         }
@@ -226,7 +262,7 @@ fun Section(title: String, content: @Composable () -> Unit) {
 /** Perguntas frequentes — mesma seção usada na tela da Base e na do Cliente. */
 @Composable
 fun FaqSection() {
-    Section(t("faq.title")) {
+    Section(t("faq.title"), icon = Icons.Filled.HelpOutline) {
         listOf(1, 2, 3, 4, 5, 6).forEachIndexed { i, n ->
             if (i > 0) Spacer(Modifier.height(10.dp))
             Text(t("faq.q$n"), fontWeight = FontWeight.Bold, fontSize = 13.sp)
@@ -243,30 +279,30 @@ fun BottomNavBar(tab: MainTab, onTab: (MainTab) -> Unit, onSettings: () -> Unit)
         NavigationBarItem(
             selected = tab == MainTab.CONVERSA,
             onClick = { onTab(MainTab.CONVERSA) },
-            icon = { Box(Modifier.size(10.dp).background(if (tab == MainTab.CONVERSA) Blue else Grey, CircleShape)) },
+            icon = { Icon(Icons.Filled.Chat, contentDescription = null) },
             label = { Text(t("nav.chat")) },
-            colors = NavigationBarItemDefaults.colors(selectedTextColor = Blue, unselectedTextColor = Grey),
+            colors = NavigationBarItemDefaults.colors(selectedTextColor = Blue, unselectedTextColor = Grey, selectedIconColor = Blue, unselectedIconColor = Grey, indicatorColor = Color(0xFFE3F2FD)),
         )
         NavigationBarItem(
             selected = tab == MainTab.ACHAR,
             onClick = { onTab(MainTab.ACHAR) },
-            icon = { Box(Modifier.size(10.dp).background(if (tab == MainTab.ACHAR) Blue else Grey, CircleShape)) },
+            icon = { Icon(Icons.Filled.LocationOn, contentDescription = null) },
             label = { Text(t("nav.find")) },
-            colors = NavigationBarItemDefaults.colors(selectedTextColor = Blue, unselectedTextColor = Grey),
+            colors = NavigationBarItemDefaults.colors(selectedTextColor = Blue, unselectedTextColor = Grey, selectedIconColor = Blue, unselectedIconColor = Grey, indicatorColor = Color(0xFFE3F2FD)),
         )
         NavigationBarItem(
             selected = tab == MainTab.REDE,
             onClick = { onTab(MainTab.REDE) },
-            icon = { Box(Modifier.size(10.dp).background(if (tab == MainTab.REDE) Blue else Grey, CircleShape)) },
+            icon = { Icon(Icons.Filled.WifiTethering, contentDescription = null) },
             label = { Text(t("nav.network")) },
-            colors = NavigationBarItemDefaults.colors(selectedTextColor = Blue, unselectedTextColor = Grey),
+            colors = NavigationBarItemDefaults.colors(selectedTextColor = Blue, unselectedTextColor = Grey, selectedIconColor = Blue, unselectedIconColor = Grey, indicatorColor = Color(0xFFE3F2FD)),
         )
         NavigationBarItem(
             selected = false,
             onClick = onSettings,
-            icon = { Box(Modifier.size(10.dp).background(Grey, CircleShape)) },
+            icon = { Icon(Icons.Filled.Settings, contentDescription = null) },
             label = { Text(t("nav.settings")) },
-            colors = NavigationBarItemDefaults.colors(selectedTextColor = Blue, unselectedTextColor = Grey),
+            colors = NavigationBarItemDefaults.colors(selectedTextColor = Blue, unselectedTextColor = Grey, selectedIconColor = Blue, unselectedIconColor = Grey, indicatorColor = Color(0xFFE3F2FD)),
         )
     }
 }
@@ -287,7 +323,7 @@ fun NotRunningPlaceholder(networkTabLabel: String, onGoNetwork: () -> Unit) {
 fun LogsSection() {
     val logs by AppState.logs.collectAsState()
     var open by remember { mutableStateOf(false) }
-    Section(t("logs.title")) {
+    Section(t("logs.title"), icon = Icons.Filled.History) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(t("logs.count", logs.size), fontSize = 12.sp, color = Color.Gray)
             Spacer(Modifier.weight(1f))
@@ -309,7 +345,7 @@ fun BatterySection() {
     val pm = ctx.getSystemService(PowerManager::class.java)
     var ignoring by remember { mutableStateOf(pm.isIgnoringBatteryOptimizations(ctx.packageName)) }
     if (!ignoring) {
-        Section(t("battery.title")) {
+        Section(t("battery.title"), icon = Icons.Filled.Battery5Bar) {
             Text(t("battery.desc"), fontSize = 13.sp)
             Spacer(Modifier.height(6.dp))
             OutlinedButton(onClick = {
@@ -543,11 +579,13 @@ fun HostPanel(onBack: () -> Unit, mode: LicenseManager.Mode, now: Long) {
     val qr: Bitmap? = remember(qrText) { qrText?.let { QrUtils.make(it) } }
     val hsName = remember {
         prefs.getString("hsName", null)
-            ?: ("TunnelNet-" + Pairing.baseId().take(4).uppercase()).also { prefs.edit().putString("hsName", it).apply() }
+            ?: NetUtils.suggestHotspotName().also { prefs.edit().putString("hsName", it).apply() }
     }
     val hsPass = remember {
-        prefs.getString("hsPass", null) ?: NetUtils.randomToken(10).also { prefs.edit().putString("hsPass", it).apply() }
+        prefs.getString("hsPass", null) ?: NetUtils.randomDigits(8).also { prefs.edit().putString("hsPass", it).apply() }
     }
+    // QR que já abre a tela de Wi‑Fi do Android pronta pra conectar (nome + senha preenchidos).
+    val wifiQr: Bitmap = remember(hsName, hsPass) { QrUtils.make("WIFI:T:WPA;S:$hsName;P:$hsPass;;") }
 
     Column(Modifier.fillMaxSize()) {
         Header(t("host.title"), t("host.subtitle"), onBack)
@@ -597,7 +635,7 @@ fun HostPanel(onBack: () -> Unit, mode: LicenseManager.Mode, now: Long) {
                     } else NotRunningPlaceholder(t("nav.network")) { tab = MainTab.REDE }
 
                     MainTab.REDE -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-                        Section(t("plan.title")) {
+                        Section(t("plan.title"), icon = Icons.Filled.Security) {
                             when (mode) {
                                 LicenseManager.Mode.CREATOR -> StatusPill(t("plan.creator", limit), Green)
                                 LicenseManager.Mode.LICENSE -> lic?.let { l ->
@@ -622,7 +660,7 @@ fun HostPanel(onBack: () -> Unit, mode: LicenseManager.Mode, now: Long) {
                             }
                         }
 
-                        Section(t("host.status")) {
+                        Section(t("host.status"), icon = Icons.Filled.PlayArrow) {
                             StatusPill(if (running) t("host.running") else t("host.stopped"), if (running) Green else Red)
                             Spacer(Modifier.height(10.dp))
                             if (!running) {
@@ -643,7 +681,7 @@ fun HostPanel(onBack: () -> Unit, mode: LicenseManager.Mode, now: Long) {
                         }
 
                         if (running) {
-                            Section(t("qr.title")) {
+                            Section(t("qr.title"), icon = Icons.Filled.QrCode, step = 3) {
                                 if (qr != null) {
                                     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                                         Image(qr.asImageBitmap(), contentDescription = "QR", modifier = Modifier.size(260.dp))
@@ -664,7 +702,7 @@ fun HostPanel(onBack: () -> Unit, mode: LicenseManager.Mode, now: Long) {
                                 }) { Text(t("btn.newQr")) }
                             }
 
-                            Section(t("dev.title", paired.size, limit)) {
+                            Section(t("dev.title", paired.size, limit), icon = Icons.Filled.Groups) {
                                 if (paired.isEmpty()) Text(t("dev.none"), color = Color.Gray)
                                 paired.forEachIndexed { i, p ->
                                     val v = views[p.deviceId]
@@ -717,7 +755,7 @@ fun HostPanel(onBack: () -> Unit, mode: LicenseManager.Mode, now: Long) {
                             )
                             StepsSection(t("step.title"), steps)
 
-                            Section(t("vpnhelp.title")) {
+                            Section(t("vpnhelp.title"), icon = Icons.Filled.Language) {
                                 Text(t("vpnhelp.intro"), fontSize = 13.sp)
                                 Spacer(Modifier.height(8.dp))
                                 listOf("vpnhelp.s1", "vpnhelp.s2", "vpnhelp.s3", "vpnhelp.s4", "vpnhelp.s5").forEachIndexed { i, k ->
@@ -733,7 +771,7 @@ fun HostPanel(onBack: () -> Unit, mode: LicenseManager.Mode, now: Long) {
 
                             FaqSection()
 
-                            Section(t("family.title")) {
+                            Section(t("family.title"), icon = Icons.Filled.FamilyRestroom) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Switch(checked = family, onCheckedChange = { family = it; prefs.edit().putBoolean("family", it).apply() })
                                     Spacer(Modifier.width(10.dp))
@@ -743,12 +781,23 @@ fun HostPanel(onBack: () -> Unit, mode: LicenseManager.Mode, now: Long) {
                             }
                         }
 
-                        Section(t("tether.title")) {
+                        ShareAppSection()
+
+                        Section(t("tether.title"), icon = Icons.Filled.WifiTethering, step = 2) {
+                            Text(t("tether.howto"), fontSize = 13.sp, color = Color.Gray)
+                            Spacer(Modifier.height(8.dp))
                             OutlinedButton(onClick = { openTether(ctx) }, modifier = Modifier.fillMaxWidth()) { Text(t("btn.openTether")) }
                             Spacer(Modifier.height(8.dp))
+                            Text(t("check.suggest"), fontSize = 12.sp, color = Color.Gray)
                             Text(t("check.suggest.name", hsName), fontSize = 13.sp, fontFamily = FontFamily.Monospace)
                             Text(t("check.suggest.pass", hsPass), fontSize = 13.sp, fontFamily = FontFamily.Monospace)
                             TextButton(onClick = { clip.setText(AnnotatedString(hsPass)); toast(ctx, t("toast.copied")) }) { Text(t("btn.copyPass")) }
+                            Spacer(Modifier.height(10.dp))
+                            Text(t("tether.qr.hint"), fontSize = 13.sp, color = Color.Gray)
+                            Spacer(Modifier.height(6.dp))
+                            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                                Image(wifiQr.asImageBitmap(), contentDescription = "QR Wi-Fi", modifier = Modifier.size(200.dp))
+                            }
                         }
                         Spacer(Modifier.height(24.dp))
                     }
@@ -812,7 +861,6 @@ fun HostSettingsScreen(
             Text(t("alert.used", NetUtils.human(dailyUsed)), fontSize = 13.sp)
             if (alert) Text(t("alert.reached"), Modifier.fillMaxWidth().background(Color(0xFFFFEBEE)).padding(8.dp), color = Red, fontSize = 13.sp)
         }
-        ShareAppSection()
         if (mode == LicenseManager.Mode.CREATOR) GeneratorSection()
         BatterySection()
         LogsSection()
@@ -1104,8 +1152,9 @@ fun ClientScreen(onBack: () -> Unit, onBrowser: () -> Unit) {
     var nickPrompt by remember { mutableStateOf<Session?>(null) }
     var trafficMode by remember { mutableStateOf(prefs.getString("trafficMode", "essential") ?: "essential") }
     var trafficRisk by remember { mutableStateOf(false) }
-    var tab by remember { mutableStateOf(MainTab.CONVERSA) }
+    var tab by remember { mutableStateOf(AppState.pendingClientTab ?: MainTab.CONVERSA) }
     var showSettings by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { AppState.pendingClientTab = null }
     var meshWanted by remember { mutableStateOf(prefs.getBoolean("meshWanted", false)) }
 
     val vpnLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
@@ -1223,7 +1272,7 @@ fun ClientScreen(onBack: () -> Unit, onBrowser: () -> Unit) {
                             ))
                         }
 
-                        Section(t("host.status")) {
+                        Section(t("host.status"), icon = Icons.Filled.PlayArrow) {
                             StatusPill(status.ifBlank { t("client.idle") }, when { connected -> Green; running -> Amber; else -> Red })
                             hostIp?.let { Text(t("client.base", it), fontSize = 13.sp) }
                             since?.let { if (connected) Text(t("dev.since", AppState.hhmm(it)), fontSize = 13.sp) }
@@ -1258,7 +1307,7 @@ fun ClientScreen(onBack: () -> Unit, onBrowser: () -> Unit) {
                             }
                         }
 
-                        Section(t("browser.title")) {
+                        Section(t("browser.title"), icon = Icons.Filled.Language) {
                             Text(t("browser.desc"), fontSize = 13.sp)
                             Spacer(Modifier.height(6.dp))
                             Button(onClick = onBrowser, modifier = Modifier.fillMaxWidth()) { Text(t("browser.open")) }
@@ -1472,6 +1521,11 @@ fun BrowserScreen(onBack: () -> Unit) {
             Text(reply, Modifier.fillMaxWidth().background(Color(0xFFE8F5E9)).padding(8.dp), fontSize = 12.sp)
         }
         AndroidView(factory = { webView }, modifier = Modifier.fillMaxWidth().weight(1f))
+        BottomNavBar(
+            tab = MainTab.REDE,
+            onTab = { AppState.pendingClientTab = it; onBack() },
+            onSettings = { AppState.pendingClientTab = MainTab.REDE; onBack() },
+        )
     }
 }
 
@@ -1505,7 +1559,7 @@ fun ShareAppSection() {
     val first = urls.firstOrNull()
     val qr: Bitmap? = remember(first) { first?.let { QrUtils.make(it) } }
 
-    Section(t("share.title")) {
+    Section(t("share.title"), icon = Icons.Filled.Share, step = 1) {
         Text(t("share.desc"), fontSize = 13.sp)
         Spacer(Modifier.height(4.dp))
         Text(t("share.vpn.warn"), fontSize = 12.sp, color = Color(0xFFB26A00))
