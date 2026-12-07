@@ -417,11 +417,14 @@ object I18n {
         m["nick.title"] = "Apelido"
         m["notif.alert.text"] = "Já foram {0} nesta sessão. Uso alto pode levar a operadora ou a rede a limitar, bloquear ou cobrar."
         m["notif.alert.title"] = "TunnelNet — consumo alto"
+        m["notif.buzz"] = "Chamando sua atenção"
         m["notif.client.title"] = "TunnelNet — aparelho conectado"
         m["notif.host.active"] = "Ativa em {0} · {1} de {2} aparelhos"
         m["notif.host.noIp"] = "Ligue o hotspot, Bluetooth ou cabo para mostrar o QR"
         m["notif.host.starting"] = "Iniciando a Base…"
         m["notif.host.title"] = "TunnelNet — Base"
+        m["notif.photo"] = "Foto"
+        m["notif.ring"] = "Tocando seu aparelho"
         m["notif.stop"] = "Parar"
         m["plan.active"] = "Licença válida até {0}"
         m["plan.creator"] = "Modo criador — sem prazo, até {0} aparelhos"
@@ -456,11 +459,11 @@ object I18n {
         m["radar.ring"] = "🔔 Tocar"
         m["radar.sent"] = "Pedido enviado: {0} vai tocar."
         m["radar.title"] = "Radar de aproximação"
+    }
+    private fun pt5(m: HashMap<String, String>) {
         m["risk.accept"] = "Aceito os riscos"
         m["risk.checkbox"] = "Li e aceito os Termos de Uso e a Política de Privacidade, e declaro que não utilizarei o aplicativo em locais, redes ou serviços onde o compartilhamento de conexão viole os contratos ou regras que aceitei."
         m["risk.text"] = "Ao continuar, você declara que entende e aceita que:\n\n• O TunnelNet atua apenas como ferramenta técnica de comunicação local (malha Bluetooth) e de gerenciamento do seu próprio compartilhamento de internet (Base + até 3 aparelhos); é proibido usá-lo para contornar restrições contratuais ou acessar redes de terceiros sem autorização.\n• O app usa navegação segura e criptografada entre os aparelhos, mas o compartilhamento de internet pode violar o contrato da sua operadora ou as regras da rede que você está usando.\n• A operadora ou a rede pode limitar a velocidade, bloquear o acesso, suspender o plano ou cobrar valores extras e multas.\n• Uso alto de dados pode gerar cobranças.\n• Você é o único responsável por verificar e respeitar os termos de uso da rede/operadora à qual está conectado antes de compartilhar a conexão.\n• Se os termos da rede não permitirem compartilhamento, não utilize o app nessa rede.\n• O app é fornecido como está, sem garantia de funcionamento em todas as redes."
-    }
-    private fun pt5(m: HashMap<String, String>) {
         m["risk.title"] = "Riscos de uso"
         m["scan.prompt"] = "Aponte para o QR Code mostrado na Base"
         m["settings.subtitle"] = "Malha, bateria, avançado e logs"
@@ -538,11 +541,11 @@ object I18n {
         m["time.dhm"] = "{0} d {1} h {2} min"
         m["time.hm"] = "{0} h {1} min"
         m["toast.copied"] = "Copiado"
+    }
+    private fun pt6(m: HashMap<String, String>) {
         m["traffic.all.desc"] = "Libera TODOS os apps pela Base, inclusive os que mais consomem dados (vídeo, jogos, downloads). Aumenta a chance de a operadora notar o uso."
         m["traffic.all.name"] = "Todos os apps (sem limite)"
         m["traffic.essential.desc"] = "Por padrão, só os apps mais comuns passam pela Base: WhatsApp, Instagram e outros apps gerais do dia a dia (navegador, e-mail, mapas). O resto usa a rede normal do aparelho. Deixa o consumo parecido com o uso comum de um celular."
-    }
-    private fun pt6(m: HashMap<String, String>) {
         m["traffic.essential.name"] = "Essencial (recomendado)"
         m["traffic.reconnect"] = "Desconecte e conecte de novo para aplicar."
         m["traffic.risk.accept"] = "Sim, liberar tudo"
@@ -936,11 +939,14 @@ object I18n {
         m["nick.title"] = "Nickname"
         m["notif.alert.text"] = "{0} used this session. Heavy use may lead your carrier or network to throttle, block or charge you."
         m["notif.alert.title"] = "TunnelNet — high usage"
+        m["notif.buzz"] = "Calling for your attention"
         m["notif.client.title"] = "TunnelNet — connected device"
         m["notif.host.active"] = "Running on {0} · {1} of {2} devices"
         m["notif.host.noIp"] = "Turn on hotspot, Bluetooth or cable to show the QR"
         m["notif.host.starting"] = "Starting the Base…"
         m["notif.host.title"] = "TunnelNet — Base"
+        m["notif.photo"] = "Photo"
+        m["notif.ring"] = "Ringing your phone"
         m["notif.stop"] = "Stop"
         m["plan.active"] = "License valid until {0}"
         m["plan.creator"] = "Creator mode — no time limit, up to {0} devices"
@@ -975,11 +981,11 @@ object I18n {
         m["radar.ring"] = "🔔 Ring"
         m["radar.sent"] = "Request sent: {0} will ring."
         m["radar.title"] = "Proximity radar"
+    }
+    private fun en5(m: HashMap<String, String>) {
         m["risk.accept"] = "I accept the risks"
         m["risk.checkbox"] = "I have read and accept the Terms of Use and Privacy Policy, and I confirm I will not use the app in places, networks or services where sharing a connection would violate the contracts or rules I have agreed to."
         m["risk.text"] = "By continuing, you confirm you understand and accept that:\n\n• TunnelNet acts only as a technical tool for local communication (Bluetooth mesh) and for managing your own internet sharing (Base + up to 3 devices); using it to bypass contractual restrictions or access third-party networks without authorization is prohibited.\n• TunnelNet uses secure, encrypted navigation between devices, but sharing internet may violate your carrier contract or the rules of the network you are using.\n• The carrier or network may throttle, block access, suspend your plan or charge extra fees and fines.\n• Heavy data use may result in charges.\n• You alone are responsible for checking and following the terms of use of the network/carrier you are connected to before sharing the connection.\n• If the network's terms do not allow sharing, do not use the app on that network.\n• The app is provided as is, with no guarantee it works on every network."
-    }
-    private fun en5(m: HashMap<String, String>) {
         m["risk.title"] = "Usage risks"
         m["scan.prompt"] = "Point at the QR code shown on the Base"
         m["settings.subtitle"] = "Mesh, battery, advanced options and logs"
@@ -1057,11 +1063,11 @@ object I18n {
         m["time.dhm"] = "{0} d {1} h {2} min"
         m["time.hm"] = "{0} h {1} min"
         m["toast.copied"] = "Copied"
+    }
+    private fun en6(m: HashMap<String, String>) {
         m["traffic.all.desc"] = "Opens up ALL apps through the Base, including the ones that use the most data (video, games, downloads). Increases the chance your carrier notices the usage."
         m["traffic.all.name"] = "All apps (no limit)"
         m["traffic.essential.desc"] = "By default, only the most common apps go through the Base: WhatsApp, Instagram and other everyday general apps (browser, email, maps). Everything else uses the device's normal network. Keeps usage looking like ordinary phone use."
-    }
-    private fun en6(m: HashMap<String, String>) {
         m["traffic.essential.name"] = "Essential (recommended)"
         m["traffic.reconnect"] = "Disconnect and reconnect to apply."
         m["traffic.risk.accept"] = "Yes, open it all up"
@@ -1455,11 +1461,14 @@ object I18n {
         m["nick.title"] = "Apodo"
         m["notif.alert.text"] = "Ya van {0} en esta sesión. El uso alto puede hacer que la operadora o la red limite, bloquee o cobre."
         m["notif.alert.title"] = "TunnelNet — consumo alto"
+        m["notif.buzz"] = "Llamando tu atención"
         m["notif.client.title"] = "TunnelNet — equipo conectado"
         m["notif.host.active"] = "Activa en {0} · {1} de {2} equipos"
         m["notif.host.noIp"] = "Activa hotspot, Bluetooth o cable para mostrar el QR"
         m["notif.host.starting"] = "Iniciando la Base…"
         m["notif.host.title"] = "TunnelNet — Base"
+        m["notif.photo"] = "Foto"
+        m["notif.ring"] = "Sonando tu teléfono"
         m["notif.stop"] = "Detener"
         m["plan.active"] = "Licencia válida hasta {0}"
         m["plan.creator"] = "Modo creador — sin plazo, hasta {0} equipos"
@@ -1494,11 +1503,11 @@ object I18n {
         m["radar.ring"] = "🔔 Sonar"
         m["radar.sent"] = "Pedido enviado: {0} sonará."
         m["radar.title"] = "Radar de proximidad"
+    }
+    private fun es5(m: HashMap<String, String>) {
         m["risk.accept"] = "Acepto los riesgos"
         m["risk.checkbox"] = "He leído y acepto los Términos de Uso y la Política de Privacidad, y declaro que no usaré la app en lugares, redes o servicios donde compartir la conexión viole los contratos o reglas que acepté."
         m["risk.text"] = "Al continuar, declaras que entiendes y aceptas que:\n\n• TunnelNet funciona solo como herramienta técnica de comunicación local (malla Bluetooth) y de gestión de tu propio uso compartido de internet (Base + hasta 3 equipos); está prohibido usarlo para eludir restricciones contractuales o acceder a redes de terceros sin autorización.\n• La app usa navegación segura y cifrada entre los equipos, pero compartir internet puede violar el contrato de tu operadora o las reglas de la red que estás usando.\n• La operadora o la red puede limitar la velocidad, bloquear el acceso, suspender el plan o cobrar cargos extra y multas.\n• El uso alto de datos puede generar cobros.\n• Eres el único responsable de verificar y respetar los términos de uso de la red/operadora a la que estás conectado antes de compartir la conexión.\n• Si los términos de la red no permiten compartir, no uses la app en esa red.\n• La app se ofrece tal cual, sin garantía de funcionar en todas las redes."
-    }
-    private fun es5(m: HashMap<String, String>) {
         m["risk.title"] = "Riesgos de uso"
         m["scan.prompt"] = "Apunta al QR que muestra la Base"
         m["settings.subtitle"] = "Malla, batería, opciones avanzadas y registros"
@@ -1576,11 +1585,11 @@ object I18n {
         m["time.dhm"] = "{0} d {1} h {2} min"
         m["time.hm"] = "{0} h {1} min"
         m["toast.copied"] = "Copiado"
+    }
+    private fun es6(m: HashMap<String, String>) {
         m["traffic.all.desc"] = "Libera TODAS las apps por la Base, incluidas las que más consumen datos (video, juegos, descargas). Aumenta la chance de que la operadora note el uso."
         m["traffic.all.name"] = "Todas las apps (sin límite)"
         m["traffic.essential.desc"] = "Por defecto, solo las apps más comunes pasan por la Base: WhatsApp, Instagram y otras apps generales del día a día (navegador, correo, mapas). El resto usa la red normal del equipo. Mantiene el consumo parecido al uso común de un celular."
-    }
-    private fun es6(m: HashMap<String, String>) {
         m["traffic.essential.name"] = "Esencial (recomendado)"
         m["traffic.reconnect"] = "Desconecta y conecta de nuevo para aplicar."
         m["traffic.risk.accept"] = "Sí, liberar todo"

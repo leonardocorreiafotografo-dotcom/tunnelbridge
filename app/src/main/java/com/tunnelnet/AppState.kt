@@ -72,6 +72,8 @@ object AppState {
     val meshPhotos = java.util.concurrent.ConcurrentHashMap<String, ByteArray>()
     val myLoc = MutableStateFlow<android.location.Location?>(null)
     @Volatile var appVisible = false
+    /** Contexto do app, só pra postar notificação de mensagem (preenchido no início do app/serviços). */
+    @Volatile var notifCtx: android.content.Context? = null
     /** A Base chama isto a cada mensagem nova do chat dela (para espelhar na malha). */
     @Volatile var chatHook: ((ChatMsg) -> Unit)? = null
 
@@ -164,6 +166,8 @@ object AppState {
         if (fresh.isEmpty()) return
         val nowMs = System.currentTimeMillis()
         fresh.filter { it.kind == "buzz" && it.from != deviceName && nowMs - it.time < 15_000 }.forEach { Alerts.buzzOnce(it.uid) }
+        fresh.filter { it.fromId != deviceId && it.from != deviceName && nowMs - it.time < 90_000 && (it.to.isEmpty() || it.to == deviceId) }
+            .forEach { Notif.incoming(notifCtx, it.uid, it.from, it.text, if (it.photo != null && it.kind == "text") "photo" else it.kind) }
         clientChat.value = (clientChat.value + fresh).takeLast(200)
         clientLastChat = fresh.last().id
     }

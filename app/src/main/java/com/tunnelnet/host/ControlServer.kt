@@ -153,15 +153,21 @@ class ControlServer(val port: Int, private val socksPort: Int, private val epoch
                     when (req.optString("type")) {
                         "chat" -> {
                             val text = req.optString("text").trim()
-                            if (text.isNotEmpty()) AppState.addChat(device, text, uid = req.optString("uid"), to = to, fromId = deviceId)
+                            if (text.isNotEmpty()) {
+                                AppState.addChat(device, text, uid = req.optString("uid"), to = to, fromId = deviceId)
+                                if (to.isEmpty() || to == "base") com.tunnelnet.Notif.incoming(AppState.notifCtx, req.optString("uid"), device, text, "text")
+                            }
                         }
                         "buzz" -> {
                             AppState.addChat(device, req.optString("text").trim().ifEmpty { "🔔" }, kind = "buzz", uid = req.optString("uid"), to = to, fromId = deviceId)
-                            com.tunnelnet.Alerts.buzzOnce(req.optString("uid"))
+                            if (to.isEmpty() || to == "base") {
+                                com.tunnelnet.Alerts.buzzOnce(req.optString("uid"))
+                                com.tunnelnet.Notif.incoming(AppState.notifCtx, req.optString("uid"), device, req.optString("text"), "buzz")
+                            }
                         }
                         "ring" -> {
                             val target = req.optString("target")
-                            if (target == "base") com.tunnelnet.Alerts.ring()
+                            if (target == "base") { com.tunnelnet.Alerts.ring(); com.tunnelnet.Notif.incoming(AppState.notifCtx, "", device, "", "ring") }
                             else if (Pairing.isPaired(target)) AppState.ringQueue[target] = true
                             else com.tunnelnet.mesh.MeshManager.ringViaMesh(target)
                         }

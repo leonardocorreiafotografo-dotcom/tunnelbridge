@@ -336,14 +336,12 @@ object MeshManager {
                     AppState.addMeshLocal(uid, name, text, kind, m.blob.takeIf { it.isNotEmpty() })
                 }
                 if (fresh && kind == "buzz") Alerts.buzzOnce(uid)
-                if (fresh && !AppState.appVisible) {
-                    app?.let { Notif.alert(it, name, if (kind == "buzz") "🔔 $text" else text.ifBlank { "📷" }) }
-                }
+                if (fresh) Notif.incoming(app, uid, name, text, if (m.blob.isNotEmpty() && kind == "text") "photo" else kind)
             }
             Mesh.T_RING -> {
                 val to = m.json.optString("to")
                 if (System.currentTimeMillis() / 1000 - p.ts > 60) return
-                if (to == AppState.deviceId || (to == "base" && role == "base")) Alerts.ring()
+                if (to == AppState.deviceId || (to == "base" && role == "base")) { Alerts.ring(); Notif.incoming(app, p.idHex, name, "", "ring") }
                 else if (role == "base" && Pairing.isPaired(to)) AppState.ringQueue[to] = true
             }
         }
@@ -367,8 +365,8 @@ object MeshManager {
                     "accept" -> if (to == socialId) AppState.socialAccepted.value = AppState.socialAccepted.value + from
                 }
                 AppState.addSocial(name, from, text, to, kind)
-                if (!AppState.appVisible && (to.isEmpty() || to == socialId)) {
-                    app?.let { Notif.alert(it, name, if (kind == "invite") t("social.notif.invite") else text.ifBlank { "…" }) }
+                if (to.isEmpty() || to == socialId) {
+                    Notif.incoming(app, "", name, if (kind == "invite") t("social.notif.invite") else text.ifBlank { "…" }, "text")
                 }
             }
         }

@@ -105,7 +105,7 @@ object ControlClient {
                 Peer(o.getString("id"), o.optString("name"), if (o.has("rssi")) o.optInt("rssi") else null, o.optBoolean("online"))
             }
         }
-        if (j.optBoolean("ring")) Alerts.ring()
+        if (j.optBoolean("ring")) { Alerts.ring(); com.tunnelnet.Notif.incoming(AppState.notifCtx, "", "TunnelNet", "", "ring") }
     }
 
     /** Procura a Base nos IPs do QR e nos gateways das redes locais. */

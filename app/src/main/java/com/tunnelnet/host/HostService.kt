@@ -74,6 +74,7 @@ class HostService : Service() {
             shutdown(null)
             return START_NOT_STICKY
         }
+        com.tunnelnet.Alerts.init(this)
         Notif.startFg(this, Notif.ID_HOST, notif(t("notif.host.starting")))
         if (socks == null) {
             val mode = LicenseManager.prepareHostStart(this)

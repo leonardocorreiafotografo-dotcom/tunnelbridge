@@ -17,7 +17,7 @@ object Alerts {
     private var ringtone: Ringtone? = null
     private val h = Handler(Looper.getMainLooper())
 
-    fun init(ctx: Context) { app = ctx.applicationContext }
+    fun init(ctx: Context) { app = ctx.applicationContext; AppState.notifCtx = app }
 
     @Suppress("DEPRECATION")
     private fun vibrator(): Vibrator? {
@@ -48,11 +48,13 @@ object Alerts {
         buzz()
     }
 
-    /** Chamar atenção: vibração curta e um toque de notificação. */
+    /** Chamar atenção: vibração + toque, exatamente 5 segundos e para sozinho. */
     fun buzz() {
-        vibrate(longArrayOf(0, 300, 120, 300, 120, 300))
-        play(RingtoneManager.TYPE_NOTIFICATION, 2500)
+        vibrate(longArrayOf(0, 400, 225, 400, 225, 400, 225, 400, 225, 400, 225, 400, 225, 400, 225, 400, 225))
+        play(RingtoneManager.TYPE_NOTIFICATION, BUZZ_MS)
     }
+
+    const val BUZZ_MS = 5000L
 
     /** Tocar aparelho (achar celular): alarme + vibração por ~8 s. */
     fun ring() {
