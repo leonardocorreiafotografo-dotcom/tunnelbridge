@@ -118,9 +118,11 @@ class ClientVpnService : VpnService() {
             try {
                 if (tunnelIp == null) {
                     status(t("client.searching"), false)
-                    val ip = ControlClient.findHost(s, NetUtils.localGateways(this), fresh)
+                    val gateways = NetUtils.localGateways(this)
+                    val tried = (s.ips + gateways).filter { it.isNotBlank() }.distinct()
+                    val ip = ControlClient.findHost(s, gateways, fresh)
                     if (ip == null) {
-                        status(t("client.notFound"), false)
+                        status(if (tried.isEmpty()) t("client.notFound.none") else t("client.notFound.ips", tried.joinToString()), false)
                         sleep(waitMs); waitMs = (waitMs * 2).coerceAtMost(15_000); continue
                     }
                     waitMs = 2000

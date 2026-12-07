@@ -154,6 +154,8 @@ object I18n {
         m["client.noResponse"] = "Sem resposta da Base — reconectando ({0})…"
         m["client.noSession"] = "Sem pareamento — leia o QR Code da Base"
         m["client.notFound"] = "Base não encontrada — confira o Wi‑Fi/Bluetooth da Base. Tentando de novo…"
+        m["client.notFound.ips"] = "Base não encontrada — tentei: {0}. Confira se este aparelho está na MESMA rede/hotspot da Base. Tentando de novo…"
+        m["client.notFound.none"] = "Base não encontrada — nenhum IP pra tentar (este aparelho não está em nenhum Wi‑Fi/Bluetooth/cabo). Entre no hotspot ou Wi‑Fi da Base e tente de novo."
         m["client.qr.invalid"] = "QR Code inválido — use o QR mostrado na Base do TunnelNet"
         m["client.reconnect"] = "Reconectar a {0}"
         m["client.recv"] = "Recebido: {0}"
@@ -211,10 +213,10 @@ object I18n {
         m["faq.a3"] = "Não. Use apenas em conexões próprias ou em redes cujas regras permitam o compartilhamento. Nunca utilize o app em locais ou serviços onde os termos que você aceitou proíbam dividir a conexão com outros aparelhos."
         m["faq.a4"] = "As fotos enviadas no chat são compactadas automaticamente (JPEG, qualidade 80, até 800 pixels no lado maior) para chegarem rápido aos outros aparelhos. Quando a conversa depende só da malha Bluetooth (sem Wi-Fi com a Base), a foto é reduzida ainda mais, para não travar as mensagens de texto nem o radar."
         m["faq.a5"] = "O Android costuma encerrar conexões em segundo plano para economizar energia. Desativar a otimização garante que a malha e o compartilhamento não caiam quando a tela apagar ou o aparelho estiver no bolso."
-        m["faq.a6"] = "Novos grupos contam com 1 hora gratuita para testar o pareamento e o painel (com 1 aparelho conectado). Depois desse período, o administrador da Base pode ativar uma licença de 30 dias diretamente pelo app, com liberação automática assim que o pagamento é confirmado."
-        m["faq.q1"] = "Como funciona a rede offline do grupo?"
     }
     private fun pt2(m: HashMap<String, String>) {
+        m["faq.a6"] = "Novos grupos contam com 1 hora gratuita para testar o pareamento e o painel (com 1 aparelho conectado). Depois desse período, o administrador da Base pode ativar uma licença de 30 dias diretamente pelo app, com liberação automática assim que o pagamento é confirmado."
+        m["faq.q1"] = "Como funciona a rede offline do grupo?"
         m["faq.q2"] = "Como funciona o compartilhamento de internet?"
         m["faq.q3"] = "Posso usar o compartilhamento em qualquer lugar?"
         m["faq.q4"] = "Por que as fotos do chat são reduzidas?"
@@ -293,10 +295,10 @@ object I18n {
         m["lic.err.otherDevice"] = "Este código foi gerado para outro aparelho"
         m["lic.err.used"] = "Este código já foi ativado"
         m["lic.expired"] = "Venceu em {0}"
-        m["lic.expired.hint"] = "Para continuar, ative um novo código."
-        m["lic.expired.title"] = "Licença vencida"
     }
     private fun pt3(m: HashMap<String, String>) {
+        m["lic.expired.hint"] = "Para continuar, ative um novo código."
+        m["lic.expired.title"] = "Licença vencida"
         m["lic.id.desc"] = "Informe este ID na compra. O código de licença é feito só para este aparelho."
         m["lic.id.share"] = "Meu ID da Base TunnelNet: {0}"
         m["lic.id.title"] = "ID desta Base"
@@ -375,10 +377,10 @@ object I18n {
         m["mesh.members.none"] = "Ninguém do grupo foi visto ainda. Eles aparecem aqui em até 30 s quando estiverem ao alcance (direto ou passando por outros)."
         m["mesh.notif.starting"] = "Iniciando a malha…"
         m["mesh.notif.text"] = "Perto: {0} · Grupo: {1} · Repassou: {2}"
-        m["mesh.notif.title"] = "Malha ativa"
-        m["mesh.off"] = "Malha desligada"
     }
     private fun pt4(m: HashMap<String, String>) {
+        m["mesh.notif.title"] = "Malha ativa"
+        m["mesh.off"] = "Malha desligada"
         m["mesh.on"] = "Malha ligada"
         m["mesh.perm.denied"] = "Sem a permissão de Bluetooth a malha não liga."
         m["mesh.photo.fail"] = "Não deu para reduzir a foto para a malha."
@@ -457,10 +459,10 @@ object I18n {
         m["share.howto"] = "No outro celular, desligue qualquer VPN própria antes (senão o download trava), conecte-se à rede desta Base, aponte a câmera para o QR (ou digite o endereço no navegador), toque em Baixar e depois em Instalar. Se pedir, permita instalar apps desta fonte."
         m["share.noNet"] = "Ligue o hotspot, Bluetooth ou cabo para gerar o endereço"
         m["share.notif.text"] = "Downloads: {0} · desliga sozinho em 15 min"
-        m["share.notif.title"] = "Enviando o app"
-        m["share.page.button"] = "Baixar TunnelNet"
     }
     private fun pt5(m: HashMap<String, String>) {
+        m["share.notif.title"] = "Enviando o app"
+        m["share.page.button"] = "Baixar TunnelNet"
         m["share.page.note"] = "O navegador pode avisar que o arquivo pode ser prejudicial: isso aparece para qualquer app instalado fora da loja."
         m["share.page.steps"] = "Toque em Baixar TunnelNet.\nQuando terminar, abra o arquivo e toque em Instalar.\nSe o Android pedir, permita instalar apps desta fonte (navegador ou Arquivos) e volte.\nAbra o TunnelNet, escolha Conectar a uma Base e leia o QR Code da Base."
         m["share.page.subtitle"] = "Instalar o app"
@@ -636,6 +638,8 @@ object I18n {
         m["client.noResponse"] = "No response from the Base — reconnecting ({0})…"
         m["client.noSession"] = "Not paired — scan the Base's QR code"
         m["client.notFound"] = "Base not found — check the Base's Wi‑Fi/Bluetooth. Retrying…"
+        m["client.notFound.ips"] = "Base not found — tried: {0}. Check that this device is on the SAME network/hotspot as the Base. Retrying…"
+        m["client.notFound.none"] = "Base not found — no IP to try (this device isn't on any Wi‑Fi/Bluetooth/cable). Join the Base's hotspot or Wi‑Fi and try again."
         m["client.qr.invalid"] = "Invalid QR code — use the QR shown on the TunnelNet Base"
         m["client.reconnect"] = "Reconnect to {0}"
         m["client.recv"] = "Received: {0}"
@@ -693,10 +697,10 @@ object I18n {
         m["faq.a3"] = "No. Use it only on your own connections or on networks whose rules allow sharing. Never use the app in places or services where the terms you agreed to prohibit sharing the connection with other devices."
         m["faq.a4"] = "Chat photos are compressed automatically (JPEG, quality 80, up to 800 pixels on the longer side) so they reach other devices quickly. When the conversation relies only on the Bluetooth mesh (no Wi-Fi with the Base), the photo is shrunk further, so it doesn't slow down text messages or the radar."
         m["faq.a5"] = "Android tends to close background connections to save power. Disabling the optimization keeps the mesh and the sharing from dropping when the screen turns off or the device is in your pocket."
-        m["faq.a6"] = "New groups get 1 free hour to test pairing and the control panel (with 1 connected device). After that, the Base admin can activate a 30-day license right in the app, released automatically as soon as payment is confirmed."
-        m["faq.q1"] = "How does the group's offline network work?"
     }
     private fun en2(m: HashMap<String, String>) {
+        m["faq.a6"] = "New groups get 1 free hour to test pairing and the control panel (with 1 connected device). After that, the Base admin can activate a 30-day license right in the app, released automatically as soon as payment is confirmed."
+        m["faq.q1"] = "How does the group's offline network work?"
         m["faq.q2"] = "How does internet sharing work?"
         m["faq.q3"] = "Can I use sharing anywhere?"
         m["faq.q4"] = "Why are chat photos resized?"
@@ -775,10 +779,10 @@ object I18n {
         m["lic.err.otherDevice"] = "This code was made for another device"
         m["lic.err.used"] = "This code has already been activated"
         m["lic.expired"] = "Expired on {0}"
-        m["lic.expired.hint"] = "To continue, activate a new code."
-        m["lic.expired.title"] = "License expired"
     }
     private fun en3(m: HashMap<String, String>) {
+        m["lic.expired.hint"] = "To continue, activate a new code."
+        m["lic.expired.title"] = "License expired"
         m["lic.id.desc"] = "Provide this ID when buying. The license code is made for this device only."
         m["lic.id.share"] = "My TunnelNet Base ID: {0}"
         m["lic.id.title"] = "This Base's ID"
@@ -857,10 +861,10 @@ object I18n {
         m["mesh.members.none"] = "No one in the group seen yet. They show up here within 30 s when in range (directly or through others)."
         m["mesh.notif.starting"] = "Starting the mesh…"
         m["mesh.notif.text"] = "Near: {0} · Group: {1} · Relayed: {2}"
-        m["mesh.notif.title"] = "Mesh active"
-        m["mesh.off"] = "Mesh off"
     }
     private fun en4(m: HashMap<String, String>) {
+        m["mesh.notif.title"] = "Mesh active"
+        m["mesh.off"] = "Mesh off"
         m["mesh.on"] = "Mesh on"
         m["mesh.perm.denied"] = "Without Bluetooth permission the mesh can't start."
         m["mesh.photo.fail"] = "Couldn't shrink the photo for the mesh."
@@ -939,10 +943,10 @@ object I18n {
         m["share.howto"] = "On the other phone, turn off any of its own VPN first (otherwise the download stalls), connect to this Base's network, point the camera at the QR (or type the address in the browser), tap Download, then Install. If asked, allow installing apps from this source."
         m["share.noNet"] = "Turn on hotspot, Bluetooth or cable to get the address"
         m["share.notif.text"] = "Downloads: {0} · turns off by itself in 15 min"
-        m["share.notif.title"] = "Sharing the app"
-        m["share.page.button"] = "Download TunnelNet"
     }
     private fun en5(m: HashMap<String, String>) {
+        m["share.notif.title"] = "Sharing the app"
+        m["share.page.button"] = "Download TunnelNet"
         m["share.page.note"] = "The browser may warn the file could be harmful: this appears for any app installed outside the store."
         m["share.page.steps"] = "Tap Download TunnelNet.\nWhen it finishes, open the file and tap Install.\nIf Android asks, allow installing apps from this source (browser or Files) and go back.\nOpen TunnelNet, choose Connect to a Base and scan the Base's QR code."
         m["share.page.subtitle"] = "Install the app"
@@ -1118,6 +1122,8 @@ object I18n {
         m["client.noResponse"] = "Sin respuesta de la Base — reconectando ({0})…"
         m["client.noSession"] = "Sin emparejar — escanea el QR de la Base"
         m["client.notFound"] = "Base no encontrada — revisa el Wi‑Fi/Bluetooth de la Base. Reintentando…"
+        m["client.notFound.ips"] = "Base no encontrada — intenté: {0}. Revisa que este equipo esté en la MISMA red/hotspot que la Base. Reintentando…"
+        m["client.notFound.none"] = "Base no encontrada — ningún IP para intentar (este equipo no está en ningún Wi‑Fi/Bluetooth/cable). Entra al hotspot o Wi‑Fi de la Base e intenta de nuevo."
         m["client.qr.invalid"] = "QR inválido — usa el QR que muestra la Base de TunnelNet"
         m["client.reconnect"] = "Reconectar a {0}"
         m["client.recv"] = "Recibido: {0}"
@@ -1175,10 +1181,10 @@ object I18n {
         m["faq.a3"] = "No. Úsalo solo en conexiones propias o en redes cuyas reglas permitan compartir. Nunca uses la app en lugares o servicios donde los términos que aceptaste prohíban compartir la conexión con otros equipos."
         m["faq.a4"] = "Las fotos enviadas en el chat se comprimen automáticamente (JPEG, calidad 80, hasta 800 píxeles en el lado mayor) para llegar rápido a los demás equipos. Cuando la conversación depende solo de la malla Bluetooth (sin Wi-Fi con la Base), la foto se reduce aún más, para no frenar los mensajes de texto ni el radar."
         m["faq.a5"] = "Android suele cerrar conexiones en segundo plano para ahorrar energía. Desactivar la optimización evita que la malla y el uso compartido se caigan cuando se apague la pantalla o el equipo esté en el bolsillo."
-        m["faq.a6"] = "Los grupos nuevos cuentan con 1 hora gratuita para probar el emparejamiento y el panel (con 1 equipo conectado). Después de ese período, el administrador de la Base puede activar una licencia de 30 días directamente en la app, liberada automáticamente en cuanto se confirma el pago."
-        m["faq.q1"] = "¿Cómo funciona la red offline del grupo?"
     }
     private fun es2(m: HashMap<String, String>) {
+        m["faq.a6"] = "Los grupos nuevos cuentan con 1 hora gratuita para probar el emparejamiento y el panel (con 1 equipo conectado). Después de ese período, el administrador de la Base puede activar una licencia de 30 días directamente en la app, liberada automáticamente en cuanto se confirma el pago."
+        m["faq.q1"] = "¿Cómo funciona la red offline del grupo?"
         m["faq.q2"] = "¿Cómo funciona el uso compartido de internet?"
         m["faq.q3"] = "¿Puedo usar el uso compartido en cualquier lugar?"
         m["faq.q4"] = "¿Por qué se reducen las fotos del chat?"
@@ -1257,10 +1263,10 @@ object I18n {
         m["lic.err.otherDevice"] = "Este código fue generado para otro equipo"
         m["lic.err.used"] = "Este código ya fue activado"
         m["lic.expired"] = "Venció el {0}"
-        m["lic.expired.hint"] = "Para continuar, activa un código nuevo."
-        m["lic.expired.title"] = "Licencia vencida"
     }
     private fun es3(m: HashMap<String, String>) {
+        m["lic.expired.hint"] = "Para continuar, activa un código nuevo."
+        m["lic.expired.title"] = "Licencia vencida"
         m["lic.id.desc"] = "Indica este ID al comprar. El código de licencia es solo para este equipo."
         m["lic.id.share"] = "Mi ID de Base TunnelNet: {0}"
         m["lic.id.title"] = "ID de esta Base"
@@ -1339,10 +1345,10 @@ object I18n {
         m["mesh.members.none"] = "Nadie del grupo visto aún. Aparecen aquí en 30 s cuando estén al alcance (directo o pasando por otros)."
         m["mesh.notif.starting"] = "Iniciando la malla…"
         m["mesh.notif.text"] = "Cerca: {0} · Grupo: {1} · Reenvió: {2}"
-        m["mesh.notif.title"] = "Malla activa"
-        m["mesh.off"] = "Malla apagada"
     }
     private fun es4(m: HashMap<String, String>) {
+        m["mesh.notif.title"] = "Malla activa"
+        m["mesh.off"] = "Malla apagada"
         m["mesh.on"] = "Malla activa"
         m["mesh.perm.denied"] = "Sin el permiso de Bluetooth la malla no inicia."
         m["mesh.photo.fail"] = "No se pudo reducir la foto para la malla."
@@ -1421,10 +1427,10 @@ object I18n {
         m["share.howto"] = "En el otro teléfono, apaga primero cualquier VPN propia (si no, la descarga se traba), conéctate a la red de esta Base, apunta la cámara al QR (o escribe la dirección en el navegador), toca Descargar y luego Instalar. Si lo pide, permite instalar apps de esta fuente."
         m["share.noNet"] = "Activa hotspot, Bluetooth o cable para generar la dirección"
         m["share.notif.text"] = "Descargas: {0} · se apaga solo en 15 min"
-        m["share.notif.title"] = "Enviando la app"
-        m["share.page.button"] = "Descargar TunnelNet"
     }
     private fun es5(m: HashMap<String, String>) {
+        m["share.notif.title"] = "Enviando la app"
+        m["share.page.button"] = "Descargar TunnelNet"
         m["share.page.note"] = "El navegador puede avisar que el archivo podría ser dañino: aparece con cualquier app instalada fuera de la tienda."
         m["share.page.steps"] = "Toca Descargar TunnelNet.\nCuando termine, abre el archivo y toca Instalar.\nSi Android lo pide, permite instalar apps de esta fuente (navegador o Archivos) y vuelve.\nAbre TunnelNet, elige Conectar a una Base y escanea el QR de la Base."
         m["share.page.subtitle"] = "Instalar la app"

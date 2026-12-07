@@ -103,6 +103,8 @@ S = {
 "client.recv": ("Recebido: {0}", "Received: {0}", "Recibido: {0}"),
 "client.searching": ("Procurando a Base…", "Looking for the Base…", "Buscando la Base…"),
 "client.notFound": ("Base não encontrada — confira o Wi‑Fi/Bluetooth da Base. Tentando de novo…", "Base not found — check the Base's Wi‑Fi/Bluetooth. Retrying…", "Base no encontrada — revisa el Wi‑Fi/Bluetooth de la Base. Reintentando…"),
+"client.notFound.ips": ("Base não encontrada — tentei: {0}. Confira se este aparelho está na MESMA rede/hotspot da Base. Tentando de novo…", "Base not found — tried: {0}. Check that this device is on the SAME network/hotspot as the Base. Retrying…", "Base no encontrada — intenté: {0}. Revisa que este equipo esté en la MISMA red/hotspot que la Base. Reintentando…"),
+"client.notFound.none": ("Base não encontrada — nenhum IP pra tentar (este aparelho não está em nenhum Wi‑Fi/Bluetooth/cabo). Entre no hotspot ou Wi‑Fi da Base e tente de novo.", "Base not found — no IP to try (this device isn't on any Wi‑Fi/Bluetooth/cable). Join the Base's hotspot or Wi‑Fi and try again.", "Base no encontrada — ningún IP para intentar (este equipo no está en ningún Wi‑Fi/Bluetooth/cable). Entra al hotspot o Wi‑Fi de la Base e intenta de nuevo."),
 "client.connected": ("Conectado a {0} ({1})", "Connected to {0} ({1})", "Conectado a {0} ({1})"),
 "client.noResponse": ("Sem resposta da Base — reconectando ({0})…", "No response from the Base — reconnecting ({0})…", "Sin respuesta de la Base — reconectando ({0})…"),
 "client.restored": ("Conexão com a Base restabelecida", "Connection to the Base restored", "Conexión con la Base restablecida"),

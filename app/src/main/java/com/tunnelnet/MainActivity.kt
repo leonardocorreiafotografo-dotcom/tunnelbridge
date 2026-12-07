@@ -1101,6 +1101,7 @@ fun ClientScreen(onBack: () -> Unit, onBrowser: () -> Unit) {
     var pendingFresh by remember { mutableStateOf(false) }
     var risk by remember { mutableStateOf<(() -> Unit)?>(null) }
     var choice by remember { mutableStateOf<Session?>(null) }
+    var nickPrompt by remember { mutableStateOf<Session?>(null) }
     var trafficMode by remember { mutableStateOf(prefs.getString("trafficMode", "essential") ?: "essential") }
     var trafficRisk by remember { mutableStateOf(false) }
     var tab by remember { mutableStateOf(MainTab.CONVERSA) }
@@ -1144,7 +1145,7 @@ fun ClientScreen(onBack: () -> Unit, onBrowser: () -> Unit) {
         AppState.clientSession.value = s
         AppState.log(t("log.qr", s.hostName))
         if (AppState.clientRunning.value) ClientVpnService.stop(ctx)
-        choice = s
+        nickPrompt = s
     }
 
     fun scan() {
@@ -1273,6 +1274,31 @@ fun ClientScreen(onBack: () -> Unit, onBrowser: () -> Unit) {
     }
 
     risk?.let { a -> RiskDialog(onAccept = { risk = null; a() }, onCancel = { risk = null }) }
+    nickPrompt?.let { s ->
+        var name by remember(s) { mutableStateOf(ControlClient.nickname) }
+        AlertDialog(
+            onDismissRequest = { },
+            title = { Text(t("nick.title")) },
+            text = {
+                Column {
+                    Text(t("nick.desc"), fontSize = 13.sp, color = Color.Gray)
+                    Spacer(Modifier.height(8.dp))
+                    OutlinedTextField(
+                        name, { name = it.take(40) }, Modifier.fillMaxWidth(), singleLine = true,
+                        label = { Text(t("nick.label")) },
+                        placeholder = { Text(android.os.Build.MODEL) },
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    ControlClient.nickname = name
+                    nickPrompt = null
+                    choice = s
+                }) { Text(t("btn.continue")) }
+            },
+        )
+    }
     choice?.let { s ->
         AlertDialog(
             onDismissRequest = { choice = null },
