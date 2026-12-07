@@ -142,6 +142,9 @@ private fun GroupRadar(onOpenChat: (String) -> Unit) {
         Spacer(Modifier.height(6.dp))
         Text(t("radar.scale", fmtMeters(scale / 4), fmtMeters(scale)) + if (heading == null) " · " + t("radar.northUp") else " · " + t("radar.phoneUp"),
             fontSize = 11.sp, color = Brand.Grey)
+        Spacer(Modifier.height(6.dp))
+        Hint("ⓘ " + t("radar.precision"), Brand.Amber)
+        me?.accuracy?.let { if (it > 50f) Hint(t("radar.weakgps"), Brand.Red) }
     }
 
     val s = sel?.let { members[it] }
@@ -216,7 +219,9 @@ private fun MemberFinder(m: GroupMember, me: android.location.Location?, heading
             }
             Spacer(Modifier.height(6.dp))
             Hint(if (live) t("radar.pos.age", fmtAgo(m.locAt, now)) else t("radar.pos.last", fmtDateTime(m.locAt)))
-            m.acc?.let { Text("±$it m", fontSize = 11.sp, color = Brand.Grey) }
+            // margem combinada: a sua imprecisão de GPS + a do outro aparelho
+            val margin = ((me.accuracy) + (m.acc?.toFloat() ?: 0f)).toInt()
+            if (margin > 0) Text(t("radar.margin", margin), fontSize = 12.sp, color = Brand.Amber, fontWeight = FontWeight.SemiBold)
         } else {
             Hint(if (me == null) t("find.nopos.me") else t("radar.noPosThem"))
             if (m.lastSeen > 0) Hint(t("radar.seenAt", fmtDateTime(m.lastSeen)))

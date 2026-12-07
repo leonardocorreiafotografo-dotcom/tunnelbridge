@@ -569,6 +569,7 @@ object I18n {
         m["radar.lastPoint"] = "último ponto"
         m["radar.lastSeen"] = "último ponto visto"
         m["radar.live"] = "ao vivo"
+        m["radar.margin"] = "Margem de erro: ± {0} m"
         m["radar.members"] = "Membros ({0}) · toque para ver a direção"
         m["radar.meshOff"] = "A malha está desligada: ligue em Ajustes para o radar receber as posições."
         m["radar.noCompass"] = "Sem bússola: a seta usa o norte."
@@ -583,6 +584,7 @@ object I18n {
         m["radar.phoneUp"] = "para cima = para onde o celular aponta"
         m["radar.pos.age"] = "Posição atualizada {0}."
         m["radar.pos.last"] = "Último ponto em que foi visto: {0}."
+        m["radar.precision"] = "Distância e direção são aproximadas: o GPS tem margem de erro (mostrada em ±metros), a direção depende da bússola do celular, e a medida é em linha reta, sem considerar paredes e prédios. De longe o erro é maior."
         m["radar.ring"] = "🔔 Tocar"
         m["radar.scale"] = "Anéis: {0} · borda: {1}"
         m["radar.seenAt"] = "Visto pela última vez: {0}"
@@ -591,6 +593,7 @@ object I18n {
         m["radar.tab.group"] = "Meu grupo"
         m["radar.tab.mesh"] = "Malha"
         m["radar.title"] = "Radar de aproximação"
+        m["radar.weakgps"] = "Sinal de GPS fraco agora: a precisão está baixa. Em céu aberto melhora."
         m["risk.accept"] = "Aceito os riscos"
         m["risk.checkbox"] = "Li e aceito os Termos de Uso e a Política de Privacidade, e declaro que não utilizarei o aplicativo em locais, redes ou serviços onde o compartilhamento de conexão viole os contratos ou regras que aceitei."
         m["risk.text"] = "Ao continuar, você declara que entende e aceita que:\n\n• O TunnelBox atua apenas como ferramenta técnica de comunicação local (malha Bluetooth) e de gerenciamento do seu próprio compartilhamento de internet (Base + até 3 aparelhos); é proibido usá-lo para contornar restrições contratuais ou acessar redes de terceiros sem autorização.\n• O app usa navegação segura e criptografada entre os aparelhos, mas o compartilhamento de internet pode violar o contrato da sua operadora ou as regras da rede que você está usando.\n• A operadora ou a rede pode limitar a velocidade, bloquear o acesso, suspender o plano ou cobrar valores extras e multas.\n• Uso alto de dados pode gerar cobranças.\n• Você é o único responsável por verificar e respeitar os termos de uso da rede/operadora à qual está conectado antes de compartilhar a conexão.\n• Se os termos da rede não permitirem compartilhamento, não utilize o app nessa rede.\n• O app é fornecido como está, sem garantia de funcionamento em todas as redes."
@@ -620,11 +623,11 @@ object I18n {
         m["set.relay.d"] = "Os pacotes vão cifrados: quem repassa não lê. Escolha quando e quanto por dia."
         m["set.update"] = "Atualização do app"
         m["set.version"] = "Versão instalada: {0}"
+    }
+    private fun pt7(m: HashMap<String, String>) {
         m["settings.subtitle"] = "Malha, bateria, avançado e logs"
         m["settings.title"] = "Configurações"
         m["share.cta.chat"] = "Enviar o app para alguém (QR Code)"
-    }
-    private fun pt7(m: HashMap<String, String>) {
         m["share.desc"] = "Envie o TunnelBox pela conexão entre os aparelhos (hotspot, Bluetooth ou cabo), sem internet e sem loja."
         m["share.downloads"] = "Downloads nesta sessão: {0} · desliga sozinho em 15 min"
         m["share.fail"] = "Não foi possível compartilhar o app"
@@ -702,11 +705,11 @@ object I18n {
         m["traffic.all.name"] = "Todos os apps (sem limite)"
         m["traffic.essential.desc"] = "Por padrão, só os apps mais comuns passam pela Base: WhatsApp, Instagram e outros apps gerais do dia a dia (navegador, e-mail, mapas). O resto usa a rede normal do aparelho. Deixa o consumo parecido com o uso comum de um celular."
         m["traffic.essential.name"] = "Essencial (recomendado)"
+    }
+    private fun pt8(m: HashMap<String, String>) {
         m["traffic.reconnect"] = "Desconecte e conecte de novo para aplicar."
         m["traffic.risk.accept"] = "Sim, liberar tudo"
         m["traffic.risk.text"] = "Com todos os apps liberados, qualquer aplicativo do aparelho (inclusive os que gastam muito dado, como vídeo e jogos) vai passar pela conexão da Base. Isso pode fazer o consumo parecer muito maior que o de um celular comum, e a operadora ou a rede pode notar, limitar ou cobrar por excesso. Só libere se tiver certeza do que vai usar."
-    }
-    private fun pt8(m: HashMap<String, String>) {
         m["traffic.risk.title"] = "Liberar todos os apps?"
         m["traffic.title"] = "Apps permitidos"
         m["trial.btn"] = "Começar teste de 1 hora"
@@ -1264,6 +1267,7 @@ object I18n {
         m["radar.lastPoint"] = "last point"
         m["radar.lastSeen"] = "last point seen"
         m["radar.live"] = "live"
+        m["radar.margin"] = "Error margin: ± {0} m"
         m["radar.members"] = "Members ({0}) · tap to see direction"
         m["radar.meshOff"] = "The mesh is off: turn it on in Settings so the radar gets positions."
         m["radar.noCompass"] = "No compass: the arrow uses north."
@@ -1278,6 +1282,7 @@ object I18n {
         m["radar.phoneUp"] = "up = where the phone points"
         m["radar.pos.age"] = "Position updated {0}."
         m["radar.pos.last"] = "Last point seen: {0}."
+        m["radar.precision"] = "Distance and direction are approximate: GPS has an error margin (shown in ±meters), direction depends on the phone compass, and it is a straight line, ignoring walls and buildings. The error grows with distance."
         m["radar.ring"] = "🔔 Ring"
         m["radar.scale"] = "Rings: {0} · edge: {1}"
         m["radar.seenAt"] = "Last seen: {0}"
@@ -1286,6 +1291,7 @@ object I18n {
         m["radar.tab.group"] = "My group"
         m["radar.tab.mesh"] = "Mesh"
         m["radar.title"] = "Proximity radar"
+        m["radar.weakgps"] = "Weak GPS signal now: accuracy is low. It improves under open sky."
         m["risk.accept"] = "I accept the risks"
         m["risk.checkbox"] = "I have read and accept the Terms of Use and Privacy Policy, and I confirm I will not use the app in places, networks or services where sharing a connection would violate the contracts or rules I have agreed to."
         m["risk.text"] = "By continuing, you confirm you understand and accept that:\n\n• TunnelBox acts only as a technical tool for local communication (Bluetooth mesh) and for managing your own internet sharing (Base + up to 3 devices); using it to bypass contractual restrictions or access third-party networks without authorization is prohibited.\n• TunnelBox uses secure, encrypted navigation between devices, but sharing internet may violate your carrier contract or the rules of the network you are using.\n• The carrier or network may throttle, block access, suspend your plan or charge extra fees and fines.\n• Heavy data use may result in charges.\n• You alone are responsible for checking and following the terms of use of the network/carrier you are connected to before sharing the connection.\n• If the network's terms do not allow sharing, do not use the app on that network.\n• The app is provided as is, with no guarantee it works on every network."
@@ -1315,11 +1321,11 @@ object I18n {
         m["set.relay.d"] = "Packets are encrypted: relayers can't read them. Choose when and how much per day."
         m["set.update"] = "App update"
         m["set.version"] = "Installed version: {0}"
+    }
+    private fun en7(m: HashMap<String, String>) {
         m["settings.subtitle"] = "Mesh, battery, advanced options and logs"
         m["settings.title"] = "Settings"
         m["share.cta.chat"] = "Send the app to someone (QR Code)"
-    }
-    private fun en7(m: HashMap<String, String>) {
         m["share.desc"] = "Send TunnelBox over the connection between the devices (hotspot, Bluetooth or cable), with no internet or store."
         m["share.downloads"] = "Downloads this session: {0} · turns off by itself in 15 min"
         m["share.fail"] = "Couldn't share the app"
@@ -1397,11 +1403,11 @@ object I18n {
         m["traffic.all.name"] = "All apps (no limit)"
         m["traffic.essential.desc"] = "By default, only the most common apps go through the Base: WhatsApp, Instagram and other everyday general apps (browser, email, maps). Everything else uses the device's normal network. Keeps usage looking like ordinary phone use."
         m["traffic.essential.name"] = "Essential (recommended)"
+    }
+    private fun en8(m: HashMap<String, String>) {
         m["traffic.reconnect"] = "Disconnect and reconnect to apply."
         m["traffic.risk.accept"] = "Yes, open it all up"
         m["traffic.risk.text"] = "With all apps open, every app on the device (including heavy ones like video and games) will go through the Base's connection. This can make usage look much bigger than a normal phone's, and your carrier or network may notice, throttle or charge for the excess. Only open this up if you're sure what you'll be using it for."
-    }
-    private fun en8(m: HashMap<String, String>) {
         m["traffic.risk.title"] = "Open up all apps?"
         m["traffic.title"] = "Allowed apps"
         m["trial.btn"] = "Start 1-hour trial"
@@ -1959,6 +1965,7 @@ object I18n {
         m["radar.lastPoint"] = "último punto"
         m["radar.lastSeen"] = "último punto visto"
         m["radar.live"] = "en vivo"
+        m["radar.margin"] = "Margen de error: ± {0} m"
         m["radar.members"] = "Miembros ({0}) · toca para ver la dirección"
         m["radar.meshOff"] = "La malla está apagada: enciéndela en Ajustes para que el radar reciba posiciones."
         m["radar.noCompass"] = "Sin brújula: la flecha usa el norte."
@@ -1973,6 +1980,7 @@ object I18n {
         m["radar.phoneUp"] = "arriba = hacia donde apunta el celular"
         m["radar.pos.age"] = "Posición actualizada {0}."
         m["radar.pos.last"] = "Último punto en que fue visto: {0}."
+        m["radar.precision"] = "La distancia y la dirección son aproximadas: el GPS tiene margen de error (en ±metros), la dirección depende de la brújula del teléfono y es en línea recta, sin considerar paredes ni edificios. De lejos el error es mayor."
         m["radar.ring"] = "🔔 Sonar"
         m["radar.scale"] = "Anillos: {0} · borde: {1}"
         m["radar.seenAt"] = "Visto por última vez: {0}"
@@ -1981,6 +1989,7 @@ object I18n {
         m["radar.tab.group"] = "Mi grupo"
         m["radar.tab.mesh"] = "Malla"
         m["radar.title"] = "Radar de proximidad"
+        m["radar.weakgps"] = "Señal de GPS débil ahora: la precisión es baja. Mejora a cielo abierto."
         m["risk.accept"] = "Acepto los riesgos"
         m["risk.checkbox"] = "He leído y acepto los Términos de Uso y la Política de Privacidad, y declaro que no usaré la app en lugares, redes o servicios donde compartir la conexión viole los contratos o reglas que acepté."
         m["risk.text"] = "Al continuar, declaras que entiendes y aceptas que:\n\n• TunnelBox funciona solo como herramienta técnica de comunicación local (malla Bluetooth) y de gestión de tu propio uso compartido de internet (Base + hasta 3 equipos); está prohibido usarlo para eludir restricciones contractuales o acceder a redes de terceros sin autorización.\n• La app usa navegación segura y cifrada entre los equipos, pero compartir internet puede violar el contrato de tu operadora o las reglas de la red que estás usando.\n• La operadora o la red puede limitar la velocidad, bloquear el acceso, suspender el plan o cobrar cargos extra y multas.\n• El uso alto de datos puede generar cobros.\n• Eres el único responsable de verificar y respetar los términos de uso de la red/operadora a la que estás conectado antes de compartir la conexión.\n• Si los términos de la red no permiten compartir, no uses la app en esa red.\n• La app se ofrece tal cual, sin garantía de funcionar en todas las redes."
@@ -2010,11 +2019,11 @@ object I18n {
         m["set.relay.d"] = "Los paquetes van cifrados: quien reenvía no los lee. Elige cuándo y cuánto por día."
         m["set.update"] = "Actualización de la app"
         m["set.version"] = "Versión instalada: {0}"
+    }
+    private fun es7(m: HashMap<String, String>) {
         m["settings.subtitle"] = "Malla, batería, opciones avanzadas y registros"
         m["settings.title"] = "Ajustes"
         m["share.cta.chat"] = "Enviar la app a alguien (QR)"
-    }
-    private fun es7(m: HashMap<String, String>) {
         m["share.desc"] = "Envía TunnelBox por la conexión entre los equipos (hotspot, Bluetooth o cable), sin internet ni tienda."
         m["share.downloads"] = "Descargas en esta sesión: {0} · se apaga solo en 15 min"
         m["share.fail"] = "No se pudo compartir la app"
@@ -2092,11 +2101,11 @@ object I18n {
         m["traffic.all.name"] = "Todas las apps (sin límite)"
         m["traffic.essential.desc"] = "Por defecto, solo las apps más comunes pasan por la Base: WhatsApp, Instagram y otras apps generales del día a día (navegador, correo, mapas). El resto usa la red normal del equipo. Mantiene el consumo parecido al uso común de un celular."
         m["traffic.essential.name"] = "Esencial (recomendado)"
+    }
+    private fun es8(m: HashMap<String, String>) {
         m["traffic.reconnect"] = "Desconecta y conecta de nuevo para aplicar."
         m["traffic.risk.accept"] = "Sí, liberar todo"
         m["traffic.risk.text"] = "Con todas las apps liberadas, cualquier app del equipo (incluidas las que más gastan datos, como video y juegos) pasará por la conexión de la Base. Esto puede hacer que el consumo parezca mucho mayor que el de un celular común, y la operadora o la red puede notarlo, limitarlo o cobrar por el exceso. Libera esto solo si estás seguro de lo que vas a usar."
-    }
-    private fun es8(m: HashMap<String, String>) {
         m["traffic.risk.title"] = "¿Liberar todas las apps?"
         m["traffic.title"] = "Apps permitidas"
         m["trial.btn"] = "Empezar prueba de 1 hora"

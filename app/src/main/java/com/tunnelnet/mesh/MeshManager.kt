@@ -450,7 +450,7 @@ object MeshManager {
         lm = m
         try {
             for (prov in listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER)) {
-                if (m.isProviderEnabled(prov)) m.requestLocationUpdates(prov, 10_000L, 5f, locListener, Looper.getMainLooper())
+                if (m.isProviderEnabled(prov)) m.requestLocationUpdates(prov, 3_000L, 0f, locListener, Looper.getMainLooper())
             }
             val last = listOfNotNull(
                 try { m.getLastKnownLocation(LocationManager.GPS_PROVIDER) } catch (_: Exception) { null },
