@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.PersonAdd
 import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.Hub
 import androidx.compose.material.icons.filled.Info
@@ -88,7 +89,7 @@ fun SettingsTab() {
             CardTitle(t("set.group"), Icons.Filled.Groups)
             Text(g?.name ?: "", fontWeight = FontWeight.Bold, fontSize = 17.sp)
             Spacer(Modifier.height(8.dp))
-            BigButton(t("invite.addMembers"), { invite = true }, icon = androidx.compose.material.icons.Icons.Filled.PersonAdd, color = Brand.Green)
+            BigButton(t("invite.addMembers"), { invite = true }, icon = Icons.Filled.PersonAdd, color = Brand.Green)
             Spacer(Modifier.height(6.dp))
             Row {
                 TextButton(onClick = { rename = true }) { Text(t("set.group.rename")) }
